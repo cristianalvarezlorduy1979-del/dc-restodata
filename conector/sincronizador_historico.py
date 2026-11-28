@@ -577,6 +577,53 @@ def sincronizar_historial_completo():
             except Exception:
                 pass
 
+        # 7. Ventas por Vendedor / Mesero del mes (Módulo 9)
+        tips_m = []
+        try:
+            raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES, [periodo])
+            if not raw_meseros:
+                raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES_FALLBACK, [periodo])
+        except Exception:
+            try:
+                raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES_FALLBACK, [periodo])
+            except Exception:
+                raw_meseros = []
+
+        tot_team_m = sum(float(r.get("venta_total", 0)) for r in raw_meseros) if raw_meseros else 0
+        for r in raw_meseros:
+            nom = str(r.get("nombre") or "Mesero General").strip()
+            if not nom:
+                continue
+            v_tot = float(r.get("venta_total", 0))
+            prop = float(r.get("propina", 0))
+            pax = int(r.get("no_personas", 1) or 1)
+            efec = float(r.get("efectivo", 0))
+            tarj = float(r.get("tarjetas", 0))
+            otros = float(r.get("otros", 0))
+            if efec == 0 and tarj == 0 and otros == 0 and v_tot > 0:
+                efec = v_tot
+
+            pct_v = round((v_tot / tot_team_m * 100), 1) if tot_team_m > 0 else 0
+            pct_p = round((prop / v_tot * 100), 1) if v_tot > 0 else 0
+            v_com = round(v_tot / pax, 0) if pax > 0 else 0
+
+            tips_m.append({
+                "nombre": nom,
+                "facturas": int(r.get("facturas", 1) or 1),
+                "no_personas": pax,
+                "personas": pax,
+                "venta_total": v_tot,
+                "venta_sin_impo": float(r.get("venta_sin_impo", 0)),
+                "impo": float(r.get("impo", 0)),
+                "propina": prop,
+                "efectivo": efec,
+                "tarjetas": tarj,
+                "otros": otros,
+                "pct_venta": pct_v,
+                "pct_propina": pct_p,
+                "vta_comensal": v_com
+            })
+
         if "historico_compras" not in locals():
             historico_compras = {}
         historico_compras[periodo] = {
@@ -594,6 +641,8 @@ def sincronizar_historial_completo():
             periods[periodo]["staffLunch"] = staff_lunch_m
         if waste_m:
             periods[periodo]["waste"] = waste_m
+        if tips_m:
+            periods[periodo]["tips"] = tips_m
 
         # Guardar respaldo local COMPLETO en JSON (sin recortar nada en disco)
         backup_file = out_dir / f"historico_{empresa_id}_{periodo}.json"
@@ -608,10 +657,11 @@ def sincronizar_historial_completo():
                 "suppliers": suppliers_m,
                 "supplies": supplies_m,
                 "staffLunch": staff_lunch_m,
-                "waste": waste_m
+                "waste": waste_m,
+                "tips": tips_m
             }, bf, indent=2, ensure_ascii=False)
 
-        print(f"    -> {len(sales_list)} dias de ventas | {len(payment_methods_list)} cierres pago | {len(compact_mp)} productos | {len(suppliers_m)} compras | {len(staff_lunch_m)} almuerzos | {len(waste_m)} mermas")
+        print(f"    -> {len(sales_list)} dias de ventas | {len(payment_methods_list)} cierres pago | {len(compact_mp)} productos | {len(suppliers_m)} compras | {len(staff_lunch_m)} almuerzos | {len(waste_m)} mermas | {len(tips_m)} meseros")
 
     conn.close()
 

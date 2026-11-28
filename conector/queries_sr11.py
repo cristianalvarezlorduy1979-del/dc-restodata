@@ -66,6 +66,56 @@ GROUP BY CONVERT(VARCHAR(10), c.fecha, 120), DATENAME(WEEKDAY, c.fecha), fp.desc
 ORDER BY monto DESC;
 """
 
+# 1.3.B VENTAS POR MESERO / VENDEDOR DEL TURNO (Módulo 9: Rendimiento por Colaborador)
+QUERY_MESEROS_TURNO = """
+SELECT 
+    RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))) AS nombre,
+    COUNT(DISTINCT c.folio) AS facturas,
+    SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+    CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+    CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+    CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+    CAST(SUM(ISNULL(p.efectivo, 0)) AS FLOAT) AS efectivo,
+    CAST(SUM(ISNULL(p.tarjetas, 0)) AS FLOAT) AS tarjetas,
+    CAST(SUM(ISNULL(p.otros, 0)) AS FLOAT) AS otros
+FROM cheques c WITH (NOLOCK)
+LEFT JOIN meseros m WITH (NOLOCK) ON RTRIM(LTRIM(c.idmesero)) = RTRIM(LTRIM(m.idmesero))
+LEFT JOIN (
+    SELECT 
+        cp.folio,
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS efectivo,
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
+        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
+    FROM chequespagos cp WITH (NOLOCK)
+    LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
+    GROUP BY cp.folio
+) p ON c.folio = p.folio
+WHERE c.cancelado = 0 AND c.pagado = 1
+  AND c.idturno = ?
+GROUP BY RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')))
+ORDER BY venta_total DESC;
+"""
+
+QUERY_MESEROS_TURNO_FALLBACK = """
+SELECT 
+    RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')) AS nombre,
+    COUNT(DISTINCT c.folio) AS facturas,
+    SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+    CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+    CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+    CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS efectivo,
+    0.0 AS tarjetas,
+    0.0 AS otros
+FROM cheques c WITH (NOLOCK)
+WHERE c.cancelado = 0 AND c.pagado = 1
+  AND c.idturno = ?
+GROUP BY RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))
+ORDER BY venta_total DESC;
+"""
+
 # 1.4 PRODUCTOS VENDIDOS EN EL TURNO (Módulos 3 y 4: cheqdet oficial)
 QUERY_PRODUCTOS_TURNO = """
 SELECT 
@@ -212,6 +262,57 @@ def get_query_pagos_fecha_operativa(hora_corte=6):
     ORDER BY monto DESC;
     """
 
+def get_query_meseros_fecha_operativa(hora_corte=6):
+    return f"""
+    SELECT 
+        RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))) AS nombre,
+        COUNT(DISTINCT c.folio) AS facturas,
+        SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+        CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+        CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+        CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+        CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+        CAST(SUM(ISNULL(p.efectivo, 0)) AS FLOAT) AS efectivo,
+        CAST(SUM(ISNULL(p.tarjetas, 0)) AS FLOAT) AS tarjetas,
+        CAST(SUM(ISNULL(p.otros, 0)) AS FLOAT) AS otros
+    FROM cheques c WITH (NOLOCK)
+    LEFT JOIN meseros m WITH (NOLOCK) ON RTRIM(LTRIM(c.idmesero)) = RTRIM(LTRIM(m.idmesero))
+    LEFT JOIN (
+        SELECT 
+            cp.folio,
+            SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS efectivo,
+            SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
+            SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
+        FROM chequespagos cp WITH (NOLOCK)
+        LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
+        GROUP BY cp.folio
+    ) p ON c.folio = p.folio
+    WHERE c.cancelado = 0 AND c.pagado = 1
+      AND CONVERT(VARCHAR(10), DATEADD(hour, -{int(hora_corte)}, c.fecha), 120) = ?
+    GROUP BY RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')))
+    ORDER BY venta_total DESC;
+    """
+
+def get_query_meseros_fecha_operativa_fallback(hora_corte=6):
+    return f"""
+    SELECT 
+        RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')) AS nombre,
+        COUNT(DISTINCT c.folio) AS facturas,
+        SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+        CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+        CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+        CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+        CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+        CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS efectivo,
+        0.0 AS tarjetas,
+        0.0 AS otros
+    FROM cheques c WITH (NOLOCK)
+    WHERE c.cancelado = 0 AND c.pagado = 1
+      AND CONVERT(VARCHAR(10), DATEADD(hour, -{int(hora_corte)}, c.fecha), 120) = ?
+    GROUP BY RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))
+    ORDER BY venta_total DESC;
+    """
+
 def get_query_productos_fecha_operativa(hora_corte=6):
     return f"""
     SELECT 
@@ -309,6 +410,56 @@ WHERE c.cancelado = 0 AND c.pagado = 1
   AND FORMAT(c.fecha, 'yyyy-MM') = ?
 GROUP BY CONVERT(VARCHAR(10), c.fecha, 120), DATENAME(WEEKDAY, c.fecha), fp.descripcion
 ORDER BY fecha ASC, monto DESC;
+"""
+
+# 2.3.B VENTAS POR MESERO / VENDEDOR DEL MES (Módulo 9)
+QUERY_MESEROS_MES = """
+SELECT 
+    RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))) AS nombre,
+    COUNT(DISTINCT c.folio) AS facturas,
+    SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+    CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+    CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+    CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+    CAST(SUM(ISNULL(p.efectivo, 0)) AS FLOAT) AS efectivo,
+    CAST(SUM(ISNULL(p.tarjetas, 0)) AS FLOAT) AS tarjetas,
+    CAST(SUM(ISNULL(p.otros, 0)) AS FLOAT) AS otros
+FROM cheques c WITH (NOLOCK)
+LEFT JOIN meseros m WITH (NOLOCK) ON RTRIM(LTRIM(c.idmesero)) = RTRIM(LTRIM(m.idmesero))
+LEFT JOIN (
+    SELECT 
+        cp.folio,
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS efectivo,
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
+        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
+    FROM chequespagos cp WITH (NOLOCK)
+    LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
+    GROUP BY cp.folio
+) p ON c.folio = p.folio
+WHERE c.cancelado = 0 AND c.pagado = 1
+  AND FORMAT(c.fecha, 'yyyy-MM') = ?
+GROUP BY RTRIM(ISNULL(NULLIF(m.nombre, ''), ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')))
+ORDER BY venta_total DESC;
+"""
+
+QUERY_MESEROS_MES_FALLBACK = """
+SELECT 
+    RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General')) AS nombre,
+    COUNT(DISTINCT c.folio) AS facturas,
+    SUM(ISNULL(NULLIF(c.nopersonas, 0), 1)) AS no_personas,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS venta_total,
+    CAST(SUM(ISNULL(c.subtotal, 0)) AS FLOAT) AS venta_sin_impo,
+    CAST(SUM(ISNULL(c.totalimpuesto1, 0)) AS FLOAT) AS impo,
+    CAST(SUM(ISNULL(c.propina, 0)) AS FLOAT) AS propina,
+    CAST(SUM(ISNULL(c.total, 0)) AS FLOAT) AS efectivo,
+    0.0 AS tarjetas,
+    0.0 AS otros
+FROM cheques c WITH (NOLOCK)
+WHERE c.cancelado = 0 AND c.pagado = 1
+  AND FORMAT(c.fecha, 'yyyy-MM') = ?
+GROUP BY RTRIM(ISNULL(NULLIF(c.idmesero, ''), 'Mesero General'))
+ORDER BY venta_total DESC;
 """
 
 # 2.4 PRODUCTOS DEL MES (Módulos 3 y 4: cheqdet)

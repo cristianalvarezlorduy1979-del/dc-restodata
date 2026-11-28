@@ -9983,8 +9983,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const otros = Number(item.otros) || 0;
       const propina = Number(item.propina !== undefined ? item.propina : item.amount) || 0;
       const pctPropina = Number(item.pct_propina !== undefined ? item.pct_propina : (ventaTotal > 0 ? (propina / ventaTotal) * 100 : 0)) || 0;
-      const pctVenta = Number(item.pct_venta) || 0;
-      const noPersonas = Number(item.no_personas) || 0;
+      const pctVenta = Number(item.pct_venta !== undefined ? item.pct_venta : (totalTeamSales > 0 ? (ventaTotal / totalTeamSales) * 100 : 0)) || 0;
+      const noPersonas = Number(item.no_personas !== undefined ? item.no_personas : (item.personas || 0)) || 0;
       const vtaComensal = Number(item.vta_comensal !== undefined ? item.vta_comensal : (noPersonas > 0 ? Math.round(ventaTotal / noPersonas) : 0)) || 0;
 
       sumVentaTotal += ventaTotal;

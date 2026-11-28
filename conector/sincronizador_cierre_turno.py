@@ -497,7 +497,54 @@ def obtener_datos_mes_sql(conn, period_key, config=None):
         except Exception as e_w2:
             print(f"  [AVISO] No se pudieron extraer bajas y mermas de almacén ({e_w1} / {e_w2}).")
 
-    return sales_list, payment_methods_list, daily_products_list, compact_mp, suppliers_list, supplies_list, staff_lunch_list, waste_list
+    # 8. Ventas por Vendedor / Mesero del mes (Módulo 9)
+    tips_list = []
+    try:
+        raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES, [period_key])
+        if not raw_meseros:
+            raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES_FALLBACK, [period_key])
+    except Exception:
+        try:
+            raw_meseros = ejecutar_query(conn, queries.QUERY_MESEROS_MES_FALLBACK, [period_key])
+        except Exception:
+            raw_meseros = []
+
+    tot_team_sales = sum(float(r.get("venta_total", 0)) for r in raw_meseros) if raw_meseros else 0
+    for r in raw_meseros:
+        nom = str(r.get("nombre") or "Mesero General").strip()
+        if not nom:
+            continue
+        v_tot = float(r.get("venta_total", 0))
+        prop = float(r.get("propina", 0))
+        pax = int(r.get("no_personas", 1) or 1)
+        efec = float(r.get("efectivo", 0))
+        tarj = float(r.get("tarjetas", 0))
+        otros = float(r.get("otros", 0))
+        if efec == 0 and tarj == 0 and otros == 0 and v_tot > 0:
+            efec = v_tot
+
+        pct_v = round((v_tot / tot_team_sales * 100), 1) if tot_team_sales > 0 else 0
+        pct_p = round((prop / v_tot * 100), 1) if v_tot > 0 else 0
+        v_com = round(v_tot / pax, 0) if pax > 0 else 0
+
+        tips_list.append({
+            "nombre": nom,
+            "facturas": int(r.get("facturas", 1) or 1),
+            "no_personas": pax,
+            "personas": pax,
+            "venta_total": v_tot,
+            "venta_sin_impo": float(r.get("venta_sin_impo", 0)),
+            "impo": float(r.get("impo", 0)),
+            "propina": prop,
+            "efectivo": efec,
+            "tarjetas": tarj,
+            "otros": otros,
+            "pct_venta": pct_v,
+            "pct_propina": pct_p,
+            "vta_comensal": v_com
+        })
+
+    return sales_list, payment_methods_list, daily_products_list, compact_mp, suppliers_list, supplies_list, staff_lunch_list, waste_list, tips_list
 
 
 # =========================================================================
@@ -554,7 +601,7 @@ def subir_compras_a_netcup(netcup_url, empresa_id, period_key, suppliers_list, s
 # COMUNICACIÓN DIRECTA CON FIREBASE FIRESTORE
 # =========================================================================
 
-def subir_a_firebase_firestore(empresa_id, period_key, sales_list, payment_methods_list, daily_products_list, monthly_products_list, ultimo_row=None, suppliers_list=None, supplies_list=None, staff_lunch_list=None, waste_list=None):
+def subir_a_firebase_firestore(empresa_id, period_key, sales_list, payment_methods_list, daily_products_list, monthly_products_list, ultimo_row=None, suppliers_list=None, supplies_list=None, staff_lunch_list=None, waste_list=None, tips_list=None):
     """
     Actualiza la empresa en Firebase Firestore bajo su subcolección oficial 'periods/{period_key}'.
     Preserva intactos los módulos gestionados manualmente en Excel (Compras, Gastos, Nómina, etc.)
@@ -596,6 +643,10 @@ def subir_a_firebase_firestore(empresa_id, period_key, sales_list, payment_metho
         p["staffLunch"] = staff_lunch_list
     if waste_list:
         p["waste"] = waste_list
+
+    # Ventas por vendedor / mesero (Módulo 9)
+    if tips_list:
+        p["tips"] = tips_list
 
     now_iso = datetime.datetime.now().isoformat()
     now_ts = int(datetime.datetime.now().timestamp() * 1000)
@@ -758,12 +809,12 @@ def sincronizar_cierre_de_turno(forzar=False):
 
     # 3. Extraer el mes completo acumulado desde SQL Server y sincronizar a la nube
     print(f"\n[3/4] Extrayendo mes completo consolidado ({period_key}) desde SQL Server...")
-    sales_list, pm_list, dp_list, mp_list, suppliers_list, supplies_list, staff_lunch_list, waste_list = obtener_datos_mes_sql(conn, period_key, config)
+    sales_list, pm_list, dp_list, mp_list, suppliers_list, supplies_list, staff_lunch_list, waste_list, tips_list = obtener_datos_mes_sql(conn, period_key, config)
     conn.close()
 
-    print(f"[4/4] Sincronizando período {period_key} con Firebase Firestore ({len(sales_list)} días de venta)...")
+    print(f"[4/4] Sincronizando período {period_key} con Firebase Firestore ({len(sales_list)} días de venta, {len(tips_list)} meseros)...")
     ultimo_row = sales_list[-1] if sales_list else row_venta
-    subido = subir_a_firebase_firestore(empresa_id, period_key, sales_list, pm_list, dp_list, mp_list, ultimo_row, suppliers_list, supplies_list, staff_lunch_list, waste_list)
+    subido = subir_a_firebase_firestore(empresa_id, period_key, sales_list, pm_list, dp_list, mp_list, ultimo_row, suppliers_list, supplies_list, staff_lunch_list, waste_list, tips_list)
 
     # Sincronizar compras, insumos, almuerzos y mermas directamente a Netcup VPS (sin límite de 1MB)
     netcup_url = config.get("sincronizacion", {}).get("netcup_api_url", "https://restodata.dcasesoriaslatam.com")
@@ -778,6 +829,7 @@ def sincronizar_cierre_de_turno(forzar=False):
         print(f"   Días en el mes    : {len(sales_list)} días acumulados")
         print(f"   Ventas del mes    : ${tot_mes:,.0f} COP")
         print(f"   Venta este turno  : ${float(row_venta.get('total_vta', 0)):,.0f} COP")
+        print(f"   Ventas x Mesero   : {len(tips_list)} meseros/vendedores registrados")
         print(f"   Plataforma Web    : https://dcasesorias-col.web.app")
         print("="*65 + "\n")
     else:
@@ -797,7 +849,7 @@ def sincronizar_dia_operativo(conn, config, fecha_op, hora_corte=6):
     print(f"\n[DÍA OPERATIVO] Sincronizando período {period_key} (Fecha foco: {fecha_op})...")
 
     # 1. Extraer el mes completo acumulado desde SQL Server
-    sales_list, pm_list, dp_list, mp_list, suppliers_list, supplies_list, staff_lunch_list, waste_list = obtener_datos_mes_sql(conn, period_key, config)
+    sales_list, pm_list, dp_list, mp_list, suppliers_list, supplies_list, staff_lunch_list, waste_list, tips_list = obtener_datos_mes_sql(conn, period_key, config)
 
     if not sales_list:
         print(f"  [AVISO] No se encontraron ventas registradas en SQL Server para el período {period_key}.")
@@ -821,19 +873,20 @@ def sincronizar_dia_operativo(conn, config, fecha_op, hora_corte=6):
             "supplies": supplies_list,
             "staffLunch": staff_lunch_list,
             "waste": waste_list,
+            "tips": tips_list,
             "sincronizado_en": datetime.datetime.now().isoformat()
         }, f, indent=2, ensure_ascii=False)
 
     # 3. Subir el mes completo consolidado a Firestore
     ultimo_row = sales_list[-1]
-    subido = subir_a_firebase_firestore(empresa_id, period_key, sales_list, pm_list, dp_list, mp_list, ultimo_row, suppliers_list, supplies_list, staff_lunch_list, waste_list)
+    subido = subir_a_firebase_firestore(empresa_id, period_key, sales_list, pm_list, dp_list, mp_list, ultimo_row, suppliers_list, supplies_list, staff_lunch_list, waste_list, tips_list)
 
     # 4. Sincronizar compras, insumos, almuerzo personal y mermas a Netcup VPS
     netcup_url = config.get("sincronizacion", {}).get("netcup_api_url", "https://restodata.dcasesoriaslatam.com")
     subir_compras_a_netcup(netcup_url, empresa_id, period_key, suppliers_list, supplies_list, staff_lunch_list, waste_list)
     if subido:
         tot_mes = sum(float(s.get("total_vta", 0)) for s in sales_list)
-        print(f"  [OK] Período {period_key} consolidado exitosamente: {len(sales_list)} días (${tot_mes:,.0f} COP) | {len(pm_list)} días pago | {len(mp_list)} productos | {len(staff_lunch_list)} almuerzos | {len(waste_list)} mermas.")
+        print(f"  [OK] Período {period_key} consolidado exitosamente: {len(sales_list)} días (${tot_mes:,.0f} COP) | {len(pm_list)} días pago | {len(mp_list)} productos | {len(staff_lunch_list)} almuerzos | {len(waste_list)} mermas | {len(tips_list)} meseros.")
         return True
     else:
         print(f"  [ERROR] Fallo al subir período {period_key} a Firebase Firestore.")
