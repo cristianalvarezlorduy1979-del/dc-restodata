@@ -5026,19 +5026,20 @@
        MODAL: CONFIGURAR Y EDITAR TARIFAS GLOBALES DE LOS PLANES
        ====================================================================== -->
   <div id="modal-manage-plan-prices" class="modal-backdrop hidden" style="z-index: 99999 !important;">
-    <div class="modal-box modal-box-scrollable" style="max-width: 600px; text-align: left;">
+    <div class="modal-box modal-box-scrollable" style="max-width: 620px; text-align: left;">
       <div class="modal-header">
         <h5 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0b192c; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-tags text-gold"></i> Configuración de Tarifas de Planes
+          <i class="fa-solid fa-tags text-gold"></i> Configuración de Tarifas de Planes (Solo Sistema)
         </h5>
         <button type="button" class="btn-close-modal" id="btn-close-plan-prices">&times;</button>
       </div>
       <div class="modal-body" style="padding: 18px 20px;">
-        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 16px; line-height: 1.5;">
-          Modifica los valores mensuales base en pesos colombianos ($ COP) para cada plan. El sistema recalcula automáticamente los valores trimestrales, semestrales y anuales con sus respectivos descuentos.
+        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 14px; line-height: 1.5;">
+          Ajusta las tarifas mensuales base en pesos colombianos ($ COP) para cada plan. <strong>La facturación del sistema opera exclusivamente bajo periodicidad mensual.</strong>
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;">
+        <!-- Tarjetas de tarifas por plan -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;">
           <div style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 12px;">
             <label style="font-size: 0.78rem; font-weight: 800; color: #0284c7; display: block; margin-bottom: 4px;">
               🥉 Plan Básico
@@ -5046,7 +5047,7 @@
             <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">12 Módulos</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-basico" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="10000" placeholder="800000">
+              <input type="number" id="cfg-fee-basico" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="100000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
@@ -5058,7 +5059,7 @@
             <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">15 Módulos</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-estandar" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="10000" placeholder="1000000">
+              <input type="number" id="cfg-fee-estandar" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="150000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
@@ -5070,7 +5071,7 @@
             <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">17 Módulos</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-pro" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="10000" placeholder="1200000">
+              <input type="number" id="cfg-fee-pro" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="220000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
@@ -5082,42 +5083,40 @@
             <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">18 Módulos + Ing. Menú</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-premium" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="10000" placeholder="1500000">
+              <input type="number" id="cfg-fee-premium" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="320000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
         </div>
 
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 16px;">
-          <strong style="font-size: 0.80rem; color: #1e293b; display: block; margin-bottom: 8px;">
-            <i class="fa-solid fa-percent text-gold"></i> Reglas de Descuento por Período:
-          </strong>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
-            <div>
-              <label style="font-size: 0.72rem; color: #475569; font-weight: 600; display: block; margin-bottom: 2px;">Trimestral (% desc):</label>
-              <input type="number" id="cfg-desc-trimestral" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.85rem;" min="0" max="50" placeholder="5">
-            </div>
-            <div>
-              <label style="font-size: 0.72rem; color: #475569; font-weight: 600; display: block; margin-bottom: 2px;">Semestral (% desc):</label>
-              <input type="number" id="cfg-desc-semestral" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.85rem;" min="0" max="50" placeholder="10">
-            </div>
-            <div>
-              <label style="font-size: 0.72rem; color: #475569; font-weight: 600; display: block; margin-bottom: 2px;">Anual (Meses a pagar):</label>
-              <input type="number" id="cfg-meses-anual" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.85rem;" min="1" max="12" placeholder="10">
-            </div>
+        <!-- Mensaje Aclaratorio: Solo Sistema y Planes BPO Negociables -->
+        <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px;">
+          <div style="background: #fef3c7; color: #d97706; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem;">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+          <div style="font-size: 0.82rem; color: #92400e; line-height: 1.45;">
+            <div style="font-weight: 700; margin-bottom: 2px; font-size: 0.88rem;">Alcance del Servicio: Solo Sistema vs Plan BPO</div>
+            Estos precios aplican <strong>exclusivamente para planes de Solo Sistema (Software Mensual)</strong>.<br>
+            Si el cliente requiere contratación con <strong>Plan BPO (Gestión Delegada, Auditoría Contable y Costos)</strong>, los valores son <strong>negociables de manera independiente</strong> fuera de estos planes.
           </div>
         </div>
 
-        <!-- Tabla resumen en vivo -->
+        <!-- Contenedor oculto de periodicidad para compatibilidad con scripts existentes -->
+        <div style="display: none;">
+          <input type="number" id="cfg-desc-trimestral" value="0">
+          <input type="number" id="cfg-desc-semestral" value="0">
+          <input type="number" id="cfg-meses-anual" value="12">
+        </div>
+
+        <!-- Tabla resumen de planes en vivo -->
         <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
           <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: right;">
             <thead style="background: #f1f5f9; color: #334155; font-weight: 700;">
               <tr>
-                <th style="padding: 6px 10px; text-align: left;">Periodicidad</th>
-                <th style="padding: 6px 10px;">🥉 Básico</th>
-                <th style="padding: 6px 10px;">🥈 Estándar</th>
-                <th style="padding: 6px 10px;">🚀 Pro</th>
-                <th style="padding: 6px 10px; color:#d97706;">👑 Premium</th>
+                <th style="padding: 8px 12px; text-align: left;">Plan</th>
+                <th style="padding: 8px 12px; text-align: left;">Alcance de Módulos</th>
+                <th style="padding: 8px 12px;">Tarifa Mensual (Solo Sistema)</th>
+                <th style="padding: 8px 12px; text-align: center;">Modalidad</th>
               </tr>
             </thead>
             <tbody id="tbl-live-pricing-preview">
@@ -5128,7 +5127,7 @@
       </div>
       <div style="display: flex; gap: 10px; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; border-radius: 0 0 16px 16px;">
         <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-reset-default-plan-prices">
-          <i class="fa-solid fa-rotate-left"></i> Valores por Defecto
+          <i class="fa-solid fa-rotate-left"></i> Restablecer por Defecto
         </button>
         <div style="display: flex; gap: 8px;">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-plan-prices">

@@ -727,12 +727,12 @@ document.addEventListener('DOMContentLoaded', () => {
       color: '#0284c7',
       bg: '#f0f9ff',
       border: '#bae6fd',
-      monthlyFee: 800000,
+      monthlyFee: 100000,
       fees: {
-        mensual: 800000,
-        trimestral: 2280000,
-        semestral: 4320000,
-        anual: 8000000
+        mensual: 100000,
+        trimestral: 300000,
+        semestral: 600000,
+        anual: 1200000
       },
       description: 'Reportes, Ventas Diarias, Formas de Pago, Productos Diarios y Mensuales, Compras x Proveedor e Insumo, Gastos, Almuerzos, Bajas, Costos de Venta y Compra',
       modules: [
@@ -751,12 +751,12 @@ document.addEventListener('DOMContentLoaded', () => {
       color: '#2563eb',
       bg: '#eff6ff',
       border: '#bfdbfe',
-      monthlyFee: 1000000,
+      monthlyFee: 150000,
       fees: {
-        mensual: 1000000,
-        trimestral: 2850000,
-        semestral: 5400000,
-        anual: 10000000
+        mensual: 150000,
+        trimestral: 450000,
+        semestral: 900000,
+        anual: 1800000
       },
       description: 'Todo el Plan Básico + Comparativo de Ventas + Análisis Mensual P&L + Consolidado Anual',
       modules: [
@@ -776,12 +776,12 @@ document.addEventListener('DOMContentLoaded', () => {
       color: '#0d9488',
       bg: '#f0fdf4',
       border: '#a7f3d0',
-      monthlyFee: 1200000,
+      monthlyFee: 220000,
       fees: {
-        mensual: 1200000,
-        trimestral: 3420000,
-        semestral: 6480000,
-        anual: 12000000
+        mensual: 220000,
+        trimestral: 660000,
+        semestral: 1320000,
+        anual: 2640000
       },
       description: 'Todo el Plan Estándar + Recetario y Fichas Técnicas de Platos + Cotizador Financiero de Platos',
       modules: [
@@ -802,12 +802,12 @@ document.addEventListener('DOMContentLoaded', () => {
       color: '#d97706',
       bg: '#fffbeb',
       border: '#fde68a',
-      monthlyFee: 1500000,
+      monthlyFee: 320000,
       fees: {
-        mensual: 1500000,
-        trimestral: 4275000,
-        semestral: 8100000,
-        anual: 15000000
+        mensual: 320000,
+        trimestral: 960000,
+        semestral: 1920000,
+        anual: 3840000
       },
       description: 'Suite Completa: Todos los 17 módulos de Plan Pro + Módulo Exclusivo de Ingeniería del Menú (Metodología Kasavana & Smith)',
       modules: [
@@ -849,15 +849,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ==========================================================================
   // GESTOR DE PRECIOS GLOBALES DE PLANES (PERSISTENCIA Y PERSONALIZACIÓN)
+  // Modalidad Exclusiva: Facturación Mensual - Licencias Solo Sistema
   // ==========================================================================
   const DEFAULT_PLANS_PRICING = {
-    basico: 800000,
-    estandar: 1000000,
-    pro: 1200000,
-    premium: 1500000,
-    descTrimestral: 5,
-    descSemestral: 10,
-    mesesAnual: 10
+    version: 2,
+    basico: 100000,
+    estandar: 150000,
+    pro: 220000,
+    premium: 320000,
+    descTrimestral: 0,
+    descSemestral: 0,
+    mesesAnual: 12
   };
 
   function getPlansPricingConfig() {
@@ -865,6 +867,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const stored = localStorage.getItem('dc_plans_pricing_config');
       if (stored) {
         const parsed = JSON.parse(stored);
+        // Migrar automáticamente si contiene tarifas legacy anteriores a la versión 2
+        if (!parsed.version || parsed.version < 2 || parsed.estandar > 200000) {
+          const updated = Object.assign({}, DEFAULT_PLANS_PRICING);
+          localStorage.setItem('dc_plans_pricing_config', JSON.stringify(updated));
+          return updated;
+        }
         return Object.assign({}, DEFAULT_PLANS_PRICING, parsed);
       }
     } catch (e) {}
@@ -880,9 +888,9 @@ document.addEventListener('DOMContentLoaded', () => {
       SERVICE_PLANS_CONFIG.plan_basico.monthlyFee = c.basico;
       SERVICE_PLANS_CONFIG.plan_basico.fees = {
         mensual: c.basico,
-        trimestral: Math.round((c.basico * 3 * (1 - (c.descTrimestral / 100))) / 1000) * 1000,
-        semestral: Math.round((c.basico * 6 * (1 - (c.descSemestral / 100))) / 1000) * 1000,
-        anual: c.basico * c.mesesAnual
+        trimestral: c.basico * 3,
+        semestral: c.basico * 6,
+        anual: c.basico * 12
       };
     }
 
@@ -891,9 +899,9 @@ document.addEventListener('DOMContentLoaded', () => {
       SERVICE_PLANS_CONFIG.plan_estandar.monthlyFee = c.estandar;
       SERVICE_PLANS_CONFIG.plan_estandar.fees = {
         mensual: c.estandar,
-        trimestral: Math.round((c.estandar * 3 * (1 - (c.descTrimestral / 100))) / 1000) * 1000,
-        semestral: Math.round((c.estandar * 6 * (1 - (c.descSemestral / 100))) / 1000) * 1000,
-        anual: c.estandar * c.mesesAnual
+        trimestral: c.estandar * 3,
+        semestral: c.estandar * 6,
+        anual: c.estandar * 12
       };
     }
 
@@ -902,9 +910,9 @@ document.addEventListener('DOMContentLoaded', () => {
       SERVICE_PLANS_CONFIG.plan_pro.monthlyFee = c.pro;
       SERVICE_PLANS_CONFIG.plan_pro.fees = {
         mensual: c.pro,
-        trimestral: Math.round((c.pro * 3 * (1 - (c.descTrimestral / 100))) / 1000) * 1000,
-        semestral: Math.round((c.pro * 6 * (1 - (c.descSemestral / 100))) / 1000) * 1000,
-        anual: c.pro * c.mesesAnual
+        trimestral: c.pro * 3,
+        semestral: c.pro * 6,
+        anual: c.pro * 12
       };
     }
 
@@ -914,9 +922,9 @@ document.addEventListener('DOMContentLoaded', () => {
       SERVICE_PLANS_CONFIG.plan_premium.monthlyFee = premFee;
       SERVICE_PLANS_CONFIG.plan_premium.fees = {
         mensual: premFee,
-        trimestral: Math.round((premFee * 3 * (1 - (c.descTrimestral / 100))) / 1000) * 1000,
-        semestral: Math.round((premFee * 6 * (1 - (c.descSemestral / 100))) / 1000) * 1000,
-        anual: premFee * c.mesesAnual
+        trimestral: premFee * 3,
+        semestral: premFee * 6,
+        anual: premFee * 12
       };
     }
 
@@ -975,41 +983,69 @@ document.addEventListener('DOMContentLoaded', () => {
       const e = Number(inEstandar?.value) || 0;
       const p = Number(inPro?.value) || 0;
       const prem = Number(inPremium?.value) || 0;
-      const dTrim = Number(inTrim?.value) || 0;
-      const dSem = Number(inSem?.value) || 0;
-      const mAnual = Number(inAnual?.value) || 10;
-
-      const calc = (base, mult, desc) => Math.round((base * mult * (1 - (desc / 100))) / 1000) * 1000;
 
       const tbl = document.getElementById('tbl-live-pricing-preview');
       if (!tbl) return;
       tbl.innerHTML = `
-        <tr style="border-bottom:1px solid #f1f5f9;">
-          <td style="padding:6px 10px; text-align:left; font-weight:600;">🗓️ Mensual</td>
-          <td style="padding:6px 10px;">${formatMoney(b)}</td>
-          <td style="padding:6px 10px;">${formatMoney(e)}</td>
-          <td style="padding:6px 10px; font-weight:700; color:#059669;">${formatMoney(p)}</td>
+        <tr style="border-bottom: 1px solid #f1f5f9; background: #ffffff;">
+          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #0284c7;">
+            🥉 Plan Básico
+          </td>
+          <td style="padding: 8px 12px; text-align: left; color: #475569;">12 Módulos Base</td>
+          <td style="padding: 8px 12px; font-weight: 700; color: #0b192c; font-size: 0.92rem;">
+            ${formatMoney(b)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+          </td>
+          <td style="padding: 8px 12px; text-align: center;">
+            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Solo Sistema</span>
+          </td>
         </tr>
-        <tr style="border-bottom:1px solid #f1f5f9; background:#f8fafc;">
-          <td style="padding:6px 10px; text-align:left; font-weight:600;">📊 Trimestral (-${dTrim}%)</td>
-          <td style="padding:6px 10px;">${formatMoney(calc(b, 3, dTrim))}</td>
-          <td style="padding:6px 10px;">${formatMoney(calc(e, 3, dTrim))}</td>
-          <td style="padding:6px 10px; font-weight:700; color:#059669;">${formatMoney(calc(p, 3, dTrim))}</td>
+        <tr style="border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #2563eb;">
+            🥈 Plan Estándar
+          </td>
+          <td style="padding: 8px 12px; text-align: left; color: #475569;">15 Módulos (+ P&L, Comp., Anual)</td>
+          <td style="padding: 8px 12px; font-weight: 800; color: #1e40af; font-size: 0.95rem;">
+            ${formatMoney(e)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+          </td>
+          <td style="padding: 8px 12px; text-align: center;">
+            <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Recomendado</span>
+          </td>
         </tr>
-        <tr style="border-bottom:1px solid #f1f5f9;">
-          <td style="padding:6px 10px; text-align:left; font-weight:600;">📈 Semestral (-${dSem}%)</td>
-          <td style="padding:6px 10px;">${formatMoney(calc(b, 6, dSem))}</td>
-          <td style="padding:6px 10px;">${formatMoney(calc(e, 6, dSem))}</td>
-          <td style="padding:6px 10px; font-weight:700; color:#059669;">${formatMoney(calc(p, 6, dSem))}</td>
+        <tr style="border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #059669;">
+            🚀 Plan Pro
+          </td>
+          <td style="padding: 8px 12px; text-align: left; color: #475569;">17 Módulos (+ Fichas & Cotizador)</td>
+          <td style="padding: 8px 12px; font-weight: 800; color: #047857; font-size: 0.95rem;">
+            ${formatMoney(p)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+          </td>
+          <td style="padding: 8px 12px; text-align: center;">
+            <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
+          </td>
         </tr>
-        <tr style="background:#fefce8; font-weight:700;">
-          <td style="padding:6px 10px; text-align:left; color:#92400e;">🏆 Anual (${mAnual} meses)</td>
-          <td style="padding:6px 10px; color:#92400e;">${formatMoney(b * mAnual)}</td>
-          <td style="padding:6px 10px; color:#92400e;">${formatMoney(e * mAnual)}</td>
-          <td style="padding:6px 10px; color:#059669;">${formatMoney(p * mAnual)}</td>
+        <tr style="background: #fffbeb;">
+          <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
+            👑 Plan Premium
+          </td>
+          <td style="padding: 8px 12px; text-align: left; color: #475569;">18 Módulos (+ Ingeniería Menú)</td>
+          <td style="padding: 8px 12px; font-weight: 800; color: #b45309; font-size: 0.98rem;">
+            ${formatMoney(prem)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+          </td>
+          <td style="padding: 8px 12px; text-align: center;">
+            <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
+          </td>
         </tr>
       `;
     }
+
+    [inBasico, inEstandar, inPro, inPremium, inTrim, inSem, inAnual].forEach(input => {
+      if (input) input.oninput = renderPreview;
+    });
+
+    renderPreview();
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
 
     [inBasico, inEstandar, inPro, inPremium, inTrim, inSem, inAnual].forEach(input => {
       if (input) input.oninput = renderPreview;
@@ -3273,6 +3309,19 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem('isMasterSession');
     currentCompany = null;
+
+    const isCapacitorNative = Boolean(
+      window.Capacitor && 
+      typeof window.Capacitor.isNativePlatform === 'function' && 
+      window.Capacitor.isNativePlatform()
+    );
+
+    // En entorno Web, regresar directamente al Portal Central Corporativo
+    if (!isCapacitorNative) {
+      window.location.href = 'https://dcasesoriaslatam.com';
+      return;
+    }
+
     if (masterCompaniesSection) masterCompaniesSection.classList.add('hidden');
     dashboardSection.classList.add('hidden');
     document.body.classList.remove('dashboard-screen-active', 'theme-modern-slate', 'is-sandbox-preview');
@@ -21824,6 +21873,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const cfg = {
+      version: 2,
       basico: parseVal('cfg-fee-basico', DEFAULT_PLANS_PRICING.basico),
       estandar: parseVal('cfg-fee-estandar', DEFAULT_PLANS_PRICING.estandar),
       pro: parseVal('cfg-fee-pro', DEFAULT_PLANS_PRICING.pro),
@@ -21954,6 +22004,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const inBasico = document.getElementById('cfg-fee-basico');
       const inEstandar = document.getElementById('cfg-fee-estandar');
       const inPro = document.getElementById('cfg-fee-pro');
+      const inPremium = document.getElementById('cfg-fee-premium');
       const inTrim = document.getElementById('cfg-desc-trimestral');
       const inSem = document.getElementById('cfg-desc-semestral');
       const inAnual = document.getElementById('cfg-meses-anual');
