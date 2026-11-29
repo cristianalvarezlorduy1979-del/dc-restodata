@@ -1303,53 +1303,32 @@ document.addEventListener('DOMContentLoaded', () => {
         'tab-cotizador'
       ],
       customModules: []
-    },
-    'comp_demo_pruebas_sandbox': {
-      id: 'comp_demo_pruebas_sandbox',
-      companyName: '🧪 Empresa de Pruebas (Sandbox)',
-      nit: '900.000.000-0',
-      email: 'pruebas@dcasesorias.com',
-      address: 'Entorno Seguro de Pruebas y Desarrollo',
-      phone: '3000000000',
-      contactName: 'Equipo DC Asesorias',
-      password: '123',
-      passwordLite: '123',
-      passwordMaster: '123',
-      status: 'activa',
-      taxRegime: 'no_responsable_0',
-      servicePlan: 'plan_premium',
-      contractFee: 750000,
-      billingPeriod: 'mensual',
-      billingDay: 1,
-      userType: 'master',
-      role: 'master',
-      selectedPeriod: '2026-10',
-      lastCalendarMonth: '2026-10',
-      _isDemoSandbox: true,
-      enabledModules: [
-        'tab-0-dashboard',
-        'tab-reportes-graficos',
-        'tab-1-ventas-diarias',
-        'tab-2-ventas-forma-pago',
-        'tab-3-productos-diarios',
-        'tab-4-productos-mensuales',
-        'tab-5-compras-proveedor',
-        'tab-6-compras-insumos',
-        'tab-7-gastos-mensuales',
-        'tab-almuerzo-personal',
-        'tab-bajas-desperdicios',
-        'tab-10-costos-ventas',
-        'tab-11-costos-compras',
-        'tab-12-comparativo-ventas',
-        'tab-14-analisis-mensual',
-        'tab-15-consolidado-anual',
-        'tab-recetario',
-        'tab-cotizador',
-        'tab-menu-engineering'
-      ],
-      customModules: []
     }
   };
+
+  function getDeletedCompanyIds() {
+    try {
+      const stored = localStorage.getItem('dc_deleted_company_ids');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function addDeletedCompanyId(companyId) {
+    if (!companyId) return;
+    const list = getDeletedCompanyIds();
+    if (!list.includes(companyId)) {
+      list.push(companyId);
+      localStorage.setItem('dc_deleted_company_ids', JSON.stringify(list));
+    }
+    if (typeof firestoreDb !== 'undefined' && firestoreDb) {
+      firestoreDb.collection('system').doc('deleted_companies').set({
+        ids: list,
+        updatedAt: Date.now()
+      }, { merge: true }).catch(() => {});
+    }
+  }
 
   const FORBIDDEN_PHANTOM_COMPANY_IDS = new Set([
     'delitas',
@@ -1357,17 +1336,19 @@ document.addEventListener('DOMContentLoaded', () => {
     'comp_cliente_auditoria',
     'comp_demo_restaurante',
     'comp_master_dc',
-    'comp_ep01_0786'
+    'comp_ep01_0786',
+    'comp_demo_pruebas_sandbox'
   ]);
 
   function isLegitimateCompany(c) {
     if (!c) return false;
     const cid = String(c.id || '').trim().toLowerCase();
     if (!cid || FORBIDDEN_PHANTOM_COMPANY_IDS.has(cid)) return false;
+    const deletedList = getDeletedCompanyIds();
+    if (deletedList.includes(c.id) || deletedList.includes(cid)) return false;
     const cname = String(c.companyName || c.name || c.nombre || '').trim().toLowerCase();
-    if (cname === 'delitas' || cname === 'klarens' || cname === 'restaurante sabor colombiano gourmet' || cname === 'auditoría financiera & control s.a.s.') return false;
+    if (cname === 'delitas' || cname === 'klarens' || cname === 'restaurante sabor colombiano gourmet' || cname === 'auditoría financiera & control s.a.s.' || cname.includes('sandbox')) return false;
     if (CANONICAL_AUTHENTIC_COMPANIES[c.id] || CANONICAL_AUTHENTIC_COMPANIES[cid]) return true;
-    if (cid === 'comp_demo_pruebas_sandbox') return true;
     if (cid.startsWith('comp_')) return true;
     return false;
   }
@@ -1385,29 +1366,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       const map = new Map(list.map(c => [c.id, c]));
+      const deletedIds = getDeletedCompanyIds();
       Object.values(CANONICAL_AUTHENTIC_COMPANIES).forEach(can => {
-        if (!map.has(can.id)) {
-          map.set(can.id, { ...can });
-        } else {
-          const c = map.get(can.id);
-          if (!c.companyName || c.companyName === can.id || c.companyName === 'Empresa') c.companyName = can.companyName;
-          if (!c.nit) c.nit = can.nit;
-          if (!c.email) c.email = can.email;
-          if (!c.address) c.address = can.address;
-          if (!c.phone) c.phone = can.phone;
-          if (!c.contactName) c.contactName = can.contactName;
-          if (!c.taxRegime) c.taxRegime = can.taxRegime;
-          if (!c.servicePlan) c.servicePlan = can.servicePlan;
-          if (!c.contractFee) c.contractFee = can.contractFee;
-          if (!c.billingPeriod) c.billingPeriod = can.billingPeriod;
-          if (!c.userType) c.userType = can.userType;
-          if (!c.role) c.role = can.role;
-          if (!c.enabledModules || !Array.isArray(c.enabledModules) || c.enabledModules.length === 0) c.enabledModules = [...can.enabledModules];
+        if (!deletedIds.includes(can.id)) {
+          if (!map.has(can.id)) {
+            map.set(can.id, { ...can });
+          } else {
+            const c = map.get(can.id);
+            if (!c.companyName || c.companyName === can.id || c.companyName === 'Empresa') c.companyName = can.companyName;
+            if (!c.nit) c.nit = can.nit;
+            if (!c.email) c.email = can.email;
+            if (!c.address) c.address = can.address;
+            if (!c.phone) c.phone = can.phone;
+            if (!c.contactName) c.contactName = can.contactName;
+            if (!c.taxRegime) c.taxRegime = can.taxRegime;
+            if (!c.servicePlan) c.servicePlan = can.servicePlan;
+            if (!c.contractFee) c.contractFee = can.contractFee;
+            if (!c.billingPeriod) c.billingPeriod = can.billingPeriod;
+            if (!c.userType) c.userType = can.userType;
+            if (!c.role) c.role = can.role;
+            if (!c.enabledModules || !Array.isArray(c.enabledModules) || c.enabledModules.length === 0) c.enabledModules = [...can.enabledModules];
+          }
         }
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(map.values())));
+      const finalComps = Array.from(map.values()).filter(c => !deletedIds.includes(c.id) && isLegitimateCompany(c));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalComps));
     } catch (e) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.values(CANONICAL_AUTHENTIC_COMPANIES)));
+      const deletedIds = getDeletedCompanyIds();
+      const safeCan = Object.values(CANONICAL_AUTHENTIC_COMPANIES).filter(c => !deletedIds.includes(c.id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeCan));
     }
 
     // 2. Limpieza estricta de puntos de auto-backup pre-update
@@ -1743,16 +1730,17 @@ document.addEventListener('DOMContentLoaded', () => {
         localMap.set(c.id, c);
       });
 
-      // Blindar que TODAS las empresas canónicas SIEMPRE permanezcan en memoria local
+      // Blindar que TODAS las empresas canónicas legítimas no eliminadas permanezcan en memoria local
+      const deletedIds = getDeletedCompanyIds();
       Object.values(CANONICAL_AUTHENTIC_COMPANIES).forEach(can => {
-        if (!localMap.has(can.id)) {
+        if (!deletedIds.includes(can.id) && !localMap.has(can.id)) {
           localMap.set(can.id, { ...can });
         }
       });
 
       // Mantener únicamente las empresas registradas en la nube y las canónicas legítimas
       const cloudIds = new Set(cloudCompanies.map(c => c.id));
-      const merged = Array.from(localMap.values()).filter(c => (cloudIds.has(c.id) || CANONICAL_AUTHENTIC_COMPANIES[c.id]) && isLegitimateCompany(c));
+      const merged = Array.from(localMap.values()).filter(c => !deletedIds.includes(c.id) && (cloudIds.has(c.id) || CANONICAL_AUTHENTIC_COMPANIES[c.id]) && isLegitimateCompany(c));
       merged.forEach(c => ensureCompanyPeriods(c));
 
       inMemoryCompanies = merged;
@@ -5381,19 +5369,39 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function deleteCompany(companyId, companyName) {
-    let companies = getCompanies();
-    const targetComp = companies.find(c => c.id === companyId);
-    if (!targetComp) return;
+    if (!companyId) return;
 
+    // 1. Agregar a lista negra persistente para que no resucite desde la nube ni caché
+    addDeletedCompanyId(companyId);
+
+    // 2. Si estaba en CANONICAL_AUTHENTIC_COMPANIES, retirarla de memoria
+    if (CANONICAL_AUTHENTIC_COMPANIES[companyId]) {
+      delete CANONICAL_AUTHENTIC_COMPANIES[companyId];
+    }
+
+    let companies = getCompanies();
     companies = companies.filter(c => c.id !== companyId);
+    inMemoryCompanies = companies;
     saveCompanies(companies);
     deleteCompanyFromCloud(companyId);
 
+    // 3. Notificar a Netcup VPS para limpiar caché si aplica
+    try {
+      fetch('/api/delete-company', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company_id: companyId })
+      }).catch(() => {});
+    } catch (eNet) {}
+
+    // 4. Si la empresa activa era la que se eliminó, conmutar a otra disponible
     if (currentCompany && currentCompany.id === companyId) {
       if (companies.length > 0) {
         const nextComp = companies.find(c => (c.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase()) || companies[0];
         currentCompany = nextComp;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ company: currentCompany, role: currentUserRole }));
+        configureCompanyTabs(currentCompany);
+        renderAll14Modules();
       } else {
         currentCompany = null;
         sessionStorage.removeItem(SESSION_KEY);
@@ -5401,7 +5409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
-    showToast(`Empresa "${companyName}" eliminada permanentemente del sistema.`, 'success');
+    showToast(`Empresa "${companyName || companyId}" eliminada permanentemente del sistema.`, 'success');
   }
 
   // ==========================================================================
@@ -5779,20 +5787,64 @@ document.addEventListener('DOMContentLoaded', () => {
       salesDays = 1;
     }
 
-    // COSTO DE MATERIA PRIMA (COGS / INSUMOS)
+    // =========================================================================
+    // COSTO DE MATERIA PRIMA (COGS / FOOD COST) - UNIFICADO CON MÓDULO DE COSTOS DE VENTAS
+    // =========================================================================
     let totalCogs = 0;
-    if (cogs.length > 0) {
-      cogs.forEach(c => {
-        totalCogs += Number(c.venta_costo !== undefined ? c.venta_costo : ((c.costo || 0) * (c.cant || 0))) || 0;
+    let cogsPct = 0;
+    let netSalesForCogs = 0;
+
+    let cogsEffective = null;
+    if (typeof getEffectiveCogsData === 'function') {
+      try {
+        const eff = getEffectiveCogsData();
+        if (eff && Array.isArray(eff.cogsList) && eff.cogsList.length > 0) {
+          cogsEffective = eff.cogsList;
+        }
+      } catch (eCogs) {
+        console.warn('Error en getEffectiveCogsData:', eCogs);
+      }
+    }
+
+    if (!cogsEffective && Array.isArray(cogs) && cogs.length > 0) {
+      cogsEffective = cogs;
+    }
+
+    if (cogsEffective && cogsEffective.length > 0) {
+      let sumVtaSin = 0;
+      let sumCosto = 0;
+      cogsEffective.forEach(item => {
+        const cant = Number(item.cant !== undefined ? item.cant : (item.cantidad !== undefined ? item.cantidad : 0)) || 0;
+        const costoUnit = Number(item.costo !== undefined ? item.costo : (item.rawCost || 0)) || 0;
+        const ventaCosto = Number(item.venta_costo !== undefined ? item.venta_costo : (costoUnit * cant)) || 0;
+        const vtaSin = Number(item.vta_total_sin_impo !== undefined ? item.vta_total_sin_impo : item.venta_total_sin_impo) || 0;
+        sumCosto += ventaCosto;
+        sumVtaSin += vtaSin;
       });
-    } else if (purchaseCosts.length > 0) {
-      totalCogs = purchaseCosts.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
-    } else if (suppliers.length > 0) {
-      totalCogs = suppliers.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
-    } else if (supplies.length > 0) {
-      supplies.forEach(s => {
-        totalCogs += Number(s.total !== undefined ? s.total : ((s.cant || 0) * (s.costo || s.precio || 0))) || 0;
-      });
+
+      totalCogs = sumCosto;
+      netSalesForCogs = sumVtaSin;
+      if (netSalesForCogs > 0 && totalCogs > 0) {
+        cogsPct = (totalCogs / netSalesForCogs) * 100;
+      }
+    } else {
+      // Fallback a compras de proveedores solo si no existen recetas ni productos con costo
+      if (purchaseCosts.length > 0) {
+        totalCogs = purchaseCosts.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
+      } else if (suppliers.length > 0) {
+        totalCogs = suppliers.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
+      } else if (supplies.length > 0) {
+        supplies.forEach(s => {
+          totalCogs += Number(s.total !== undefined ? s.total : ((s.cant || 0) * (s.costo || s.precio || 0))) || 0;
+        });
+      }
+
+      const taxRegime = (currentCompany && currentCompany.taxRegime) ? currentCompany.taxRegime : 'impoconsumo_8';
+      let taxDivisor = (taxRegime === 'no_responsable_0' || taxRegime === 'impoconsumo_8_net') ? 1.0 : (taxRegime === 'iva_19' ? 1.19 : 1.08);
+      netSalesForCogs = Math.round(totalSales / taxDivisor);
+      if (netSalesForCogs > 0 && totalCogs > 0) {
+        cogsPct = (totalCogs / netSalesForCogs) * 100;
+      }
     }
 
     // GASTOS OPERATIVOS (OPEX)
@@ -5817,7 +5869,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const opexPct = totalSales > 0 ? (opexTotal / totalSales) * 100 : 0;
     const netProfit = grossProfit - opexTotal;
     const netMarginPct = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
-    const cogsPct = totalSales > 0 ? (totalCogs / totalSales) * 100 : 0;
     const avgTicket = totalCtas > 0 ? Math.round(totalSales / totalCtas) : 0;
     const avgSalesDay = salesDays > 0 ? Math.round(totalSales / salesDays) : 0;
 
@@ -5930,7 +5981,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const legNet = document.getElementById('legend-net-val');
 
     if (totalSales > 0) {
-      const pCogs = Math.max(0, Math.min(100, (totalCogs / totalSales) * 100));
+      const pCogs = Math.max(0, Math.min(100, cogsPct || ((totalCogs / totalSales) * 100)));
       const pPay = Math.max(0, Math.min(100, (totalPayroll / totalSales) * 100));
       const pExp = Math.max(0, Math.min(100, (totalExpenses / totalSales) * 100));
       const pNet = Math.max(0, Math.min(100, (Math.max(0, netProfit) / totalSales) * 100));
@@ -5940,7 +5991,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (segExp) segExp.style.width = `${pExp.toFixed(1)}%`;
       if (segNet) segNet.style.width = `${pNet.toFixed(1)}%`;
 
-      if (legCogs) legCogs.textContent = `${formatMoney(totalCogs)} (${pCogs.toFixed(1)}%)`;
+      if (legCogs) legCogs.textContent = `${formatMoney(totalCogs)} (${(cogsPct || pCogs).toFixed(1)}%)`;
       if (legPay) legPay.textContent = `${formatMoney(totalPayroll)} (${pPay.toFixed(1)}%)`;
       if (legExp) legExp.textContent = `${formatMoney(totalExpenses)} (${pExp.toFixed(1)}%)`;
       if (legNet) legNet.textContent = `${formatMoney(netProfit)} (${netMarginPct.toFixed(1)}%)`;
@@ -12798,7 +12849,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let cogsDetail = '';
     let cogsModuleOrigin = '';
 
-    if (cogs.length > 0) {
+    let effectiveCogsItems = [];
+    if (typeof getEffectiveCogsData === 'function') {
+      try {
+        const eff = getEffectiveCogsData();
+        if (eff && Array.isArray(eff.cogsList) && eff.cogsList.length > 0) {
+          effectiveCogsItems = eff.cogsList;
+        }
+      } catch (eCogs) {}
+    }
+
+    if (effectiveCogsItems.length > 0) {
+      effectiveCogsItems.forEach(c => {
+        const cant = Number(c.cant !== undefined ? c.cant : (c.cantidad !== undefined ? c.cantidad : 0)) || 0;
+        const costoUnit = Number(c.costo !== undefined ? c.costo : (c.rawCost || 0)) || 0;
+        totCogs += Number(c.venta_costo !== undefined ? c.venta_costo : (costoUnit * cant)) || 0;
+      });
+      cogsModuleOrigin = 'Módulo 10: Costos de Ventas (COGS)';
+      cogsDetail = `Costeo técnico real de ${effectiveCogsItems.length} productos/recetas vendidas`;
+    } else if (cogs.length > 0) {
       cogs.forEach(c => {
         totCogs += Number(c.venta_costo !== undefined ? c.venta_costo : ((c.costo || 0) * (c.cant || 0))) || 0;
       });
