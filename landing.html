@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DC RestoData - Plataforma Integral de Inteligencia Financiera y Costos Gastronómicos</title>
+  <title>DC RestoData — Planes y Combos Inteligentes | DC Asesorías</title>
   <meta name="description" content="Plataforma SaaS en la nube para restaurantes, bares y cafeterías. Control de ventas, P&L automático, costeo de recetas por porción y cotizador financiero de eventos.">
   
   <!-- Favicon y PWA -->
-  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="icon" type="image/png" href="assets/logo-restodata.png">
   <meta name="theme-color" content="#0b192c">
 
   <!-- Google Fonts: Inter & Outfit -->
@@ -769,6 +769,302 @@
       .hero-buttons { flex-direction: column; width: 100%; }
       .hero-buttons .btn { width: 100%; }
     }
+  
+    /* =========================================================================
+       TEMA CLARO PROFESIONAL (WHITE THEME) & SELECTOR DE COMBOS
+       ========================================================================= */
+    :root {
+      --bg-dark: #ffffff;
+      --bg-navy: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --accent-gold: #b45309;
+      --accent-gold-light: #d97706;
+      --accent-gold-dark: #78350f;
+      --accent-emerald: #059669;
+      --accent-cyan: #0284c7;
+      --text-white: #0f172a;
+      --text-slate: #334155;
+      --text-muted: #64748b;
+      --border-dark: #e2e8f0;
+      --border-gold: rgba(180, 83, 9, 0.35);
+      --shadow-glow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #334155;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .brand-logo {
+      color: #0f172a !important;
+    }
+
+    .nav-links a {
+      color: #475569 !important;
+    }
+    .nav-links a:hover {
+      color: #b45309 !important;
+    }
+
+    .btn-portal-back {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-portal-back:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .hero {
+      background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 60%), #ffffff !important;
+    }
+
+    .hero-title {
+      color: #0f172a !important;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #0f172a 30%, #b45309 100%) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+
+    .hero-desc {
+      color: #475569 !important;
+    }
+
+    .hero-mockup-wrapper {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.25), rgba(226, 232, 240, 0.8)) !important;
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    .hero-mockup {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    .mockup-header {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .mockup-card {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    .mockup-stat-val {
+      color: #0f172a !important;
+    }
+
+    .section-title {
+      color: #0f172a !important;
+    }
+
+    .module-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;
+    }
+    .module-card:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.07) !important;
+    }
+    .module-title {
+      color: #0f172a !important;
+    }
+    .module-icon-wrap {
+      background: #fef3c7 !important;
+      border: 1px solid #fde68a !important;
+      color: #b45309 !important;
+    }
+
+    .roi-box {
+      background: #ffffff !important;
+      border: 2px solid #e2e8f0 !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
+    }
+    .roi-result {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    .pricing-card {
+      background: #ffffff !important;
+      border: 1.5px solid #e2e8f0 !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+    }
+    .pricing-card:hover {
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08) !important;
+    }
+    .pricing-card.featured {
+      border-color: #f59e0b !important;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.12) !important;
+    }
+    .plan-name {
+      color: #0f172a !important;
+    }
+    .plan-price-wrap {
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    .plan-currency, .plan-price {
+      color: #0f172a !important;
+    }
+
+    /* ESTILOS DEL SELECTOR DE COMBOS */
+    .combo-selector-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .combo-header-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .combo-switch-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .combo-switch-row:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .combo-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .combo-checkbox:checked {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    .combo-checkbox:checked::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 11px;
+      color: #ffffff;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .combo-switch-info {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .combo-switch-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .addon-price-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .proc-tag {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    .mon-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .combo-switch-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .combo-discount-badge {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: #065f46;
+      line-height: 1.3;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .cta-banner {
+      background: linear-gradient(135deg, #0b192c, #070f1e) !important;
+      color: #ffffff !important;
+    }
+    .cta-banner h2 {
+      color: #ffffff !important;
+    }
+    .cta-banner p {
+      color: #cbd5e1 !important;
+    }
+
+    footer {
+      background: #f8fafc !important;
+      border-top: 1px solid #e2e8f0 !important;
+      color: #64748b !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1059,6 +1355,45 @@
             <span class="plan-price" id="price-basico">800.000</span>
             <span class="plan-period" id="period-basico">/ mes</span>
           </div>
+          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+          <div class="combo-selector-box">
+            <div class="combo-header-pill">
+              <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
+            </div>
+
+            <!-- Add-on DC Procesos -->
+            <label class="combo-switch-row" for="addon-proc-basico">
+              <input type="checkbox" id="addon-proc-basico" class="combo-checkbox" onchange="recalculateCombo('basico')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ DC Procesos</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-basico">+ $150.000</span>
+                </div>
+                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+              </div>
+            </label>
+
+            <!-- Add-on Monitor POS -->
+            <label class="combo-switch-row" for="addon-mon-basico">
+              <input type="checkbox" id="addon-mon-basico" class="combo-checkbox" onchange="recalculateCombo('basico')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ Monitor POS</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-basico">+ $120.000</span>
+                </div>
+                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+              </div>
+            </label>
+
+            <!-- Banner Descuento Suite Total -->
+            <div id="combo-discount-basico" class="combo-discount-badge" style="display:none;">
+              <i class="fa-solid fa-fire text-emerald-600"></i>
+              <div>
+                <strong>¡Suite Total Completa Activada!</strong>
+                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+              </div>
+            </div>
+          </div>
           <ul class="plan-features">
             <li><i class="fa-solid fa-check"></i> <strong>12 Módulos</strong> Operativos y Costos</li>
             <li><i class="fa-solid fa-check"></i> Ventas Diarias y Formas de Pago</li>
@@ -1067,7 +1402,7 @@
             <li><i class="fa-solid fa-check"></i> Desperdicios, Almuerzos y Propinas</li>
             <li><i class="fa-solid fa-check"></i> Acceso Nube Multidispositivo</li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Básico%20de%20DC%20RestoData" target="_blank" class="btn btn-outline" style="width: 100%;">
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Básico%20de%20DC%20RestoData" target="_blank" id="btn-order-basico" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800;">
             <span>Elegir Plan Básico</span>
           </a>
         </div>
@@ -1081,6 +1416,45 @@
             <span class="plan-price" id="price-estandar">1'000.000</span>
             <span class="plan-period" id="period-estandar">/ mes</span>
           </div>
+          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+          <div class="combo-selector-box">
+            <div class="combo-header-pill">
+              <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
+            </div>
+
+            <!-- Add-on DC Procesos -->
+            <label class="combo-switch-row" for="addon-proc-estandar">
+              <input type="checkbox" id="addon-proc-estandar" class="combo-checkbox" onchange="recalculateCombo('estandar')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ DC Procesos</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-estandar">+ $150.000</span>
+                </div>
+                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+              </div>
+            </label>
+
+            <!-- Add-on Monitor POS -->
+            <label class="combo-switch-row" for="addon-mon-estandar">
+              <input type="checkbox" id="addon-mon-estandar" class="combo-checkbox" onchange="recalculateCombo('estandar')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ Monitor POS</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-estandar">+ $120.000</span>
+                </div>
+                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+              </div>
+            </label>
+
+            <!-- Banner Descuento Suite Total -->
+            <div id="combo-discount-estandar" class="combo-discount-badge" style="display:none;">
+              <i class="fa-solid fa-fire text-emerald-600"></i>
+              <div>
+                <strong>¡Suite Total Completa Activada!</strong>
+                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+              </div>
+            </div>
+          </div>
           <ul class="plan-features">
             <li><i class="fa-solid fa-check"></i> <strong>15 Módulos</strong> Financieros</li>
             <li><i class="fa-solid fa-check"></i> <strong>Todo lo del Plan Básico</strong></li>
@@ -1089,7 +1463,7 @@
             <li><i class="fa-solid fa-check"></i> Consolidado Anual Financiero</li>
             <li><i class="fa-solid fa-check"></i> Soporte Prioritario de DC Asesorías</li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Estándar%20de%20DC%20RestoData" target="_blank" class="btn btn-outline" style="width: 100%;">
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Estándar%20de%20DC%20RestoData" target="_blank" id="btn-order-estandar" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800;">
             <span>Elegir Plan Estándar</span>
           </a>
         </div>
@@ -1104,6 +1478,45 @@
             <span class="plan-price text-gold" id="price-pro">1'200.000</span>
             <span class="plan-period" id="period-pro">/ mes</span>
           </div>
+          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+          <div class="combo-selector-box">
+            <div class="combo-header-pill">
+              <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
+            </div>
+
+            <!-- Add-on DC Procesos -->
+            <label class="combo-switch-row" for="addon-proc-pro">
+              <input type="checkbox" id="addon-proc-pro" class="combo-checkbox" onchange="recalculateCombo('pro')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ DC Procesos</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-pro">+ $150.000</span>
+                </div>
+                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+              </div>
+            </label>
+
+            <!-- Add-on Monitor POS -->
+            <label class="combo-switch-row" for="addon-mon-pro">
+              <input type="checkbox" id="addon-mon-pro" class="combo-checkbox" onchange="recalculateCombo('pro')">
+              <div class="combo-switch-info">
+                <div class="combo-switch-name">
+                  <span>+ Monitor POS</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-pro">+ $120.000</span>
+                </div>
+                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+              </div>
+            </label>
+
+            <!-- Banner Descuento Suite Total -->
+            <div id="combo-discount-pro" class="combo-discount-badge" style="display:none;">
+              <i class="fa-solid fa-fire text-emerald-600"></i>
+              <div>
+                <strong>¡Suite Total Completa Activada!</strong>
+                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+              </div>
+            </div>
+          </div>
           <ul class="plan-features">
             <li><i class="fa-solid fa-crown text-gold"></i> <strong>17 Módulos Completos (Suite Total)</strong></li>
             <li><i class="fa-solid fa-check"></i> <strong>Todo lo del Plan Estándar</strong></li>
@@ -1112,7 +1525,7 @@
             <li><i class="fa-solid fa-check"></i> <strong>Cotizador Financiero de Platos y Eventos</strong></li>
             <li><i class="fa-solid fa-check"></i> Botones de Acceso Rápido Culinario en Cabecera</li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20el%20Plan%20Pro%20de%20DC%20RestoData%20con%20Recetario%20y%20Cotizador" target="_blank" class="btn btn-gold" style="width: 100%;">
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20el%20Plan%20Pro%20de%20DC%20RestoData%20con%20Recetario%20y%20Cotizador" target="_blank" id="btn-order-pro" class="btn btn-gold" style="width: 100%; font-weight:800;">
             <i class="fa-solid fa-star"></i>
             <span>Adquirir Plan Pro</span>
           </a>
@@ -1134,7 +1547,7 @@
           <i class="fa-brands fa-whatsapp"></i>
           <span>Contactar a un Asesor por WhatsApp</span>
         </a>
-        <a href="index.html" class="btn btn-outline" style="font-size: 1.05rem; padding: 14px 28px;">
+        <a href="https://dcasesorias-col.web.app" target="_blank" class="btn btn-outline" style="font-size: 1.05rem; padding: 14px 28px; border-color:#cbd5e1; color:#ffffff;">
           <i class="fa-solid fa-desktop"></i>
           <span>Iniciar Sesión en la Plataforma</span>
         </a>
@@ -1440,6 +1853,75 @@
         }, 1200);
       });
     }
+  
+    // 4. LÓGICA DE CÁLCULO DE COMBOS INTELIGENTES (RestoData + Procesos + Monitor POS)
+    const ADDON_PRICES = {
+      procesos: 150000,
+      monitor: 120000,
+      discountProcesos: 20000,
+      discountMonitor: 20000
+    };
+
+    function recalculateCombo(planKey) {
+      const isProc = document.getElementById('addon-proc-' + planKey)?.checked || false;
+      const isMon = document.getElementById('addon-mon-' + planKey)?.checked || false;
+      const discountBanner = document.getElementById('combo-discount-' + planKey);
+      const priceEl = document.getElementById('price-' + planKey);
+      const tagProc = document.getElementById('tag-proc-' + planKey);
+      const tagMon = document.getElementById('tag-mon-' + planKey);
+      const btnEl = document.getElementById('btn-order-' + planKey);
+
+      const basePrice = BASE_PRICES[planKey] || 800000;
+      let addTotal = 0;
+      let isFullCombo = (isProc && isMon);
+
+      if (isFullCombo) {
+        // En combo completo: Procesos baja $20.000 ($130.000) y Monitor POS baja $20.000 ($100.000)
+        addTotal = (ADDON_PRICES.procesos - ADDON_PRICES.discountProcesos) + 
+                   (ADDON_PRICES.monitor - ADDON_PRICES.discountMonitor); // 130k + 100k = 230k
+      } else if (isProc) {
+        addTotal = ADDON_PRICES.procesos; // 150k
+      } else if (isMon) {
+        addTotal = ADDON_PRICES.monitor; // 120k
+      }
+
+      if (discountBanner) {
+        discountBanner.style.display = isFullCombo ? 'flex' : 'none';
+      }
+
+      if (tagProc) {
+        tagProc.textContent = isFullCombo ? '+ $130.000 (-$20k)' : '+ $150.000';
+      }
+      if (tagMon) {
+        tagMon.textContent = isFullCombo ? '+ $100.000 (-$20k)' : '+ $120.000';
+      }
+
+      const finalPrice = basePrice + addTotal;
+      if (priceEl) {
+        priceEl.textContent = finalPrice.toLocaleString('es-CO');
+      }
+
+      // Actualizar botón y enlace de WhatsApp
+      let planTitle = planKey === 'basico' ? 'Plan Básico' : (planKey === 'estandar' ? 'Plan Estándar' : 'Plan Pro');
+      let comboText = '';
+      if (isFullCombo) {
+        comboText = ' + DC Procesos + Monitor POS (Suite Completa)';
+      } else if (isProc) {
+        comboText = ' + DC Procesos';
+      } else if (isMon) {
+        comboText = ' + Monitor POS';
+      }
+
+      if (btnEl) {
+        const btnSpan = btnEl.querySelector('span');
+        if (btnSpan) {
+          btnSpan.textContent = comboText ? ('Elegir Combo ($ ' + finalPrice.toLocaleString('es-CO') + ')') : ('Elegir ' + planTitle);
+        }
+        const msg = encodeURIComponent('Hola DC Asesorías, me interesa contratar ' + planTitle + comboText + ' por un valor de $ ' + finalPrice.toLocaleString('es-CO') + ' COP/mes.');
+        btnEl.href = 'https://wa.me/573165443285?text=' + msg;
+      }
+    }
+
   </script>
 </body>
 </html>
