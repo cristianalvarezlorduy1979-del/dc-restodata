@@ -109,11 +109,11 @@
       width: 36px;
       height: 36px;
       border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #0b192c;
+      color: #ffffff !important;
       font-size: 1.05rem;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
       flex-shrink: 0;
@@ -179,9 +179,17 @@
     }
 
     .btn-gold {
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
-      color: #0b192c;
-      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff !important;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #ffffff !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.45);
     }
 
     .btn-gold:hover {
@@ -616,15 +624,17 @@
       top: -14px;
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
-      color: #0b192c;
-      font-size: 0.72rem;
-      font-weight: 900;
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #ffffff !important;
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
       text-transform: uppercase;
-      padding: 4px 16px;
-      border-radius: 12px;
+      padding: 6px 18px !important;
+      border-radius: 20px !important;
       letter-spacing: 0.05em;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4) !important;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
 
     .plan-name {
@@ -778,9 +788,9 @@
       --bg-navy: #f8fafc;
       --bg-card: #ffffff;
       --bg-card-hover: #f1f5f9;
-      --accent-gold: #b45309;
+      --accent-gold: #d97706;
       --accent-gold-light: #d97706;
-      --accent-gold-dark: #78350f;
+      --accent-gold-dark: #b45309;
       --accent-emerald: #059669;
       --accent-cyan: #0284c7;
       --text-white: #0f172a;
@@ -1327,21 +1337,10 @@
         <span class="section-tag">Inversión Transparente</span>
         <h2 class="section-title">Elige el plan ideal para tu restaurante</h2>
         <p class="section-subtitle">Sin contratos amarrados. Acceso inmediato a la nube y soporte especializado.</p>
-        <div style="margin-top: 16px;">
-          <button type="button" id="btn-landing-edit-prices" class="btn btn-outline" style="border-color: var(--accent-gold); color: var(--accent-gold); font-weight: 700; padding: 10px 22px; border-radius: 25px; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; background: rgba(245, 158, 11, 0.12); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15); transition: all 0.25s ease;">
-            <i class="fa-solid fa-tags text-gold"></i>
-            <span>⚙️ Modificar Tarifas de Planes</span>
-          </button>
-        </div>
+        
       </div>
 
-      <!-- Selector de Periodicidad -->
-      <div class="billing-toggle">
-        <button type="button" class="toggle-btn active" data-period="mensual">Mensual</button>
-        <button type="button" class="toggle-btn" data-period="trimestral">Trimestral <span class="badge-discount">-5%</span></button>
-        <button type="button" class="toggle-btn" data-period="semestral">Semestral <span class="badge-discount">-10%</span></button>
-        <button type="button" class="toggle-btn" data-period="anual">Anual <span class="badge-discount">2 Meses Gratis</span></button>
-      </div>
+      
 
       <!-- Cuadrícula de Precios -->
       <div class="pricing-grid">
@@ -1390,7 +1389,7 @@
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
                 <strong>¡Suite Total Completa Activada!</strong>
-                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+                <span>Ahorras $60.000/mes ($30k desc. en Procesos + $30k desc. en Monitor)</span>
               </div>
             </div>
           </div>
@@ -1451,7 +1450,7 @@
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
                 <strong>¡Suite Total Completa Activada!</strong>
-                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+                <span>Ahorras $60.000/mes ($30k desc. en Procesos + $30k desc. en Monitor)</span>
               </div>
             </div>
           </div>
@@ -1513,7 +1512,7 @@
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
                 <strong>¡Suite Total Completa Activada!</strong>
-                <span>Ahorras $40.000/mes ($20k desc. en Procesos + $20k desc. en Monitor)</span>
+                <span>Ahorras $60.000/mes ($30k desc. en Procesos + $30k desc. en Monitor)</span>
               </div>
             </div>
           </div>
@@ -1523,7 +1522,7 @@
             <li><i class="fa-solid fa-check"></i> <strong>Recetario y Fichas Técnicas Dinámicas</strong></li>
             <li><i class="fa-solid fa-check"></i> Costeo exacto por ingrediente y porción</li>
             <li><i class="fa-solid fa-check"></i> <strong>Cotizador Financiero de Platos y Eventos</strong></li>
-            <li><i class="fa-solid fa-check"></i> Botones de Acceso Rápido Culinario en Cabecera</li>
+            <li><i class="fa-solid fa-chart-pie text-gold"></i> <strong>Ingeniería del Menú (Matriz BCG & Rentabilidad)</strong></li>
           </ul>
           <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20el%20Plan%20Pro%20de%20DC%20RestoData%20con%20Recetario%20y%20Cotizador" target="_blank" id="btn-order-pro" class="btn btn-gold" style="width: 100%; font-weight:800;">
             <i class="fa-solid fa-star"></i>
@@ -1568,62 +1567,7 @@
     </div>
   </footer>
 
-  <!-- MODAL: CAMBIAR PRECIOS DE PLANES DIRECTAMENTE EN LA WEB COMERCIAL -->
-  <div id="modal-landing-prices" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(7, 15, 30, 0.85); backdrop-filter: blur(8px); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #0f1f38; border: 1.5px solid var(--border-gold); border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow: hidden;">
-      <div style="padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between;">
-        <h4 style="margin: 0; color: #fff; font-size: 1.15rem; font-family: var(--font-heading); display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-tags text-gold"></i> Modificar Tarifas de Planes
-        </h4>
-        <button type="button" id="btn-close-landing-prices" style="background: transparent; border: none; color: #94a3b8; font-size: 1.6rem; cursor: pointer; line-height: 1;">&times;</button>
-      </div>
-      <div style="padding: 24px;">
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">
-          Ajusta los precios mensuales base (en $ COP). Al guardar, se actualizarán en vivo en esta página y en el sistema:
-        </p>
-
-        <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #38bdf8; margin-bottom: 6px;">
-            🥉 Plan Básico (Mensual):
-          </label>
-          <div style="display: flex; align-items: center; background: #070f1e; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 0 12px;">
-            <span style="color: var(--accent-gold); font-weight: 700; margin-right: 6px;">$</span>
-            <input type="number" id="input-landing-price-basico" style="background: transparent; border: none; color: #fff; font-size: 1.05rem; font-weight: 700; width: 100%; padding: 10px 0; outline: none;" placeholder="800000" step="10000">
-          </div>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #818cf8; margin-bottom: 6px;">
-            🥈 Plan Estándar (Mensual):
-          </label>
-          <div style="display: flex; align-items: center; background: #070f1e; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 0 12px;">
-            <span style="color: var(--accent-gold); font-weight: 700; margin-right: 6px;">$</span>
-            <input type="number" id="input-landing-price-estandar" style="background: transparent; border: none; color: #fff; font-size: 1.05rem; font-weight: 700; width: 100%; padding: 10px 0; outline: none;" placeholder="1000000" step="10000">
-          </div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #34d399; margin-bottom: 6px;">
-            🥇 Plan Pro (Mensual):
-          </label>
-          <div style="display: flex; align-items: center; background: #070f1e; border: 1.5px solid var(--accent-gold); border-radius: 8px; padding: 0 12px;">
-            <span style="color: var(--accent-gold); font-weight: 700; margin-right: 6px;">$</span>
-            <input type="number" id="input-landing-price-pro" style="background: transparent; border: none; color: #fff; font-size: 1.05rem; font-weight: 700; width: 100%; padding: 10px 0; outline: none;" placeholder="1200000" step="10000">
-          </div>
-        </div>
-
-        <div id="landing-price-save-status" style="display: none; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; text-align: center;"></div>
-
-        <div style="display: flex; gap: 12px; justify-content: flex-end;">
-          <button type="button" id="btn-cancel-landing-prices" class="btn btn-outline" style="padding: 10px 18px; font-size: 0.9rem;">
-            Cancelar
-          </button>
-          <button type="button" id="btn-save-landing-prices" class="btn btn-gold" style="padding: 10px 22px; font-size: 0.9rem; font-weight: 700;">
-            <i class="fa-solid fa-floppy-disk"></i> Guardar Nuevos Precios
-          </button>
-        </div>
-      </div>
-    </div>
+  
   </div>
 
   <!-- Firebase SDK para Sincronización en la Nube -->
@@ -1698,8 +1642,6 @@
       }
     } catch (e) {}
 
-    let currentPeriod = 'mensual';
-    const toggleBtns = document.querySelectorAll('.toggle-btn');
     const priceBasico = document.getElementById('price-basico');
     const priceEstandar = document.getElementById('price-estandar');
     const pricePro = document.getElementById('price-pro');
@@ -1707,48 +1649,18 @@
     const periodEstandar = document.getElementById('period-estandar');
     const periodPro = document.getElementById('period-pro');
 
-    function updatePricing(period) {
-      currentPeriod = period || currentPeriod;
-      let mult = 1;
-      let desc = 0;
-      let labelPeriod = '/ mes';
+    function updatePricing() {
+      if (priceBasico) priceBasico.textContent = BASE_PRICES.basico.toLocaleString('es-CO');
+      if (priceEstandar) priceEstandar.textContent = BASE_PRICES.estandar.toLocaleString('es-CO');
+      if (pricePro) pricePro.textContent = BASE_PRICES.pro.toLocaleString('es-CO');
 
-      if (currentPeriod === 'trimestral') {
-        mult = 3;
-        desc = 0.05;
-        labelPeriod = '/ trimestre (-5%)';
-      } else if (currentPeriod === 'semestral') {
-        mult = 6;
-        desc = 0.10;
-        labelPeriod = '/ semestre (-10%)';
-      } else if (currentPeriod === 'anual') {
-        mult = 10; // 2 meses gratis (cobro de 10 meses)
-        desc = 0;
-        labelPeriod = '/ año (2 meses gratis)';
-      }
-
-      const calc = (base) => Math.round((base * mult * (1 - desc)) / 1000) * 1000;
-
-      if (priceBasico) priceBasico.textContent = (calc(BASE_PRICES.basico)).toLocaleString('es-CO');
-      if (priceEstandar) priceEstandar.textContent = (calc(BASE_PRICES.estandar)).toLocaleString('es-CO');
-      if (pricePro) pricePro.textContent = (calc(BASE_PRICES.pro)).toLocaleString('es-CO');
-
-      if (periodBasico) periodBasico.textContent = labelPeriod;
-      if (periodEstandar) periodEstandar.textContent = labelPeriod;
-      if (periodPro) periodPro.textContent = labelPeriod;
+      if (periodBasico) periodBasico.textContent = '/ mes';
+      if (periodEstandar) periodEstandar.textContent = '/ mes';
+      if (periodPro) periodPro.textContent = '/ mes';
     }
 
-    toggleBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        toggleBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const period = btn.getAttribute('data-period');
-        updatePricing(period);
-      });
-    });
-
     // Render inicial
-    updatePricing('mensual');
+    updatePricing();
 
     // Sincronización en tiempo real desde Firestore si está conectado
     if (firestoreDb) {
@@ -1760,11 +1672,7 @@
               if (data.basico) BASE_PRICES.basico = Number(data.basico);
               if (data.estandar) BASE_PRICES.estandar = Number(data.estandar);
               if (data.pro) BASE_PRICES.pro = Number(data.pro);
-              localStorage.setItem('dc_plans_pricing_config', JSON.stringify({
-                ...JSON.parse(localStorage.getItem('dc_plans_pricing_config') || '{}'),
-                ...data
-              }));
-              updatePricing(currentPeriod);
+              updatePricing();
             }
           }
         });
@@ -1772,94 +1680,23 @@
         console.warn('Error escuchando cambios de precios en Firestore:', err);
       }
     }
-
-    // 3. Modal para Cambiar Precios de los Planes
-    const btnLandingEditPrices = document.getElementById('btn-landing-edit-prices');
-    const modalLandingPrices = document.getElementById('modal-landing-prices');
-    const btnCloseLandingPrices = document.getElementById('btn-close-landing-prices');
-    const btnCancelLandingPrices = document.getElementById('btn-cancel-landing-prices');
-    const btnSaveLandingPrices = document.getElementById('btn-save-landing-prices');
-    const inPriceBasico = document.getElementById('input-landing-price-basico');
-    const inPriceEstandar = document.getElementById('input-landing-price-estandar');
-    const inPricePro = document.getElementById('input-landing-price-pro');
-    const saveStatus = document.getElementById('landing-price-save-status');
-
-    function openPricesModal() {
-      if (inPriceBasico) inPriceBasico.value = BASE_PRICES.basico;
-      if (inPriceEstandar) inPriceEstandar.value = BASE_PRICES.estandar;
-      if (inPricePro) inPricePro.value = BASE_PRICES.pro;
-      if (saveStatus) {
-        saveStatus.style.display = 'none';
-        saveStatus.textContent = '';
-      }
-      if (modalLandingPrices) modalLandingPrices.style.display = 'flex';
-    }
-
-    function closePricesModal() {
-      if (modalLandingPrices) modalLandingPrices.style.display = 'none';
-    }
-
-    if (btnLandingEditPrices) btnLandingEditPrices.addEventListener('click', openPricesModal);
-    if (btnCloseLandingPrices) btnCloseLandingPrices.addEventListener('click', closePricesModal);
-    if (btnCancelLandingPrices) btnCancelLandingPrices.addEventListener('click', closePricesModal);
-
-    if (modalLandingPrices) {
-      modalLandingPrices.addEventListener('click', (e) => {
-        if (e.target === modalLandingPrices) closePricesModal();
-      });
-    }
-
-    if (btnSaveLandingPrices) {
-      btnSaveLandingPrices.addEventListener('click', () => {
-        const b = Number(inPriceBasico?.value) || BASE_PRICES.basico;
-        const e = Number(inPriceEstandar?.value) || BASE_PRICES.estandar;
-        const p = Number(inPricePro?.value) || BASE_PRICES.pro;
-
-        BASE_PRICES.basico = b;
-        BASE_PRICES.estandar = e;
-        BASE_PRICES.pro = p;
-
-        // Guardar en localStorage
-        const existing = JSON.parse(localStorage.getItem('dc_plans_pricing_config') || '{}');
-        const updated = {
-          ...existing,
-          basico: b,
-          estandar: e,
-          pro: p
-        };
-        localStorage.setItem('dc_plans_pricing_config', JSON.stringify(updated));
-
-        // Guardar en Firestore
-        if (firestoreDb) {
-          firestoreDb.collection('system').doc('plans_pricing').set(updated, { merge: true })
-            .then(() => console.log('Precios guardados en Firestore'))
-            .catch(err => console.warn('Error guardando en Firestore:', err));
-        }
-
-        // Actualizar visualmente la página
-        updatePricing(currentPeriod);
-
-        // Feedback al usuario
-        if (saveStatus) {
-          saveStatus.style.display = 'block';
-          saveStatus.style.background = 'rgba(16, 185, 129, 0.2)';
-          saveStatus.style.border = '1px solid #10b981';
-          saveStatus.style.color = '#34d399';
-          saveStatus.textContent = '✓ ¡Precios actualizados y guardados correctamente!';
-        }
-
-        setTimeout(() => {
-          closePricesModal();
-        }, 1200);
-      });
-    }
   
-    // 4. LÓGICA DE CÁLCULO DE COMBOS INTELIGENTES (RestoData + Procesos + Monitor POS)
-    const ADDON_PRICES = {
-      procesos: 150000,
-      monitor: 120000,
-      discountProcesos: 20000,
-      discountMonitor: 20000
+    
+    // 4. LÓGICA DE CÁLCULO DE COMBOS INTELIGENTES CON DESCUENTOS ESCALONADOS
+    // Reglas de Descuento:
+    // - 1 solo adicional (DC Procesos o Monitor POS): Descuento de $20.000
+    //   -> DC Procesos: $150.000 - $20.000 = $130.000
+    //   -> Monitor POS: $120.000 - $20.000 = $100.000
+    // - Suite Completa (DC Procesos + Monitor POS): Descuento de $30.000 en Procesos y $30.000 en Monitor ($60.000 total)
+    //   -> DC Procesos: $150.000 - $30.000 = $120.000
+    //   -> Monitor POS: $120.000 - $30.000 = $90.000
+    //   -> Total adicional combo completo = $210.000
+
+    const ADDON_PRICING_RULES = {
+      procesosBase: 150000,
+      monitorBase: 120000,
+      singleDiscount: 20000,     // Ahorro al llevar 1 adicional
+      suiteDiscountPerItem: 30000 // Ahorro por plataforma al llevar Suite Completa ($60.000 total)
     };
 
     function recalculateCombo(planKey) {
@@ -1873,27 +1710,44 @@
 
       const basePrice = BASE_PRICES[planKey] || 800000;
       let addTotal = 0;
+      let discountText = '';
       let isFullCombo = (isProc && isMon);
 
       if (isFullCombo) {
-        // En combo completo: Procesos baja $20.000 ($130.000) y Monitor POS baja $20.000 ($100.000)
-        addTotal = (ADDON_PRICES.procesos - ADDON_PRICES.discountProcesos) + 
-                   (ADDON_PRICES.monitor - ADDON_PRICES.discountMonitor); // 130k + 100k = 230k
+        // SUITE COMPLETA: $30.000 desc cada uno ($60.000 total)
+        const pFinal = ADDON_PRICING_RULES.procesosBase - ADDON_PRICING_RULES.suiteDiscountPerItem; // $120.000
+        const mFinal = ADDON_PRICING_RULES.monitorBase - ADDON_PRICING_RULES.suiteDiscountPerItem;   // $90.000
+        addTotal = pFinal + mFinal; // $210.000
+
+        if (tagProc) tagProc.textContent = '+ $120.000 (-$30k)';
+        if (tagMon) tagMon.textContent = '+ $90.000 (-$30k)';
+        discountText = '<strong>¡Suite Total Completa Activada!</strong> <span>Ahorras $60.000/mes ($30k en Procesos + $30k en Monitor POS)</span>';
       } else if (isProc) {
-        addTotal = ADDON_PRICES.procesos; // 150k
+        // SOLO PROCESOS: $20.000 desc ($130.000)
+        const pFinal = ADDON_PRICING_RULES.procesosBase - ADDON_PRICING_RULES.singleDiscount;
+        addTotal = pFinal;
+        if (tagProc) tagProc.textContent = '+ $130.000 (-$20k)';
+        if (tagMon) tagMon.textContent = '+ $120.000';
+        discountText = '<strong>¡Descuento Combo Aplicado!</strong> <span>Ahorras $20.000/mes en DC Procesos</span>';
       } else if (isMon) {
-        addTotal = ADDON_PRICES.monitor; // 120k
+        // SOLO MONITOR POS: $20.000 desc ($100.000)
+        const mFinal = ADDON_PRICING_RULES.monitorBase - ADDON_PRICING_RULES.singleDiscount;
+        addTotal = mFinal;
+        if (tagProc) tagProc.textContent = '+ $150.000';
+        if (tagMon) tagMon.textContent = '+ $100.000 (-$20k)';
+        discountText = '<strong>¡Descuento Combo Aplicado!</strong> <span>Ahorras $20.000/mes en Monitor POS</span>';
+      } else {
+        if (tagProc) tagProc.textContent = '+ $150.000';
+        if (tagMon) tagMon.textContent = '+ $120.000';
       }
 
       if (discountBanner) {
-        discountBanner.style.display = isFullCombo ? 'flex' : 'none';
-      }
-
-      if (tagProc) {
-        tagProc.textContent = isFullCombo ? '+ $130.000 (-$20k)' : '+ $150.000';
-      }
-      if (tagMon) {
-        tagMon.textContent = isFullCombo ? '+ $100.000 (-$20k)' : '+ $120.000';
+        if (isProc || isMon) {
+          discountBanner.style.display = 'flex';
+          discountBanner.innerHTML = '<i class="fa-solid fa-fire text-emerald-600"></i><div>' + discountText + '</div>';
+        } else {
+          discountBanner.style.display = 'none';
+        }
       }
 
       const finalPrice = basePrice + addTotal;
@@ -1921,7 +1775,6 @@
         btnEl.href = 'https://wa.me/573165443285?text=' + msg;
       }
     }
-
-  </script>
+</script>
 </body>
 </html>
