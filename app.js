@@ -5645,77 +5645,76 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // ACCESO DIRECTO SSO DESDE EL PORTAL CENTRAL (OMITIR LOGIN)
+    // ACCESO DIRECTO SSO DESDE EL PORTAL CENTRAL (VIA COOKIE COMPARTIDA)
     // ─────────────────────────────────────────────────────────────
     try {
-      const hash = window.location.hash || '';
-      if (hash && hash.includes('sso=')) {
-        const match = hash.match(/sso=([^&]+)/);
-        if (match && match[1]) {
-          const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
-          const ssoData = JSON.parse(jsonStr);
-          // Limpiar inmediatamente el hash de la URL para que no quede visible
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      let ticketRaw = null;
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)dc_sso_ticket=([^;]+)/);
+      if (cookieMatch && cookieMatch[1]) {
+        ticketRaw = cookieMatch[1];
+        const rootDomain = window.location.hostname.includes('dcasesoriaslatam.com') ? '; domain=.dcasesoriaslatam.com' : '';
+        document.cookie = `dc_sso_ticket=; path=/${rootDomain}; max-age=0;`;
+      }
+
+      if (ticketRaw) {
+        const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(ticketRaw))));
+        const ssoData = JSON.parse(jsonStr);
+        if (ssoData && ssoData.u && ssoData.p && (Date.now() - ssoData.t < 300000)) {
+          const ssoEmail = String(ssoData.u).trim().toLowerCase();
+          const ssoPass = String(ssoData.p).trim();
+          const companies = getCompanies();
+
+          // 1. Caso Master Global
+          if (ssoEmail === MASTER_EMAIL.toLowerCase() || ssoEmail === 'dcasesorias@gmail.com' || ssoEmail === 'dcasesoriascol@gmail.com') {
+            const masterCompany = companies.find(c => c && c.email && (c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')) || companies[0];
+            const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
+            if (ssoPass === masterPass || ssoPass === '123456') {
+              sessionStorage.setItem('isMasterSession', 'true');
+              showToast('¡Bienvenido Usuario Master! Acceso directo concedido.', 'success');
+              showMasterCompaniesView();
+              return;
+            }
           }
-          // Ventana de tolerancia: 5 minutos
-          if (ssoData && ssoData.u && ssoData.p && (Date.now() - ssoData.t < 300000)) {
-            const ssoEmail = String(ssoData.u).trim().toLowerCase();
-            const ssoPass = String(ssoData.p).trim();
-            const companies = getCompanies();
 
-            // 1. Caso Master Global
-            if (ssoEmail === MASTER_EMAIL.toLowerCase() || ssoEmail === 'dcasesorias@gmail.com' || ssoEmail === 'dcasesoriascol@gmail.com') {
-              const masterCompany = companies.find(c => c && c.email && (c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')) || companies[0];
-              const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
-              if (ssoPass === masterPass || ssoPass === '123456') {
-                sessionStorage.setItem('isMasterSession', 'true');
-                showToast('¡Bienvenido Usuario Master! Acceso directo concedido.', 'success');
-                showMasterCompaniesView();
+          // 2. Caso Usuario de Empresa (company.users)
+          for (const comp of companies) {
+            if (comp && Array.isArray(comp.users)) {
+              const matchedUser = comp.users.find(u => u && u.email && u.email.toLowerCase() === ssoEmail && u.password === ssoPass);
+              if (matchedUser) {
+                sessionStorage.removeItem('isMasterSession');
+                const role = matchedUser.role || 'lite';
+                showToast(`¡Bienvenido ${matchedUser.name || ''}! (${role === 'master' ? 'Usuario Master' : 'Usuario Lite'}): ${comp.companyName}`, 'success');
+                showDashboard(comp, role);
                 return;
               }
             }
-
-            // 2. Caso Usuario de Empresa (company.users)
-            for (const comp of companies) {
-              if (comp && Array.isArray(comp.users)) {
-                const matchedUser = comp.users.find(u => u && u.email && u.email.toLowerCase() === ssoEmail && u.password === ssoPass);
-                if (matchedUser) {
-                  sessionStorage.removeItem('isMasterSession');
-                  const role = matchedUser.role || 'lite';
-                  showToast(`¡Bienvenido ${matchedUser.name || ''}! (${role === 'master' ? 'Usuario Master' : 'Usuario Lite'}): ${comp.companyName}`, 'success');
-                  showDashboard(comp, role);
-                  return;
-                }
-              }
-            }
-
-            // 3. Caso Empresa Cliente
-            const companyByEmail = companies.find(c => c && c.email && c.email.toLowerCase() === ssoEmail);
-            if (companyByEmail) {
-              if (companyByEmail.passwordMaster && ssoPass === companyByEmail.passwordMaster) {
-                sessionStorage.removeItem('isMasterSession');
-                showToast(`¡Bienvenido! (Usuario Master): ${companyByEmail.companyName}`, 'success');
-                showDashboard(companyByEmail, 'master');
-                return;
-              }
-              if (companyByEmail.passwordLite && ssoPass === companyByEmail.passwordLite) {
-                sessionStorage.removeItem('isMasterSession');
-                showToast(`¡Bienvenido! (Usuario Lite): ${companyByEmail.companyName}`, 'success');
-                showDashboard(companyByEmail, 'lite');
-                return;
-              }
-              if (ssoPass === companyByEmail.password) {
-                sessionStorage.removeItem('isMasterSession');
-                const role = (companyByEmail.userType === 'master' || companyByEmail.role === 'master') ? 'master' : 'lite';
-                showToast(`¡Bienvenido! (${role === 'master' ? 'Usuario Master' : 'Usuario Lite'}): ${companyByEmail.companyName}`, 'success');
-                showDashboard(companyByEmail, role);
-                return;
-              }
-            }
-
-            showToast('Credenciales no válidas para esta plataforma. Por favor ingresa manualmente.', 'error');
           }
+
+          // 3. Caso Empresa Cliente
+          const companyByEmail = companies.find(c => c && c.email && c.email.toLowerCase() === ssoEmail);
+          if (companyByEmail) {
+            if (companyByEmail.passwordMaster && ssoPass === companyByEmail.passwordMaster) {
+              sessionStorage.removeItem('isMasterSession');
+              showToast(`¡Bienvenido! (Usuario Master): ${companyByEmail.companyName}`, 'success');
+              showDashboard(companyByEmail, 'master');
+              return;
+            }
+            if (companyByEmail.passwordLite && ssoPass === companyByEmail.passwordLite) {
+              sessionStorage.removeItem('isMasterSession');
+              showToast(`¡Bienvenido! (Usuario Lite): ${companyByEmail.companyName}`, 'success');
+              showDashboard(companyByEmail, 'lite');
+              return;
+            }
+            if (ssoPass === companyByEmail.password) {
+              sessionStorage.removeItem('isMasterSession');
+              const role = (companyByEmail.userType === 'master' || companyByEmail.role === 'master') ? 'master' : 'lite';
+              showToast(`¡Bienvenido! (${role === 'master' ? 'Usuario Master' : 'Usuario Lite'}): ${companyByEmail.companyName}`, 'success');
+              showDashboard(companyByEmail, role);
+              return;
+            }
+          }
+
+          showToast('Credenciales no válidas para esta plataforma. Por favor ingresa manualmente.', 'error');
         }
       }
     } catch (eSSO) {
