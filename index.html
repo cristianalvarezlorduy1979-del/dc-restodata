@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.0.8">
+  <link rel="stylesheet" href="styles.css?v=1.0.9">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -386,10 +386,7 @@
               <div>
                 <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">Periodicidad de Cobro:</label>
                 <select id="reg-billing-period" name="billingPeriod" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; border: 1.5px solid #cbd5e1; border-radius: 8px;">
-                  <option value="mensual" selected>🗓️ Cobro Mensual</option>
-                  <option value="trimestral">📊 Cobro Trimestral</option>
-                  <option value="semestral">📈 Cobro Semestral</option>
-                  <option value="anual">🏆 Cobro Anual</option>
+                  <option value="mensual" selected>🗓️ Cobro Mensual (Exclusivo)</option>
                 </select>
               </div>
             </div>
@@ -5120,7 +5117,54 @@
               </tr>
             </thead>
             <tbody id="tbl-live-pricing-preview">
-              <!-- Renderizado dinámico de preview -->
+              <tr style="border-bottom: 1px solid #f1f5f9; background: #ffffff;">
+                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #0284c7;">
+                  🥉 Plan Básico
+                </td>
+                <td style="padding: 8px 12px; text-align: left; color: #475569;">12 Módulos Base</td>
+                <td style="padding: 8px 12px; font-weight: 700; color: #0b192c; font-size: 0.92rem;">
+                  $ 100.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+                </td>
+                <td style="padding: 8px 12px; text-align: center;">
+                  <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Solo Sistema</span>
+                </td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #2563eb;">
+                  🥈 Plan Estándar
+                </td>
+                <td style="padding: 8px 12px; text-align: left; color: #475569;">15 Módulos (+ P&L, Comp., Anual)</td>
+                <td style="padding: 8px 12px; font-weight: 800; color: #1e40af; font-size: 0.95rem;">
+                  $ 150.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+                </td>
+                <td style="padding: 8px 12px; text-align: center;">
+                  <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Recomendado</span>
+                </td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #059669;">
+                  🚀 Plan Pro
+                </td>
+                <td style="padding: 8px 12px; text-align: left; color: #475569;">17 Módulos (+ Fichas & Cotizador)</td>
+                <td style="padding: 8px 12px; font-weight: 800; color: #047857; font-size: 0.95rem;">
+                  $ 220.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+                </td>
+                <td style="padding: 8px 12px; text-align: center;">
+                  <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
+                </td>
+              </tr>
+              <tr style="background: #fffbeb;">
+                <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
+                  👑 Plan Premium
+                </td>
+                <td style="padding: 8px 12px; text-align: left; color: #475569;">18 Módulos (+ Ingeniería Menú)</td>
+                <td style="padding: 8px 12px; font-weight: 800; color: #b45309; font-size: 0.98rem;">
+                  $ 320.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
+                </td>
+                <td style="padding: 8px 12px; text-align: center;">
+                  <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -5337,10 +5381,7 @@
               <div>
                 <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Periodicidad de Cobro:</label>
                 <select id="edit-company-billing-period" class="form-control" style="width: 100%; padding: 7px 10px; font-size: 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 6px;">
-                  <option value="mensual" selected>🗓️ Cobro Mensual (Estándar)</option>
-                  <option value="trimestral">📊 Cobro Trimestral</option>
-                  <option value="semestral">📈 Cobro Semestral</option>
-                  <option value="anual">🏆 Cobro Anual</option>
+                  <option value="mensual" selected>🗓️ Cobro Mensual (Exclusivo)</option>
                 </select>
               </div>
               <div>
@@ -5943,7 +5984,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.0.8"></script>
+  <script src="app.js?v=1.0.9"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -5955,14 +5996,14 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.0.8').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.0.9').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
       if ('caches' in window) {
         caches.keys().then((names) => {
           names.forEach((name) => {
-            if (name !== 'dc-restaurantes-v1_0_8') {
+            if (name !== 'dc-restaurantes-v1_0_9') {
               caches.delete(name);
             }
           });

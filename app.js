@@ -867,8 +867,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const stored = localStorage.getItem('dc_plans_pricing_config');
       if (stored) {
         const parsed = JSON.parse(stored);
-        // Migrar automáticamente si contiene tarifas legacy anteriores a la versión 2
-        if (!parsed.version || parsed.version < 2 || parsed.estandar > 200000) {
+        // Migrar automáticamente a versión 2 fija con tarifas solo sistema mensuales ($150k, $220k, $320k)
+        if (!parsed.version || parsed.version < 2 || parsed.estandar !== 150000 || parsed.pro !== 220000 || parsed.premium !== 320000) {
           const updated = Object.assign({}, DEFAULT_PLANS_PRICING);
           localStorage.setItem('dc_plans_pricing_config', JSON.stringify(updated));
           return updated;
