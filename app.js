@@ -21,6 +21,15 @@ window.APP_CONFIG = APP_CONFIG;
 window.APP_VERSION = APP_CONFIG.version;
 window.APP_NAME = APP_CONFIG.name;
 
+// Limpieza inmediata de parámetros sensibles en la barra de direcciones
+try {
+  if (typeof window !== 'undefined' && window.location && window.location.search) {
+    if (window.location.search.indexOf('email=') !== -1 || window.location.search.indexOf('password=') !== -1) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+} catch (e) {}
+
 // ==========================================================================
 // GOOGLE reCAPTCHA v3 (PROTECCIÓN INVISIBLE)
 // ==========================================================================
@@ -1037,15 +1046,6 @@ document.addEventListener('DOMContentLoaded', () => {
         </tr>
       `;
     }
-
-    [inBasico, inEstandar, inPro, inPremium, inTrim, inSem, inAnual].forEach(input => {
-      if (input) input.oninput = renderPreview;
-    });
-
-    renderPreview();
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-  }
 
     [inBasico, inEstandar, inPro, inPremium, inTrim, inSem, inAnual].forEach(input => {
       if (input) input.oninput = renderPreview;

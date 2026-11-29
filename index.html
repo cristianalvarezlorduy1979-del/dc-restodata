@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.0.9">
+  <link rel="stylesheet" href="styles.css?v=1.1.0">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -46,6 +46,13 @@
       } else {
         document.documentElement.classList.add('is-web-version');
       }
+
+      // Limpiar inmediatamente parámetros sensibles en la barra de direcciones si hubo un GET accidental
+      try {
+        if (window.location && window.location.search && (window.location.search.indexOf('email=') !== -1 || window.location.search.indexOf('password=') !== -1)) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
 
       // Prevenir parpadeo de pantalla de login al recargar si ya hay sesión activa o ticket SSO
       try {
@@ -111,7 +118,7 @@
               <p class="view-subtitle">Accede a la plataforma con tu usuario o correo electrónico</p>
             </div>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" method="POST" action="javascript:void(0);" novalidate>
               <div class="form-group">
                 <label for="login-email">Correo Electrónico o Usuario <span class="req">*</span></label>
                 <div class="input-icon-wrapper">
@@ -189,7 +196,7 @@
           </button>
         </div>
 
-        <form id="register-form" novalidate>
+        <form id="register-form" method="POST" action="javascript:void(0);" novalidate>
           
           <div class="form-group">
             <label for="reg-company-name">Nombre de la Empresa <span class="req">*</span></label>
@@ -5984,7 +5991,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.0.9"></script>
+  <script src="app.js?v=1.1.0"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -5996,14 +6003,14 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.0.9').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.1.0').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
       if ('caches' in window) {
         caches.keys().then((names) => {
           names.forEach((name) => {
-            if (name !== 'dc-restaurantes-v1_0_9') {
+            if (name !== 'dc-restaurantes-v1_1_0') {
               caches.delete(name);
             }
           });
