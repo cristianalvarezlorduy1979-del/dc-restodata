@@ -47,11 +47,13 @@
         document.documentElement.classList.add('is-web-version');
       }
 
-      // Prevenir parpadeo de pantalla de login al recargar si ya hay sesión activa
+      // Prevenir parpadeo de pantalla de login al recargar si ya hay sesión activa o ticket SSO
       try {
         var isMaster = sessionStorage.getItem('isMasterSession') === 'true';
         var active = sessionStorage.getItem('dc_asesorias_current_session');
-        if (isMaster || active) {
+        var hash = window.location.hash || '';
+        var hasSSO = hash.indexOf('sso=') !== -1;
+        if (isMaster || active || hasSSO) {
           document.documentElement.classList.add('has-active-session');
         }
       } catch (e) {}
