@@ -3,592 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DC RestoData — Planes y Combos Inteligentes | DC Asesorías</title>
-  <meta name="description" content="Plataforma SaaS en la nube para restaurantes, bares y cafeterías. Control de ventas, P&L automático, costeo de recetas por porción y cotizador financiero de eventos.">
-  
-  <!-- Favicon y PWA -->
-  <link rel="icon" type="image/png" href="assets/logo-restodata.png">
-  <meta name="theme-color" content="#0b192c">
+  <title>DC Asesorías Empresariales — Ecosistema Tecnológico y Financiero</title>
+  <meta name="description" content="Portal central de acceso a las soluciones tecnológicas y de asesoría empresarial de DC Asesorías: DC RestoData, DC Piscícola, DC Procesos, DC Enrutador y Auditoría de Costos.">
+  <meta name="keywords" content="dcasesoriaslatam, dc asesorias latam, dc asesorias, dcasesorias, software empresarial colombia, dc restodata, dc piscicola, dc procesos, dc enrutador, auditoria de costos, ingenieria de costos, control operativo">
+  <meta name="author" content="DC Asesorías Empresariales">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://dcasesoriaslatam.com/">
 
-  <!-- Google Fonts: Inter & Outfit -->
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dcasesoriaslatam.com/">
+  <meta property="og:site_name" content="DC Asesorías Empresariales">
+  <meta property="og:title" content="DC Asesorías Empresariales — dcasesoriaslatam">
+  <meta property="og:description" content="Portal oficial de DC Asesorías Empresariales (dcasesoriaslatam). Ecosistema integral de plataformas cloud especializadas en costos, control operativo e ingeniería financiera.">
+  <meta property="og:image" content="https://dcasesoriaslatam.com/assets/logo-512.png">
+  <meta property="og:locale" content="es_CO">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DC Asesorías Empresariales — dcasesoriaslatam">
+  <meta name="twitter:description" content="Portal corporativo y plataformas cloud de DC Asesorías Empresariales: RestoData, Piscícola, Procesos y Enrutador.">
+  <meta name="twitter:image" content="https://dcasesoriaslatam.com/assets/logo-512.png">
+
+  <!-- Schema.org JSON-LD for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://dcasesoriaslatam.com/#organization",
+        "name": "DC Asesorías Empresariales",
+        "alternateName": ["dcasesoriaslatam", "DC Asesorias Latam", "DC Asesorias"],
+        "url": "https://dcasesoriaslatam.com/",
+        "logo": "https://dcasesoriaslatam.com/assets/logo-512.png",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+573165443295",
+          "contactType": "customer service",
+          "areaServed": ["CO", "Latam"],
+          "availableLanguage": "Spanish"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://dcasesoriaslatam.com/#website",
+        "url": "https://dcasesoriaslatam.com/",
+        "name": "DC Asesorías Empresariales - dcasesoriaslatam",
+        "publisher": {
+          "@id": "https://dcasesoriaslatam.com/#organization"
+        },
+        "inLanguage": "es"
+      }
+    ]
+  }
+  </script>
+  
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Favicon estándar para Google Search, navegadores y móviles -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+
+  <!-- Google Fonts: Inter, Montserrat & Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- FontAwesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+  <!-- Pasarela Oficial de Pagos Wompi (Bancolombia) -->
+  <script type="text/javascript" src="https://checkout.wompi.co/widget.js"></script>
+
   <style>
-    :root {
-      --bg-dark: #070f1e;
-      --bg-navy: #0b192c;
-      --bg-card: #112239;
-      --bg-card-hover: #162c4a;
-      --accent-gold: #f59e0b;
-      --accent-gold-light: #fbbf24;
-      --accent-gold-dark: #d97706;
-      --accent-emerald: #10b981;
-      --accent-cyan: #06b6d4;
-      --text-white: #ffffff;
-      --text-slate: #cbd5e1;
-      --text-muted: #94a3b8;
-      --border-dark: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(245, 158, 11, 0.35);
-      --shadow-glow: 0 0 35px rgba(245, 158, 11, 0.15);
-      --font-heading: 'Outfit', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-slate);
-      font-family: var(--font-body);
-      line-height: 1.6;
-      overflow-x: hidden;
-      scroll-behavior: smooth;
-    }
-
-    /* Contenedor central */
-    .container {
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Tipografías */
-    h1, h2, h3, h4, .brand-logo {
-      font-family: var(--font-heading);
-      color: var(--text-white);
-    }
-
-    .text-gold { color: var(--accent-gold); }
-    .text-emerald { color: var(--accent-emerald); }
-    .text-cyan { color: var(--accent-cyan); }
-
-    /* Barra Superior / Navbar */
-    .navbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      background: rgba(11, 25, 44, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-dark);
-      z-index: 1000;
-      padding: 12px 0;
-      transition: all 0.3s ease;
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff !important;
-      font-size: 1.05rem;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-      flex-shrink: 0;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      list-style: none;
-      flex-shrink: 1;
-      margin: 0;
-      padding: 0;
-    }
-
-    .nav-links li {
-      white-space: nowrap;
-    }
-
-    .nav-links a {
-      color: var(--text-slate);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: color 0.2s;
-      white-space: nowrap;
-      padding: 4px 6px;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent-gold);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    /* Botones */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 20px;
-      font-size: 0.90rem;
-      font-weight: 700;
-      border-radius: 10px;
-      text-decoration: none;
-      transition: all 0.25s ease;
-      cursor: pointer;
-      border: none;
-      white-space: nowrap;
-    }
-
-    .navbar .btn {
-      padding: 8px 16px;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #ffffff !important;
-      font-weight: 800;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
-    }
-    .btn-gold:hover {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #ffffff !important;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.45);
-    }
-
-    .btn-gold:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 26px rgba(245, 158, 11, 0.5);
-      background: linear-gradient(135deg, var(--accent-gold-light), var(--accent-gold));
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-white);
-      border: 1.5px solid var(--border-dark);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.25);
-      color: var(--text-white);
-      transform: translateY(-2px);
-    }
-
-    .btn-whatsapp {
-      background: #25d366;
-      color: #ffffff;
-      box-shadow: 0 4px 20px rgba(37, 211, 102, 0.35);
-    }
-
-    .btn-whatsapp:hover {
-      background: #20ba59;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 26px rgba(37, 211, 102, 0.5);
-    }
-
-    /* Hero Section */
-    .hero {
-      padding: 150px 0 90px;
+    /* =========================================================================
+       ESTILOS: SECCIÓN DE PLANES Y COMBOS RESTODATA EN PORTAL CORPORATIVO
+       ========================================================================= */
+    .planes-section {
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 90px 0;
       position: relative;
-      background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.12) 0%, transparent 60%);
-      text-align: center;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--border-gold);
-      border-radius: 30px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-gold);
-      margin-bottom: 22px;
-      animation: pulseGlow 2.5s infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
-      50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }
-    }
-
-    .hero-title {
-      font-size: 3.4rem;
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      max-width: 950px;
-      margin: 0 auto 20px;
-    }
-
-    .hero-title span {
-      background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-desc {
-      font-size: 1.18rem;
-      color: var(--text-muted);
-      max-width: 760px;
-      margin: 0 auto 36px;
-      font-weight: 400;
-      line-height: 1.65;
-    }
-
-    .hero-buttons {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      margin-bottom: 50px;
-      flex-wrap: wrap;
-    }
-
-    /* Mockup Showcase Hero */
-    .hero-mockup-wrapper {
-      position: relative;
-      max-width: 1040px;
-      margin: 0 auto;
-      border-radius: 18px;
-      padding: 10px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(255, 255, 255, 0.05));
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8);
-    }
-
-    .hero-mockup {
-      background: var(--bg-navy);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border-dark);
-      text-align: left;
-    }
-
-    .mockup-header {
-      background: #081322;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-dark);
-    }
-
-    .mockup-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .dot-red { background: #ef4444; }
-    .dot-yellow { background: #f59e0b; }
-    .dot-green { background: #10b981; }
-
-    .mockup-body {
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 20px;
-    }
-
-    .mockup-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dark);
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .mockup-stat-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .mockup-stat-val {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: var(--text-white);
-      margin-bottom: 8px;
-    }
-
-    /* Sección de Dolores vs Solución */
-    .section {
-      padding: 100px 0;
-      position: relative;
-    }
-
-    .section-header {
-      text-align: center;
-      max-width: 720px;
-      margin: 0 auto 60px;
-    }
-
-    .section-tag {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--accent-gold);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 12px;
-      display: block;
-    }
-
-    .section-title {
-      font-size: 2.5rem;
-      font-weight: 800;
-      margin-bottom: 16px;
-      letter-spacing: -0.02em;
-    }
-
-    .section-subtitle {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-    }
-
-    .comparison-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-    }
-
-    .comparison-card {
-      padding: 36px 32px;
-      border-radius: 16px;
-      position: relative;
-    }
-
-    .card-before {
-      background: rgba(239, 68, 68, 0.04);
-      border: 1.5px solid rgba(239, 68, 68, 0.2);
-    }
-
-    .card-after {
-      background: rgba(16, 185, 129, 0.05);
-      border: 1.5px solid rgba(16, 185, 129, 0.35);
-      box-shadow: 0 10px 40px -10px rgba(16, 185, 129, 0.15);
-    }
-
-    .card-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .comparison-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .comparison-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      font-size: 0.95rem;
-    }
-
-    .icon-fail { color: #ef4444; margin-top: 4px; }
-    .icon-success { color: #10b981; margin-top: 4px; }
-
-    /* Módulos Estrella */
-    .modules-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-
-    .module-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 28px;
-      transition: all 0.3s ease;
-      position: relative;
-    }
-
-    .module-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--border-gold);
-      box-shadow: var(--shadow-glow);
-    }
-
-    .module-icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--border-gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      color: var(--accent-gold);
-      margin-bottom: 20px;
-    }
-
-    .module-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .module-desc {
-      font-size: 0.90rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    /* Calculadora de Retorno de Inversión */
-    .roi-box {
-      background: linear-gradient(135deg, #0d2038, #0a182b);
-      border: 2px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 44px 36px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .roi-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .slider-group label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-white);
-      margin-bottom: 8px;
-    }
-
-    .slider-input {
-      width: 100%;
-      height: 8px;
-      border-radius: 4px;
-      background: #1e3a5f;
-      outline: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-    }
-
-    .slider-input::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--accent-gold);
-      cursor: pointer;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
-    }
-
-    .roi-result {
-      background: var(--bg-card);
-      border: 1px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 32px;
-      text-align: center;
-    }
-
-    .roi-number {
-      font-size: 3rem;
-      font-weight: 900;
-      color: var(--accent-emerald);
-      margin: 12px 0 6px;
-      letter-spacing: -0.02em;
-    }
-
-    /* Planes y Precios */
-    .billing-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: var(--bg-card);
-      padding: 6px;
-      border-radius: 30px;
-      border: 1px solid var(--border-dark);
-      width: fit-content;
-      margin: 0 auto 50px;
-    }
-
-    .toggle-btn {
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text-muted);
-      border: none;
-      background: transparent;
-      transition: all 0.2s;
-    }
-
-    .toggle-btn.active {
-      background: var(--accent-gold);
-      color: #0b192c;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
-    }
-
-    .badge-discount {
-      background: #10b981;
-      color: #ffffff;
-      font-size: 0.68rem;
-      padding: 2px 6px;
-      border-radius: 10px;
-      margin-left: 4px;
     }
 
     .pricing-grid {
@@ -596,27 +99,30 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 26px;
       align-items: stretch;
+      margin-top: 20px;
     }
 
     .pricing-card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-dark);
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
       border-radius: 20px;
-      padding: 36px 30px;
+      padding: 34px 28px;
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: all 0.3s;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
     }
 
     .pricing-card:hover {
       transform: translateY(-6px);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.07);
     }
 
     .pricing-card.featured {
-      border-color: var(--accent-gold);
-      background: linear-gradient(180deg, #162b48 0%, var(--bg-card) 100%);
-      box-shadow: 0 15px 45px rgba(245, 158, 11, 0.18);
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.12);
     }
 
     .pricing-ribbon {
@@ -624,313 +130,63 @@
       top: -14px;
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #ffffff !important;
-      font-size: 0.74rem !important;
-      font-weight: 800 !important;
+      font-size: 0.74rem;
+      font-weight: 800;
       text-transform: uppercase;
-      padding: 6px 18px !important;
-      border-radius: 20px !important;
+      padding: 6px 18px;
+      border-radius: 20px;
       letter-spacing: 0.05em;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4) !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
       white-space: nowrap;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.18);
     }
 
     .plan-name {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
+      color: var(--text-main);
       margin-bottom: 6px;
     }
 
     .plan-desc {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       min-height: 42px;
+      line-height: 1.45;
     }
 
     .plan-price-wrap {
       display: flex;
       align-items: baseline;
       gap: 6px;
-      margin-bottom: 26px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border-dark);
+      margin-bottom: 22px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .plan-currency {
       font-size: 1.3rem;
       font-weight: 700;
-      color: var(--text-white);
+      color: var(--text-main);
     }
 
     .plan-price {
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       font-weight: 900;
-      color: var(--text-white);
+      color: var(--text-main);
       letter-spacing: -0.02em;
     }
 
     .plan-period {
       font-size: 0.85rem;
       color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .plan-features {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 32px;
-      flex-grow: 1;
-    }
-
-    .plan-features li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.90rem;
-    }
-
-    .plan-features li i {
-      color: var(--accent-gold);
-      font-size: 0.9rem;
-    }
-
-    /* CTA Final */
-    .cta-banner {
-      background: linear-gradient(135deg, #102644, #081525);
-      border: 1.5px solid var(--border-gold);
-      border-radius: 24px;
-      padding: 60px 40px;
-      text-align: center;
-      margin: 80px 0 100px;
-      box-shadow: var(--shadow-glow);
-    }
-
-    .cta-banner h2 {
-      font-size: 2.6rem;
-      margin-bottom: 16px;
-    }
-
-    .cta-banner p {
-      font-size: 1.15rem;
-      color: var(--text-muted);
-      max-width: 650px;
-      margin: 0 auto 32px;
-    }
-
-    /* Botón Flotante de WhatsApp */
-    .floating-whatsapp {
-      position: fixed;
-      bottom: 26px;
-      right: 26px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: #25d366;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
-      z-index: 9999;
-      text-decoration: none;
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .floating-whatsapp:hover {
-      transform: scale(1.12);
-      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.6);
-    }
-
-    /* Footer */
-    footer {
-      background: #040912;
-      border-top: 1px solid var(--border-dark);
-      padding: 40px 0;
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    footer a {
-      color: var(--accent-gold);
-      text-decoration: none;
-    }
-
-    /* Responsivo */
-    @media (max-width: 1100px) {
-      .nav-links { display: none !important; }
-    }
-    @media (max-width: 992px) {
-      
-      .hero-title { font-size: 2.6rem; }
-      .comparison-grid, .mockup-body, .roi-box, .pricing-grid { grid-template-columns: 1fr; }
-      .modules-grid { grid-template-columns: 1fr 1fr; }
-      
-    }
-
-    @media (max-width: 640px) {
-      .hero-title { font-size: 2.1rem; }
-      .modules-grid { grid-template-columns: 1fr; }
-      .hero-buttons { flex-direction: column; width: 100%; }
-      .hero-buttons .btn { width: 100%; }
-    }
-  
-    /* =========================================================================
-       TEMA CLARO PROFESIONAL (WHITE THEME) & SELECTOR DE COMBOS
-       ========================================================================= */
-    :root {
-      --bg-dark: #ffffff;
-      --bg-navy: #f8fafc;
-      --bg-card: #ffffff;
-      --bg-card-hover: #f1f5f9;
-      --accent-gold: #d97706;
-      --accent-gold-light: #d97706;
-      --accent-gold-dark: #b45309;
-      --accent-emerald: #059669;
-      --accent-cyan: #0284c7;
-      --text-white: #0f172a;
-      --text-slate: #334155;
-      --text-muted: #64748b;
-      --border-dark: #e2e8f0;
-      --border-gold: rgba(180, 83, 9, 0.35);
-      --shadow-glow: 0 10px 30px rgba(0, 0, 0, 0.06);
-      --font-heading: 'Outfit', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
-
-    body {
-      background-color: #ffffff;
-      color: #334155;
-    }
-
-    .navbar {
-      background: rgba(255, 255, 255, 0.96) !important;
-      border-bottom: 1px solid #e2e8f0 !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
-    }
-
-    .brand-logo {
-      color: #0f172a !important;
-    }
-
-    .nav-links a {
-      color: #475569 !important;
-    }
-    .nav-links a:hover {
-      color: #b45309 !important;
-    }
-
-    .btn-portal-back {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .btn-portal-back:hover {
-      background: #e2e8f0;
-      transform: translateY(-2px);
-    }
-
-    .hero {
-      background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 60%), #ffffff !important;
-    }
-
-    .hero-title {
-      color: #0f172a !important;
-    }
-    .hero-title span {
-      background: linear-gradient(135deg, #0f172a 30%, #b45309 100%) !important;
-      -webkit-background-clip: text !important;
-      -webkit-text-fill-color: transparent !important;
-    }
-
-    .hero-desc {
-      color: #475569 !important;
-    }
-
-    .hero-mockup-wrapper {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.25), rgba(226, 232, 240, 0.8)) !important;
-      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.08) !important;
-    }
-
-    .hero-mockup {
-      background: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-    }
-
-    .mockup-header {
-      background: #f8fafc !important;
-      border-bottom: 1px solid #e2e8f0 !important;
-    }
-
-    .mockup-card {
-      background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
-    }
-    .mockup-stat-val {
-      color: #0f172a !important;
-    }
-
-    .section-title {
-      color: #0f172a !important;
-    }
-
-    .module-card {
-      background: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;
-    }
-    .module-card:hover {
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.07) !important;
-    }
-    .module-title {
-      color: #0f172a !important;
-    }
-    .module-icon-wrap {
-      background: #fef3c7 !important;
-      border: 1px solid #fde68a !important;
-      color: #b45309 !important;
-    }
-
-    .roi-box {
-      background: #ffffff !important;
-      border: 2px solid #e2e8f0 !important;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
-    }
-    .roi-result {
-      background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
-    }
-
-    .pricing-card {
-      background: #ffffff !important;
-      border: 1.5px solid #e2e8f0 !important;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
-    }
-    .pricing-card:hover {
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08) !important;
-    }
-    .pricing-card.featured {
-      border-color: #f59e0b !important;
-      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
-      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.12) !important;
-    }
-    .plan-name {
-      color: #0f172a !important;
-    }
-    .plan-price-wrap {
-      border-bottom: 1px solid #e2e8f0 !important;
-    }
-    .plan-currency, .plan-price {
-      color: #0f172a !important;
-    }
-
-    /* ESTILOS DEL SELECTOR DE COMBOS */
+    /* SELECTOR DE COMBOS INTELIGENTES */
     .combo-selector-box {
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
@@ -1017,7 +273,7 @@
       justify-content: space-between;
       font-size: 0.88rem;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--text-main);
     }
 
     .addon-price-tag {
@@ -1039,7 +295,7 @@
 
     .combo-switch-sub {
       font-size: 0.74rem;
-      color: #64748b;
+      color: var(--text-muted);
       margin-top: 2px;
       line-height: 1.3;
     }
@@ -1058,126 +314,2123 @@
       animation: fadeIn 0.3s ease;
     }
 
-    .cta-banner {
-      background: linear-gradient(135deg, #0b192c, #070f1e) !important;
-      color: #ffffff !important;
-    }
-    .cta-banner h2 {
-      color: #ffffff !important;
-    }
-    .cta-banner p {
-      color: #cbd5e1 !important;
+    .pricing-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+      flex-grow: 1;
+      padding: 0;
     }
 
+    .pricing-features-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-body);
+    }
+
+    .pricing-features-list li i {
+      color: var(--accent-gold);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 992px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+        margin: 30px auto 0;
+      }
+    }
+
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-card: #ffffff;
+      
+      --primary-navy: #0f172a;
+      --primary-indigo: #4338ca;
+      --primary-blue: #2563eb;
+      
+      --accent-gold: #d97706;
+      --accent-gold-light: #f59e0b;
+      --accent-gold-dark: #b45309;
+      
+      --accent-emerald: #059669;
+      --accent-cyan: #0284c7;
+      --accent-blue: #2563eb;
+      --accent-purple: #7c3aed;
+      --accent-orange: #ea580c;
+      --accent-teal: #0d9488;
+      --accent-red: #dc2626;
+      --accent-indigo: #4f46e5;
+      
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      
+      --border-color: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --border-card: #e2e8f0;
+      
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.08);
+      
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      background-color: var(--bg-body);
+      color: var(--text-body);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    h1, h2, h3, h4, .brand-logo {
+      font-family: var(--font-heading);
+      color: var(--text-main);
+    }
+
+    .text-gold { color: var(--accent-gold); }
+    .text-emerald { color: var(--accent-emerald); }
+    .text-cyan { color: var(--accent-cyan); }
+    .text-blue { color: var(--accent-blue); }
+    .text-purple { color: var(--accent-purple); }
+    .text-orange { color: var(--accent-orange); }
+    .text-teal { color: var(--accent-teal); }
+    .text-red { color: var(--accent-red); }
+    .text-indigo { color: var(--accent-indigo); }
+
+    /* Barra Superior / Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 1000;
+      padding: 12px 0;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .navbar .container {
+      max-width: 1360px;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .brand-logo:hover .brand-icon {
+      transform: scale(1.06);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      list-style: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links li {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-body);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-gold);
+    }
+
+    .nav-pill-restodata {
+      background: #fffbeb !important;
+      border: 1.5px solid #fde68a !important;
+      color: #b45309 !important;
+      padding: 5px 12px !important;
+      border-radius: 20px !important;
+      font-weight: 700 !important;
+      font-size: 0.85rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+      transition: all 0.2s ease !important;
+      text-decoration: none !important;
+    }
+
+    .nav-pill-restodata:hover {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      transform: translateY(-1px);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .btn-label-desktop { display: inline; }
+    .btn-label-mobile { display: none; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-surface-alt);
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-whatsapp:hover {
+      background: #20ba59;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 125px 0 45px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 12%, rgba(217, 119, 6, 0.06) 0%, rgba(248, 250, 252, 1) 70%);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-gold-dark);
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+    }
+
+    .hero-title {
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 980px;
+      margin: 0 auto 18px;
+      color: var(--text-main);
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #0f172a 30%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      max-width: 780px;
+      margin: 0 auto 42px;
+      line-height: 1.6;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 1080px;
+      margin: 0 auto;
+      text-align: left;
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 12px;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+    }
+
+    .stat-icon {
+      font-size: 1.8rem;
+    }
+
+    .stat-number {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+      font-family: var(--font-heading);
+    }
+
+    .stat-label {
+      font-size: 0.80rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Filtro de Categorías */
+    .filter-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .filter-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-body);
+      padding: 7px 16px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-btn:hover {
+      background: var(--bg-surface-alt);
+      border-color: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Cuadrícula de Plataformas (Ecosistema) */
+    .platforms-section {
+      padding: 45px 0 75px;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 24px;
+    }
+
+    .section-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .platform-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .platform-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: #cbd5e1;
+    }
+
+    .platform-card.gold-theme:hover { border-color: #f59e0b; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.15); }
+    .platform-card.cyan-theme:hover { border-color: #06b6d4; box-shadow: 0 10px 25px rgba(6, 182, 212, 0.15); }
+    .platform-card.emerald-theme:hover { border-color: #10b981; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15); }
+    .platform-card.blue-theme:hover { border-color: #3b82f6; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15); }
+    .platform-card.purple-theme:hover { border-color: #8b5cf6; box-shadow: 0 10px 25px rgba(139, 92, 246, 0.15); }
+    .platform-card.orange-theme:hover { border-color: #f97316; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.15); }
+    .platform-card.teal-theme:hover { border-color: #14b8a6; box-shadow: 0 10px 25px rgba(20, 184, 166, 0.15); }
+    .platform-card.indigo-theme:hover { border-color: #6366f1; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.15); }
+    .platform-card.red-theme:hover { border-color: #ef4444; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.15); }
+
+    .platform-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .platform-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .platform-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .icon-gold { background: #fffbeb; border: 1px solid #fde68a; color: #d97706; }
+    .icon-cyan { background: #ecfeff; border: 1px solid #a5f3fc; color: #0284c7; }
+    .icon-emerald { background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; }
+    .icon-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; }
+    .icon-purple { background: #f5f3ff; border: 1px solid #ddd6fe; color: #7c3aed; }
+    .icon-orange { background: #fff7ed; border: 1px solid #fed7aa; color: #ea580c; }
+    .icon-teal { background: #f0fdfa; border: 1px solid #99f6e4; color: #0d9488; }
+    .icon-indigo { background: #eef2ff; border: 1px solid #c7d2fe; color: #4f46e5; }
+    .icon-red { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+
+    .platform-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 16px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 6px #86efac;
+    }
+
+    .platform-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .platform-subtitle {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .platform-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+      margin-bottom: 12px;
+      flex-grow: 1;
+    }
+
+    .platform-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 0;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+
+    .platform-features li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.80rem;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+
+    .platform-features li i {
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    /* Sección de Consultoría */
+    .services-section {
+      padding: 70px 0;
+      background: var(--bg-surface-alt);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .service-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 26px;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .service-icon {
+      font-size: 1.8rem;
+      color: var(--accent-gold);
+      margin-bottom: 14px;
+    }
+
+    .service-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Cotizador / Contacto Asistido */
+    .cotizador-section {
+      padding: 75px 0;
+    }
+
+    .cotizador-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cotizador-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .cotizador-title {
+      font-size: 2.2rem;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .cotizador-desc {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .cotizador-form-card {
+      background: #f8fafc;
+      padding: 30px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .cotizador-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 1rem;
+      margin-top: 10px;
+      white-space: normal;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      max-width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+
+    select.form-control {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .form-control:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    /* Modal de Acceso a Clientes */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      max-width: 680px;
+      width: 100%;
+      padding: 0;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+      position: relative;
+      overflow: hidden;
+      max-height: calc(100vh - 32px);
+      display: flex;
+      flex-direction: column;
+      margin: auto;
+      animation: modalSlide 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+      transition: max-width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Modal compacto para el Paso 2 de Login */
+    .modal-content.mode-login {
+      max-width: 440px;
+    }
+
+    .modal-content.mode-login .modal-top-bar {
+      padding: 13px 20px;
+    }
+
+    .modal-content.mode-login .modal-body {
+      padding: 16px 22px;
+    }
+
+    .modal-content.mode-login .modal-bottom-info {
+      padding: 10px 20px;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(16px) scale(0.98); }
+      to { transform: translateY(0) scale(1); }
+    }
+
+    /* Modal Top Bar */
+    .modal-top-bar {
+      padding: 18px 26px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-shield-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .modal-brand-titles h3 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+
+    .modal-brand-titles p {
+      font-family: var(--font-body);
+      font-size: 0.70rem;
+      font-weight: 500;
+      color: #b45309;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .modal-close-btn:hover {
+      background: #fee2e2;
+      color: #ef4444;
+      border-color: #fca5a5;
+    }
+
+    /* Modal Body */
+    .modal-body {
+      padding: 24px 26px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .step-view {
+      transition: all 0.25s ease;
+    }
+
+    .step-view.hidden {
+      display: none !important;
+    }
+
+    .step-intro {
+      margin-bottom: 18px;
+    }
+
+    .step-intro h4 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #0f172a;
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+    }
+
+    .step-intro p {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .platform-cards-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .platform-card-btn.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .platform-card-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .platform-card-btn:hover {
+      background: #ffffff;
+      border-color: #94a3b8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .platform-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s;
+      overflow: hidden;
+      padding: 2px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .platform-card-btn:hover .platform-icon-circle {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Colores y acentos sutiles por plataforma */
+    .icon-restodata { background: #fffdf5; border: 1px solid #fef08a; }
+    .icon-piscicola { background: #071720; border: 1px solid #06b6d4; }
+    .icon-procesos { background: #021810; border: 1px solid #00df82; }
+    .icon-enrutador { background: #031414; border: 1px solid #14b8a6; }
+    .icon-monitor { background: #0c162f; border: 1px solid #38bdf8; }
+
+    .platform-info {
+      flex: 1;
+    }
+
+    .platform-name {
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: #0f172a;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .platform-sub {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .arrow-indicator {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .platform-card-btn:hover .arrow-indicator {
+      color: #0f172a;
+      transform: translate(2px, -2px);
+    }
+
+    .direct-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #e9d5ff;
+      margin-left: 6px;
+    }
+
+    /* Paso 2: Formulario de Login Compacto y Holgado */
+    .login-step-wrapper {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .login-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .back-btn {
+      background: transparent;
+      border: none;
+      color: #b45309;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .active-platform-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    .login-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .login-app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .login-title-text h4 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #0f172a;
+      font-family: var(--font-heading);
+      letter-spacing: -0.2px;
+      margin-bottom: 2px;
+    }
+
+    .login-title-text p {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .login-form-group {
+      margin-bottom: 11px;
+      text-align: left;
+    }
+
+    .login-form-label {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .login-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-input-icon {
+      position: absolute;
+      left: 12px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .login-form-input {
+      width: 100%;
+      padding: 9px 12px 9px 38px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: var(--font-body);
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .login-form-input:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+    }
+
+    .toggle-pass-btn:hover {
+      color: #0f172a;
+    }
+
+    .login-form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #334155;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      accent-color: #d97706;
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--font-heading);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+    }
+
+    .login-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-theme-restodata { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1528 !important; }
+    .btn-theme-piscicola { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .btn-theme-procesos { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-theme-enrutador { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-theme-monitor { background: linear-gradient(135deg, #9333ea, #7e22ce); }
+
+    .direct-link-row {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .direct-link-row a {
+      color: #b45309;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .direct-link-row a:hover {
+      text-decoration: underline;
+    }
+
+    .login-feedback {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .login-feedback.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Footer del Modal */
+    .modal-bottom-info {
+      padding: 14px 26px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .modal-bottom-info span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-bottom-info a {
+      color: #059669;
+      text-decoration: none;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ==========================================================================
+       MODAL ZONA DE PAGOS ONLINE (WOMPI BANCOLOMBIA)
+       ========================================================================== */
+    .btn-payment {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-payment:hover {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+      color: #ffffff;
+    }
+    .modal-payment-content {
+      max-width: 620px;
+    }
+    .modal-payment-content .modal-top-bar {
+      padding: 18px 24px;
+    }
+    .modal-payment-content .modal-body {
+      padding: 24px 28px;
+    }
+    .modal-payment-content .modal-bottom-info {
+      padding: 12px 24px;
+    }
+    .payment-badge-wompi {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    /* Selector de 3 opciones en 1 sola fila horizontal */
+    .payment-plan-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .plan-switch-btn {
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 6px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .plan-switch-btn:hover {
+      border-color: #3b82f6;
+      background: #f8fafc;
+    }
+    .plan-switch-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.22);
+    }
+    .plan-switch-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .tag-quincenal { color: #d97706; }
+    .tag-mensual { color: #0284c7; }
+    .tag-custom { color: #7c3aed; }
+    .plan-switch-price {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: var(--font-heading);
+      line-height: 1.25;
+      margin: 2px 0 1px;
+    }
+    .plan-switch-desc {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .payment-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .payment-input-group {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .payment-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+      font-family: var(--font-body);
+    }
+    .payment-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      color: #0f172a;
+      outline: none;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+      background: #ffffff;
+      height: 40px;
+      box-sizing: border-box;
+    }
+    .payment-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.15);
+    }
+    .payment-summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.80rem;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    .summary-row.total-pay {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 7px;
+      margin-top: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .summary-row.total-pay span:last-child {
+      color: #1d4ed8;
+      font-size: 1.20rem;
+    }
+    .wompi-submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.28);
+      transition: all 0.2s ease;
+      font-family: var(--font-heading);
+    }
+    .wompi-submit-btn:hover {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+    }
+    .wompi-top-badge {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 9px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+    .wompi-top-badge:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      transform: translateY(-1px);
+    }
+    .wompi-official-img {
+      height: 25px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .payment-logos-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    .pay-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 4px 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: default;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pay-logo-badge:hover {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ======================================================================
+       ESTILOS: FLUJO INTELIGENTE DE PAGOS POR NIT (DC ASESORÍAS)
+       ====================================================================== */
+    .pago-step-wrapper {
+      animation: fadeIn 0.22s ease-in-out;
+    }
+    .nit-lookup-container {
+      text-align: center;
+      padding: 6px 2px 2px 2px;
+    }
+    .nit-lookup-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 6px;
+      font-family: var(--font-heading);
+    }
+    .nit-lookup-subtitle {
+      font-size: 0.90rem;
+      color: #475569;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .nit-input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nit-search-input {
+      flex: 1;
+      height: 48px;
+      padding: 0 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #0f172a;
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: var(--font-heading);
+      letter-spacing: 0.3px;
+    }
+    .nit-search-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .btn-consultar-nit {
+      height: 48px;
+      padding: 0 22px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      font-family: var(--font-heading);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .btn-consultar-nit:hover {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .nit-feedback-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 0.75rem;
+      color: #92400e;
+      line-height: 1.4;
+    }
+    .nit-feedback-box.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    .btn-form-manual-sm {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 5px;
+      display: inline-block;
+      transition: all 0.15s;
+    }
+    .btn-form-manual-sm:hover {
+      background: #fde68a;
+      color: #78350f;
+    }
+    .nit-manual-link {
+      display: inline-block;
+      font-size: 0.74rem;
+      color: #2563eb;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 4px;
+      transition: color 0.15s;
+    }
+    .nit-manual-link:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+    .btn-back-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 9px;
+      transition: color 0.15s;
+    }
+    .btn-back-step:hover {
+      color: #0f172a;
+    }
+    .client-found-card {
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.07);
+      text-align: left;
+    }
+    .client-found-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 7px;
+    }
+    .client-found-name {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #0f172a;
+      font-family: var(--font-heading);
+      line-height: 1.2;
+    }
+    .client-found-nit {
+      display: inline-block;
+      font-size: 0.69rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .client-found-platform-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+      white-space: nowrap;
+    }
+    .client-tariff-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 11px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .client-tariff-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .client-tariff-sub {
+      font-size: 0.67rem;
+      color: #64748b;
+    }
+    .client-tariff-amount {
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #1d4ed8;
+      font-family: var(--font-heading);
+      letter-spacing: -0.4px;
+    }
+
+    @media (max-width: 680px) {
+      .modal-content {
+        max-width: 95%;
+        border-radius: 20px;
+      }
+      .modal-top-bar {
+        padding: 14px 18px;
+      }
+      .modal-body {
+        padding: 18px 16px;
+      }
+      .platform-cards-list {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      .platform-card-btn.full-span {
+        grid-column: auto;
+      }
+      .platform-card-btn {
+        padding: 10px 14px;
+        gap: 12px;
+      }
+      .platform-icon-circle {
+        width: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+      }
+      .platform-name {
+        font-size: 0.96rem;
+      }
+      .platform-sub {
+        font-size: 0.78rem;
+      }
+      .modal-bottom-info {
+        padding: 12px 18px;
+      }
+    }
+
+    /* Floating WhatsApp */
+    .floating-whatsapp {
+      position: fixed;
+      bottom: 26px;
+      right: 26px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #25d366;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+      z-index: 999;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .floating-whatsapp:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55);
+    }
+
+    /* Footer */
     footer {
-      background: #f8fafc !important;
-      border-top: 1px solid #e2e8f0 !important;
-      color: #64748b !important;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      padding: 40px 0 30px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: auto;
     }
 
+    footer a {
+      color: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 992px) {
+      .hero-title { font-size: 2.4rem; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:nth-child(2) { border-right: none; }
+      .services-grid, .cotizador-grid { grid-template-columns: 1fr; }
+      .modal-app-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1100px) and (min-width: 641px) {
+      .nav-links {
+        gap: 10px;
+      }
+      .nav-links a {
+        font-size: 0.82rem;
+      }
+      .nav-pill-restodata {
+        font-size: 0.80rem !important;
+        padding: 4px 9px !important;
+      }
+      .nav-actions {
+        gap: 6px;
+      }
+      .nav-actions .btn {
+        padding: 7px 11px;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      html, body {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
+      }
+      .container {
+        padding: 0 14px;
+        width: 100%;
+        max-width: 100%;
+      }
+      .navbar {
+        padding: 8px 0;
+      }
+      .nav-inner {
+        gap: 6px;
+      }
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .brand-logo {
+        gap: 8px;
+      }
+      .brand-title {
+        font-size: 1.05rem;
+        letter-spacing: 0.8px;
+      }
+      .brand-subtitle {
+        font-size: 0.52rem;
+        letter-spacing: 2px;
+      }
+      .nav-actions {
+        gap: 6px;
+      }
+      .nav-actions .btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        gap: 5px;
+        border-radius: 8px;
+      }
+      .btn-label-desktop {
+        display: none !important;
+      }
+      .btn-label-mobile {
+        display: inline !important;
+        font-weight: 700;
+      }
+      .hero {
+        padding: 80px 0 32px;
+      }
+      .hero-title {
+        font-size: 1.65rem;
+        line-height: 1.22;
+        margin-bottom: 12px;
+        word-break: break-word;
+      }
+      .hero-desc {
+        font-size: 0.92rem;
+        line-height: 1.5;
+        margin-bottom: 22px;
+        padding: 0 2px;
+      }
+      .stats-bar {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 12px;
+      }
+      .stat-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+        gap: 12px;
+      }
+      .stat-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .stat-number {
+        font-size: 1.35rem;
+      }
+      .stat-label {
+        font-size: 0.78rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .platforms-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .filter-wrapper {
+        gap: 6px;
+        margin-bottom: 20px;
+      }
+      .filter-btn {
+        font-size: 0.78rem;
+        padding: 7px 11px;
+      }
+      .floating-whatsapp {
+        bottom: 16px;
+        right: 16px;
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+      }
+      .modal {
+        padding: 12px;
+      }
+      .modal-content {
+        padding: 20px 14px;
+        border-radius: 16px;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+      .cotizador-section {
+        padding: 34px 0 44px;
+      }
+      .cotizador-box {
+        padding: 20px 14px;
+        border-radius: 16px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .cotizador-grid {
+        gap: 22px;
+        width: 100%;
+      }
+      .cotizador-title {
+        font-size: 1.45rem !important;
+        line-height: 1.25;
+        margin-bottom: 10px !important;
+        word-break: break-word;
+      }
+      .cotizador-desc {
+        font-size: 0.90rem !important;
+        margin-bottom: 16px !important;
+        line-height: 1.5;
+      }
+      .cotizador-form-card {
+        padding: 16px 12px;
+        border-radius: 14px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .cotizador-btn {
+        padding: 12px 10px !important;
+        font-size: 0.88rem !important;
+        line-height: 1.35;
+        white-space: normal !important;
+      }
+      .services-section {
+        padding: 34px 0;
+      }
+      .service-card {
+        padding: 18px 14px;
+      }
+      footer {
+        padding: 28px 14px 85px;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        word-break: break-word;
+      }
+      footer p {
+        word-break: break-word;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-subtitle {
+        display: none;
+      }
+      .brand-title {
+        font-size: 0.95rem;
+      }
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .nav-actions .btn {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+      }
+      .hero-title {
+        font-size: 1.45rem;
+      }
+    }
   </style>
 </head>
 <body>
 
   <!-- ======================================================================
-       BARRA DE NAVEGACIÓN SUPERIOR
+       NAVBAR SUPERIOR CORPORATIVO
        ====================================================================== -->
   <nav class="navbar">
     <div class="container nav-inner">
-      <a href="landing.html" class="brand-logo">
+      <a href="index.html" class="brand-logo" title="DC Asesorías Empresariales">
         <div class="brand-icon">
-          <i class="fa-solid fa-utensils"></i>
+          <svg viewBox="0 0 120 120" width="100%" height="100%" style="display:block;">
+            <defs>
+              <linearGradient id="navShieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fffbeb" />
+                <stop offset="35%" stop-color="#fbbf24" />
+                <stop offset="70%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#92400e" />
+              </linearGradient>
+              <linearGradient id="navShieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#111d33" />
+                <stop offset="100%" stop-color="#070d18" />
+              </linearGradient>
+              <filter id="navShieldShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#f59e0b" flood-opacity="0.38" />
+              </filter>
+            </defs>
+            <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="url(#navShieldBg)" stroke="url(#navShieldGold)" stroke-width="3" stroke-linejoin="round" filter="url(#navShieldShadow)"/>
+            <polygon points="60,17 98,39 98,81 60,103 22,81 22,39" fill="none" stroke="rgba(245, 158, 11, 0.4)" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="60" cy="23" r="2.8" fill="#fde047"/>
+            <text x="60" y="74" font-family="'Montserrat', 'Outfit', 'Inter', sans-serif" font-weight="900" font-size="45" letter-spacing="2" fill="url(#navShieldGold)" text-anchor="middle">DC</text>
+          </svg>
         </div>
-        <span>DC RESTODATA</span>
+        <div class="brand-text">
+          <span class="brand-title">DC ASESORÍAS</span>
+          <span class="brand-subtitle">EMPRESARIALES</span>
+        </div>
       </a>
 
       <ul class="nav-links">
-        <li><a href="#beneficios">Beneficios</a></li>
-        <li><a href="#modulos">Módulos</a></li>
-        <li><a href="#modulos">Recetario</a></li>
-        <li><a href="#calculadora">Calculadora</a></li>
-        <li><a href="#planes">Planes</a></li>
+        <li><a href="#plataformas">Plataformas</a></li>
+        <li><a href="#planes" class="nav-pill-restodata"><i class="fa-solid fa-utensils text-amber-600"></i> Planes RestoData</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#cotizador">Solicitar Asesoría</a></li>
       </ul>
 
       <div class="nav-actions">
-        <a href="index.html" class="btn btn-outline" title="Iniciar sesión en DC RestoData">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          <span>Ingresar</span>
-        </a>
-        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20conocer%20más%20sobre%20DC%20RestoData%20y%20agendar%20una%20demostración" target="_blank" class="btn btn-gold">
+        <button onclick="openPaymentModal()" class="btn btn-payment" title="Pagar mensualidad o quincena con Wompi">
+          <i class="fa-solid fa-credit-card"></i>
+          <span class="btn-label-desktop">Zona de Pagos</span>
+          <span class="btn-label-mobile">Pagos</span>
+        </button>
+        <button onclick="openModal()" class="btn btn-gold" title="Abrir selector de plataformas">
+          <i class="fa-solid fa-table-cells"></i>
+          <span class="btn-label-desktop">Acceso Clientes</span>
+          <span class="btn-label-mobile">Acceso</span>
+        </button>
+        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesor%C3%ADas,%20deseo%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20plataformas" target="_blank" class="btn btn-whatsapp" title="WhatsApp Oficial">
           <i class="fa-brands fa-whatsapp"></i>
-          <span>Agendar Demo</span>
+          <span class="btn-label-desktop">316 544 3285</span>
+          <span class="btn-label-mobile">WhatsApp</span>
         </a>
       </div>
     </div>
   </nav>
 
   <!-- ======================================================================
-       HERO SECTION
+       HERO / BIENVENIDA AL ECOSISTEMA
        ====================================================================== -->
   <section class="hero">
     <div class="container">
-      <div class="hero-badge">
-        <i class="fa-solid fa-crown text-gold"></i>
-        <span>Plataforma Cloud de Inteligencia Financiera Gastronómica</span>
-      </div>
-
       <h1 class="hero-title">
-        Deja de adivinar tus ganancias.<br>
-        <span>Toma el control financiero total de tu restaurante.</span>
+        Bienvenido al Ecosistema Tecnológico y Financiero de<br>
+        <span>DC Asesorías Empresariales</span>
       </h1>
 
       <p class="hero-desc">
-        La plataforma SaaS en la nube que audita tus ventas diarias, cuadra formas de pago, genera tu estado de resultados P&L en tiempo real y estandariza tus recetas con costeo exacto por porción.
+        La suite de plataformas cloud donde convergen la ingeniería de costos, el control operativo y la rentabilidad empresarial.
       </p>
 
-      <div class="hero-buttons">
-        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20ver%20una%20demostración%20gratuita%20de%20DC%20RestoData" target="_blank" class="btn btn-whatsapp" style="font-size: 1.05rem; padding: 14px 28px;">
-          <i class="fa-brands fa-whatsapp" style="font-size: 1.3rem;"></i>
-          <span>Solicitar Demostración Gratuita</span>
-        </a>
-        <a href="#planes" class="btn btn-outline" style="font-size: 1.05rem; padding: 14px 28px;">
-          <i class="fa-solid fa-tags text-gold"></i>
-          <span>Ver Planes y Precios</span>
-        </a>
-      </div>
-
-      <!-- Mockup Interactivo / Vista Previa -->
-      <div class="hero-mockup-wrapper">
-        <div class="hero-mockup">
-          <div class="mockup-header">
-            <div class="mockup-dots">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-yellow"></span>
-              <span class="dot dot-green"></span>
-            </div>
-            <div style="font-size: 0.80rem; color: #94a3b8; font-weight: 600;">
-              <i class="fa-solid fa-lock text-emerald"></i> https://dcasesorias-col.web.app - Panel Ejecutivo
-            </div>
-            <div><span class="badge-discount" style="background:#0284c7;">v10.65 Cloud</span></div>
+      <!-- Barra de Métricas y Estadísticas Corporativas -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <i class="fa-solid fa-calculator stat-icon text-gold"></i>
+          <div>
+            <div class="stat-number">+99.8%</div>
+            <div class="stat-label">Precisión en Arqueos y P&L</div>
           </div>
-          <div class="mockup-body">
-            <div class="mockup-card">
-              <span class="mockup-stat-title">Estado de Ganancias y Pérdidas (P&L Mes Actual)</span>
-              <div class="mockup-stat-val text-emerald">$ 48'750.000 <span style="font-size: 0.9rem; font-weight:500; color:#94a3b8;">COP Ventas Netas</span></div>
-              <div style="display:flex; justify-content:space-between; font-size:0.85rem; border-top:1px solid #1e3a5f; padding-top:8px; margin-top:8px;">
-                <span>Costo Materia Prima (COGS):</span>
-                <strong class="text-gold">31.4% (Óptimo)</strong>
-              </div>
-              <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding-top:4px;">
-                <span>Utilidad Operativa Real:</span>
-                <strong class="text-emerald">22.8% ($ 11'115.000 COP)</strong>
-              </div>
-            </div>
-
-            <div class="mockup-card" style="border-left: 3px solid var(--accent-gold);">
-              <span class="mockup-stat-title"><i class="fa-solid fa-book-open-reader text-gold"></i> Ficha Técnica Activa: Lomo al Trapo</span>
-              <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Costo Porción: <strong class="text-emerald">$ 14.850 COP</strong></div>
-              <p style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px;">Precio sugerido con margen del 68%: <strong>$ 46.400 COP</strong></p>
-              <div style="background: rgba(16, 185, 129, 0.15); color:#10b981; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">
-                <i class="fa-solid fa-check"></i> Margen blindado contra fluctuación de insumos
-              </div>
-            </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-chart-line-down stat-icon text-emerald"></i>
+          <div>
+            <div class="stat-number">15% - 22%</div>
+            <div class="stat-label">Reducción de Mermas Industriales</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-server stat-icon text-cyan"></i>
+          <div>
+            <div class="stat-number">5 Soluciones</div>
+            <div class="stat-label">Sistemas Cloud Activos</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-cloud stat-icon text-purple"></i>
+          <div>
+            <div class="stat-number">24/7 Cloud</div>
+            <div class="stat-label">Google Cloud & Firestore</div>
           </div>
         </div>
       </div>
@@ -1186,161 +2439,284 @@
   </section>
 
   <!-- ======================================================================
-       SECCIÓN: EL ANTES Y EL DESPUÉS
+       CUADRÍCULA DE PLATAFORMAS (ECOSISTEMA DC)
        ====================================================================== -->
-  <section class="section" id="beneficios">
+  <section class="platforms-section" id="plataformas">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">¿Por qué elegir DC RestoData?</span>
-        <h2 class="section-title">El fin de las fugas de dinero en tu negocio</h2>
-        <p class="section-subtitle">Diseñado por asesores financieros especializados para resolver los problemas reales que enfrentan los restaurantes cada semana.</p>
+        <span class="section-tag">Nuestras Soluciones SaaS</span>
+        <h2 class="section-title">Ecosistema de Plataformas Especializadas</h2>
+        <p class="section-desc">Herramientas en la nube diseñadas para responder a los desafíos operacionales y financieros reales de cada industria.</p>
+        
+        <!-- Pastilla de Acceso a Planes y Combos RestoData -->
+        <div style="margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; background: #fffbeb; border: 1.5px solid #fde68a; padding: 8px 18px; border-radius: 30px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12); flex-wrap: wrap; justify-content: center;">
+          <span style="font-size: 0.88rem; font-weight: 700; color: #92400e; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-fire text-amber-500"></i> ¿Buscas planes o combos gastronómicos?
+          </span>
+          <a href="#planes" style="font-size: 0.84rem; font-weight: 800; color: #b45309; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; background: #ffffff; border: 1px solid #fcd34d; border-radius: 20px; transition: all 0.2s;">
+            <span>Ver Planes y Combos RestoData</span> <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
       </div>
 
-      <div class="comparison-grid">
-        <!-- Sin DC RestoData -->
-        <div class="comparison-card card-before">
-          <div class="card-title" style="color: #ef4444;">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>Sin DC RestoData</span>
+      <!-- Filtro por Industria -->
+      <div class="filter-wrapper">
+        <button class="filter-btn active" onclick="filterCategory('all', this)">
+          <i class="fa-solid fa-border-all"></i> Todas las Plataformas
+        </button>
+        <button class="filter-btn" onclick="filterCategory('gastronomia', this)">
+          <i class="fa-solid fa-utensils"></i> Gastronomía & Bares
+        </button>
+        <button class="filter-btn" onclick="filterCategory('piscicola', this)">
+          <i class="fa-solid fa-fish"></i> Acuicultura & Peces
+        </button>
+        <button class="filter-btn" onclick="filterCategory('inventarios', this)">
+          <i class="fa-solid fa-industry"></i> Producción en Planta
+        </button>
+        <button class="filter-btn" onclick="filterCategory('logistica', this)">
+          <i class="fa-solid fa-truck-fast"></i> Logística & Enrutador
+        </button>
+        <button class="filter-btn" onclick="filterCategory('pos', this)">
+          <i class="fa-solid fa-tower-broadcast"></i> Conectividad & POS
+        </button>
+      </div>
+
+      <div class="platforms-grid">
+        
+        <!-- 1. DC RESTODATA -->
+        <div class="platform-card gold-theme" data-category="gastronomia">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-gold">
+              <img src="assets/logo-restodata.png" alt="DC RestoData" class="platform-logo-img">
+            </div>
           </div>
-          <ul class="comparison-list">
-            <li><i class="fa-solid fa-xmark icon-fail"></i> <span><strong>Cuentas al tanteo:</strong> No sabes cuánto ganas hasta semanas después del cierre de mes.</span></li>
-            <li><i class="fa-solid fa-xmark icon-fail"></i> <span><strong>Recetas desactualizadas:</strong> Si la carne o el aceite suben de precio, pierdes margen sin darte cuenta.</span></li>
-            <li><i class="fa-solid fa-xmark icon-fail"></i> <span><strong>Descuadres de caja:</strong> Horas perdidas verificando datafonos, efectivo, transferencias y propinas.</span></li>
-            <li><i class="fa-solid fa-xmark icon-fail"></i> <span><strong>Cotizaciones a ciegas:</strong> Cobras eventos especiales sin saber si cubren la logística y la nómina.</span></li>
-          </ul>
-        </div>
-
-        <!-- Con DC RestoData -->
-        <div class="comparison-card card-after">
-          <div class="card-title" style="color: #10b981;">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>Con DC RestoData</span>
-          </div>
-          <ul class="comparison-list">
-            <li><i class="fa-solid fa-check icon-success"></i> <span><strong>Auditoría en tiempo real:</strong> Tableros diarios y comparativos de ventas a un solo clic.</span></li>
-            <li><i class="fa-solid fa-check icon-success"></i> <span><strong>Fichas Técnicas Dinámicas:</strong> Cada gramo e ingrediente costeado con su porcentaje ideal.</span></li>
-            <li><i class="fa-solid fa-check icon-success"></i> <span><strong>P&L Automático:</strong> Estado de resultados claro con ventas netas, costos COGS y utilidad real.</span></li>
-            <li><i class="fa-solid fa-check icon-success"></i> <span><strong>Cotizador Financiero:</strong> Simula el precio perfecto de venta para eventos y platos con margen garantizado.</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================================
-       SECCIÓN: LOS 17 MÓDULOS DE LA PLATAFORMA
-       ====================================================================== -->
-  <section class="section" id="modulos" style="background: rgba(255, 255, 255, 0.015);">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Capacidad Operativa Total</span>
-        <h2 class="section-title">17 Módulos Diseñados para la Gastronomía</h2>
-        <p class="section-subtitle">Toda la operación contable, de cocina y gerencial conectada en una sola plataforma web en la nube.</p>
-      </div>
-
-      <div class="modules-grid">
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-chart-line"></i></div>
-          <h3 class="module-title">Ventas Diarias y Medios de Pago</h3>
-          <p class="module-desc">Cuadre exacto día por día de efectivo, tarjetas, plataformas delivery y transferencias bancarias sin errores humanos.</p>
-        </div>
-
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-          <h3 class="module-title">Análisis Mensual (P&L Real)</h3>
-          <p class="module-desc">Estado de Pérdidas y Ganancias automático: ventas netas, costos de alimentos y bebidas, nómina, gastos fijos y EBITDA.</p>
-        </div>
-
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-book-open-reader"></i></div>
-          <h3 class="module-title">Recetario y Fichas Técnicas</h3>
-          <p class="module-desc">Estandarización de recetas con costeo por ingredientes, cálculo de mermas, costo porción y precio de venta ideal.</p>
-        </div>
-
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-calculator"></i></div>
-          <h3 class="module-title">Cotizador Financiero de Platos</h3>
-          <p class="module-desc">Simulador de precios para nuevos platos en carta o cotización de eventos corporativos, catering y banquetes.</p>
-        </div>
-
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-truck-ramp-box"></i></div>
-          <h3 class="module-title">Compras por Proveedor e Insumo</h3>
-          <p class="module-desc">Histórico de compras para negociar mejores precios, detectar incrementos injustificados de precios y controlar proveedores.</p>
-        </div>
-
-        <div class="module-card">
-          <div class="module-icon-wrap"><i class="fa-solid fa-users"></i></div>
-          <h3 class="module-title">Control de Nómina y Propinas</h3>
-          <p class="module-desc">Distribución transparente de propinas por mesero y control del porcentaje que representa la nómina sobre las ventas.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================================
-       SECCIÓN: CALCULADORA INTERACTIVA DE RETORNO DE INVERSIÓN (ROI)
-       ====================================================================== -->
-  <section class="section" id="calculadora">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Calcula tu Impacto Financiero</span>
-        <h2 class="section-title">¿Cuánto dinero estás perdiendo sin saberlo?</h2>
-        <p class="section-subtitle">Al optimizar solo un 3% en control de mermas y costos de recetas con DC RestoData, mira cuánto dinero ahorras cada mes:</p>
-      </div>
-
-      <div class="roi-box">
-        <div class="roi-controls">
-          <div class="slider-group">
-            <label>
-              <span>Venta Mensual Estimada:</span>
-              <strong id="lbl-roi-ventas" class="text-gold" style="font-size: 1.15rem;">$ 45'000.000 COP</strong>
-            </label>
-            <input type="range" id="input-roi-ventas" class="slider-input" min="10000000" max="250000000" step="5000000" value="45000000">
-          </div>
-
-          <div class="slider-group">
-            <label>
-              <span>Porcentaje de Optimización de Costos:</span>
-              <strong id="lbl-roi-ahorro" class="text-cyan" style="font-size: 1.15rem;">3.5%</strong>
-            </label>
-            <input type="range" id="input-roi-ahorro" class="slider-input" min="1" max="8" step="0.5" value="3.5">
-          </div>
-          
-          <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.5;">
-            *Estimación promedio obtenida por restaurantes que implementan auditoría de insumos y estandarización de recetas con DC RestoData.
+          <h3 class="platform-title">DC RestoData</h3>
+          <span class="platform-subtitle text-gold">Sector Gastronómico y Financiero</span>
+          <p class="platform-desc">
+            Auditoría de ventas diarias, cuadre automático de medios de pago, P&L gerencial en tiempo real, recetario con fichas técnicas y cotizador financiero de eventos.
           </p>
-        </div>
-
-        <div class="roi-result">
-          <span style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Tu Ahorro Mensual Estimado:</span>
-          <div class="roi-number" id="lbl-roi-total">$ 1'575.000</div>
-          <span style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600;">COP adicionales en tu utilidad cada mes</span>
-          <div style="margin-top: 20px;">
-            <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20empezar%20a%20ahorrar%20costos%20con%20DC%20Restaurantes" target="_blank" class="btn btn-gold" style="width: 100%;">
-              <i class="fa-solid fa-arrow-trend-up"></i>
-              <span>Recuperar mi Margen Ahora</span>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-gold"></i> 17 Módulos de Control Operativo y Costos</li>
+            <li><i class="fa-solid fa-check text-gold"></i> Recetario con Fichas Técnicas Dinámicas</li>
+            <li><i class="fa-solid fa-check text-gold"></i> Cotizador Financiero de Platos y Banquetes</li>
+            <li><i class="fa-solid fa-check text-gold"></i> Sincronización Automática con Soft Restaurant</li>
+          </ul>
+          <div style="margin-top: 14px; pt-2; border-top: 1px solid rgba(0,0,0,0.06);">
+            <a href="#planes" style="display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; color: #b45309; text-decoration: none; font-size: 0.84rem; font-weight: 800; transition: all 0.2s;">
+              <span><i class="fa-solid fa-tags"></i> Ver Planes y Combos RestoData</span>
+              <i class="fa-solid fa-arrow-right"></i>
             </a>
           </div>
         </div>
+
+        <!-- 2. DC PISCÍCOLA -->
+        <div class="platform-card cyan-theme" data-category="piscicola">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-cyan">
+              <img src="assets/logo-piscicola.png" alt="DC Piscícola" class="platform-logo-img">
+            </div>
+          </div>
+          <h3 class="platform-title">DC Piscícola</h3>
+          <span class="platform-subtitle text-cyan">Acuicultura y Producción de Peces</span>
+          <p class="platform-desc">
+            Control integral de biometrías, curvas de crecimiento, cálculo de factores de conversión alimenticia (FCR), mortalidad, insumos y rentabilidad estanque por estanque.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-cyan"></i> Registro de Biometrías y Muestreos Semanales</li>
+            <li><i class="fa-solid fa-check text-cyan"></i> Tablas y Control de Raciones de Alimento</li>
+            <li><i class="fa-solid fa-check text-cyan"></i> Análisis de Conversión y Costo por Kilo Producido</li>
+            <li><i class="fa-solid fa-check text-cyan"></i> Proyección de Cosechas y Rendimientos</li>
+          </ul>
+        </div>
+
+        <!-- 3. DC REDAVICOLA (OCULTO TEMPORALMENTE) -->
+        <!--
+        <div class="platform-card emerald-theme" data-category="avicola">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-emerald">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M19.5 8c-.3 0-.6.1-.9.3-.4-.7-1.1-1.2-1.9-1.3-.2-.5-.5-1-.9-1.4-.8-.8-1.9-1.2-3.1-1-1-.8-2.3-1.1-3.6-.8-1.5.3-2.7 1.4-3.2 2.8-.7.2-1.3.7-1.7 1.3-.4.7-.5 1.5-.3 2.3L2 11.2l2.4 1.2c.1.6.4 1.2.8 1.7.3.4.7.7 1.1 1-.3 1.1-.3 2.2 0 3.3.5 2 2 3.6 4 4.3L10 23h2l.5-1.3c.5.1 1 .1 1.5.1s1 0 1.5-.1L16 23h2l-.7-1.3c2-.7 3.5-2.3 4-4.3.3-1.4.2-2.8-.4-4 1.3-1 2.1-2.5 2.1-4.2 0-.6-.1-1.1-.3-1.6-.2-.4-.6-.6-1-.6-.2 0-.4.1-.6.2-.9.7-2 1.1-3.1 1.1-.1-.6-.4-1.1-.8-1.6-.5-.5-1.1-.8-1.7-.9zM7.5 8c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/>
+              </svg>
+            </div>
+            <div class="platform-status">
+              <span class="status-dot"></span>
+              <span>Cloud Activo v1.0</span>
+            </div>
+          </div>
+          <h3 class="platform-title">DC RedAvicola</h3>
+          <span class="platform-subtitle text-emerald">Galpones de Engorde & Trazabilidad</span>
+          <p class="platform-desc">
+            Gestión integral de granjas y galpones de engorde con trazabilidad total del ave. Control estricto de mortalidad diaria, curvas de peso, consumo de alimento, raciones de agua y factor de conversión alimenticia (FCR).
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-emerald"></i> Arquitectura Multi-Empresa con Aislamiento Total</li>
+            <li><i class="fa-solid fa-check text-emerald"></i> Control Diario de Mortandad y Consumo de Alimento</li>
+            <li><i class="fa-solid fa-check text-emerald"></i> Curvas de Crecimiento y Factor de Conversión (FCR)</li>
+            <li><i class="fa-solid fa-check text-emerald"></i> Historial de Pesajes, Sanidad y Costeo por Lote</li>
+          </ul>
+        </div>
+        -->
+
+        <!-- 4. DC INVENTARIOS (OCULTO TEMPORALMENTE) -->
+        <!--
+        <div class="platform-card teal-theme" data-category="inventarios gastronomia pos">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-teal">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div class="platform-status" style="background: rgba(20, 184, 166, 0.12); border-color: rgba(20, 184, 166, 0.35); color: #14b8a6;">
+              <span class="status-dot" style="background: #14b8a6; box-shadow: 0 0 8px #14b8a6;"></span>
+              <span>Cloud Activo v1.0</span>
+            </div>
+          </div>
+          <h3 class="platform-title">DC Inventarios</h3>
+          <span class="platform-subtitle text-teal">Kardex Valorizado & Control de Producción</span>
+          <p class="platform-desc">
+            Sistema profesional de inventarios y control de procesos bajo metodología de Costo Promedio Ponderado (CPP). Trazabilidad de materia prima, balance de masa, gestión de recetas con mermas, multi-bodega y sincronización con puntos de venta POS.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-teal"></i> Kardex Contable Formal (Entradas, Salidas y Saldos CPP)</li>
+            <li><i class="fa-solid fa-check text-teal"></i> Fichas Técnicas, Escandallos (BOM) y Mermas de Producción</li>
+            <li><i class="fa-solid fa-check text-teal"></i> Control Multi-Bodega, Lotes y Trazabilidad Operativa</li>
+            <li><i class="fa-solid fa-check text-teal"></i> Descargo Automático de Insumos por Ventas POS</li>
+          </ul>
+        </div>
+        -->
+
+        <!-- 5. DC PROCESOS -->
+        <div class="platform-card indigo-theme" data-category="inventarios">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-indigo">
+              <img src="assets/logo-procesos.png" alt="DC Procesos" class="platform-logo-img">
+            </div>
+          </div>
+          <h3 class="platform-title">DC Procesos</h3>
+          <span class="platform-subtitle text-indigo">Control de Producción & Rendimientos en Planta</span>
+          <p class="platform-desc">
+            Aplicación progresiva web y móvil para operarios y supervisores en planta. Registro táctil de órdenes de producción del día, rendimientos cárnicos, pesaje de subproductos (hueso, grasa, sangre) y cálculo exacto de mermas operativas.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-indigo"></i> Modo Celular y Táctil para Operarios de Línea</li>
+            <li><i class="fa-solid fa-check text-indigo"></i> Control de Órdenes del Día (Pendientes, En Proceso, Fin)</li>
+            <li><i class="fa-solid fa-check text-indigo"></i> Registro de Subproductos (Hueso, Sangre, Grasa y Mermas)</li>
+            <li><i class="fa-solid fa-check text-indigo"></i> Sincronización en Vivo con Firebase y Pantalla Central</li>
+          </ul>
+        </div>
+
+        <!-- 6. DC ENRUTADOR -->
+        <div class="platform-card blue-theme" data-category="logistica">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-blue">
+              <img src="assets/logo-enrutador.png" alt="DC Enrutador" class="platform-logo-img">
+            </div>
+          </div>
+          <h3 class="platform-title">DC Enrutador</h3>
+          <span class="platform-subtitle text-blue">Planificación Logística y Despachos</span>
+          <p class="platform-desc">
+            Organización y armado inteligente de rutas del día, secuenciación de paradas por cercanía o sector y cálculo óptimo de recorridos para reducir costos y kilometraje de flota.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-blue"></i> Planificación y Secuenciación Óptima de Paradas</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Asignación Dinámica de Clientes y Pedidos</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Integración y Trazabilidad con Google Maps</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Ahorro Directo en Combustible y Tiempos de Entrega</li>
+          </ul>
+        </div>
+
+        <!-- 7. DC MOTO TALLER (OCULTO TEMPORALMENTE) -->
+        <!--
+        <div class="platform-card red-theme" data-category="taller pos">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-red">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <div class="platform-status" style="background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #ef4444;">
+              <span class="status-dot" style="background: #ef4444; box-shadow: 0 0 8px #ef4444;"></span>
+              <span>Cloud & Android v1.0</span>
+            </div>
+          </div>
+          <h3 class="platform-title">DC Moto Taller</h3>
+          <span class="platform-subtitle text-red">Gestión de Taller Mecánico & Repuestos</span>
+          <p class="platform-desc">
+            Sistema integral para talleres de motocicletas y venta de repuestos. Recepción de vehículos con órdenes de servicio digitales, control de mecánicos, catálogo de repuestos con inventario, facturación de mano de obra e impresión de tickets.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-red"></i> Órdenes de Servicio y Trazabilidad por Placa/Cliente</li>
+            <li><i class="fa-solid fa-check text-red"></i> Punto de Venta (POS) de Repuestos y Mano de Obra</li>
+            <li><i class="fa-solid fa-check text-red"></i> Liquidación de Comisiones a Mecánicos por Trabajo</li>
+            <li><i class="fa-solid fa-check text-red"></i> Impresión Térmica de Tickets y App Móvil Android</li>
+          </ul>
+        </div>
+        -->
+
+        <!-- 8. MONITOR POS -->
+        <div class="platform-card purple-theme" data-category="gastronomia pos">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-purple" style="background:#0c162f; border-color:#38bdf8;">
+              <img src="assets/logo-monitor.png?v=2" alt="Monitor POS" class="platform-logo-img">
+            </div>
+          </div>
+          <h3 class="platform-title">Monitor POS</h3>
+          <span class="platform-subtitle text-purple">Agente POS & Monitoreo en Tiempo Real</span>
+          <p class="platform-desc">
+            Vigilante y agente en la nube de sincronización continua para puntos de venta POS (Soft Restaurant, etc.), auditoría automática de cierres de turno, conectividad de base de datos y monitoreo de operaciones.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-purple"></i> Conector y Agente Cloud POS en Tiempo Real</li>
+            <li><i class="fa-solid fa-check text-purple"></i> Vigilante Automático de Cierres de Turno y Ventas</li>
+            <li><i class="fa-solid fa-check text-purple"></i> Sincronización Segura sin Intervención Manual</li>
+            <li><i class="fa-solid fa-check text-purple"></i> Estado de Conectividad y Alertas de Servidor</li>
+          </ul>
+        </div>
+
+        <!-- 9. DCRESTOPOS (OCULTO TEMPORALMENTE) -->
+        <!--
+        <div class="platform-card orange-theme" data-category="gastronomia pos">
+          <div class="platform-top">
+            <div class="platform-icon-wrap icon-orange">
+              <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <div class="platform-status" style="background: rgba(249, 115, 22, 0.12); border-color: rgba(249, 115, 22, 0.35); color: #f97316;">
+              <span class="status-dot" style="background: #f97316; box-shadow: 0 0 8px #f97316;"></span>
+              <span>Próximamente v1.0</span>
+            </div>
+          </div>
+          <h3 class="platform-title">DCRestoPOS</h3>
+          <span class="platform-subtitle text-orange">Punto de Venta & Comandero Gastronómico</span>
+          <p class="platform-desc">
+            Sistema ágil de punto de venta (POS) en la nube para restaurantes, bares y cafeterías. Facturación rápida, gestión de mesas, comandas digitales a cocina y sincronización nativa con el recetario y costeo de DC RestoData.
+          </p>
+          <ul class="platform-features">
+            <li><i class="fa-solid fa-check text-orange"></i> Facturación Táctil Ultrarrápida y Cuentas de Mesa</li>
+            <li><i class="fa-solid fa-check text-orange"></i> Comandero Digital de Cocina y Bar en Tiempo Real</li>
+            <li><i class="fa-solid fa-check text-orange"></i> Descuento Automático de Inventarios por Receta</li>
+            <li><i class="fa-solid fa-check text-orange"></i> Integración Total con DC RestoData y DC Monitor</li>
+          </ul>
+        </div>
+        -->
+
+
       </div>
     </div>
   </section>
 
-  <!-- ======================================================================
-       SECCIÓN: PLANES Y TARIFAS
-       ====================================================================== -->
-  <section class="section" id="planes" style="background: rgba(255, 255, 255, 0.015);">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Inversión Transparente</span>
-        <h2 class="section-title">Elige el plan ideal para tu restaurante</h2>
-        <p class="section-subtitle">Sin contratos amarrados. Acceso inmediato a la nube y soporte especializado.</p>
-        
-      </div>
 
-      
+  <!-- ======================================================================
+       SECCIÓN: PLANES Y COMBOS RESTODATA (INTEGRADA AL PORTAL)
+       ====================================================================== -->
+  <section class="planes-section" id="planes">
+    <div class="container">
+      <div class="section-header" style="text-align: center; max-width: 760px; margin: 0 auto 50px;">
+        <span class="section-tag" style="color: var(--accent-gold); font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+          <i class="fa-solid fa-utensils"></i> Inversión & Combos Gastronómicos
+        </span>
+        <h2 class="section-title" style="font-size: 2.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 14px; letter-spacing: -0.02em;">
+          Planes DC RestoData y Suites Integradas
+        </h2>
+        <p class="section-desc" style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.6;">
+          Elige el nivel de RestoData para tu negocio y complementa con <strong>DC Procesos</strong> y <strong>Monitor POS</strong> aprovechando tarifas con descuento por paquete.
+        </p>
+      </div>
 
       <!-- Cuadrícula de Precios -->
       <div class="pricing-grid">
@@ -1352,9 +2728,10 @@
           <div class="plan-price-wrap">
             <span class="plan-currency">$</span>
             <span class="plan-price" id="price-basico">800.000</span>
-            <span class="plan-period" id="period-basico">/ mes</span>
+            <span class="plan-period">/ mes</span>
           </div>
-          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+
+          <!-- Selector de Combos -->
           <div class="combo-selector-box">
             <div class="combo-header-pill">
               <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
@@ -1366,9 +2743,9 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ DC Procesos</span>
-                  <span class="addon-price-tag proc-tag" id="tag-proc-basico">+ $150.000</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-basico">+ $130.000</span>
                 </div>
-                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+                <span class="combo-switch-sub">Planta, desposte y mermas (Ahorras $20.000/m)</span>
               </div>
             </label>
 
@@ -1378,13 +2755,13 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ Monitor POS</span>
-                  <span class="addon-price-tag mon-tag" id="tag-mon-basico">+ $120.000</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-basico">+ $100.000</span>
                 </div>
-                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+                <span class="combo-switch-sub">Agente POS en tiempo real (Ahorras $20.000/m)</span>
               </div>
             </label>
 
-            <!-- Banner Descuento Suite Total -->
+            <!-- Banner Descuento -->
             <div id="combo-discount-basico" class="combo-discount-badge" style="display:none;">
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
@@ -1393,7 +2770,8 @@
               </div>
             </div>
           </div>
-          <ul class="plan-features">
+
+          <ul class="pricing-features-list">
             <li><i class="fa-solid fa-check"></i> <strong>12 Módulos</strong> Operativos y Costos</li>
             <li><i class="fa-solid fa-check"></i> Ventas Diarias y Formas de Pago</li>
             <li><i class="fa-solid fa-check"></i> Compras por Proveedor e Insumo</li>
@@ -1401,7 +2779,8 @@
             <li><i class="fa-solid fa-check"></i> Desperdicios, Almuerzos y Propinas</li>
             <li><i class="fa-solid fa-check"></i> Acceso Nube Multidispositivo</li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Básico%20de%20DC%20RestoData" target="_blank" id="btn-order-basico" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800;">
+
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Básico%20de%20DC%20RestoData" target="_blank" id="btn-order-basico" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800; border-radius:12px; padding:12px; text-align:center; justify-content:center;">
             <span>Elegir Plan Básico</span>
           </a>
         </div>
@@ -1413,9 +2792,10 @@
           <div class="plan-price-wrap">
             <span class="plan-currency">$</span>
             <span class="plan-price" id="price-estandar">1'000.000</span>
-            <span class="plan-period" id="period-estandar">/ mes</span>
+            <span class="plan-period">/ mes</span>
           </div>
-          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+
+          <!-- Selector de Combos -->
           <div class="combo-selector-box">
             <div class="combo-header-pill">
               <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
@@ -1427,9 +2807,9 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ DC Procesos</span>
-                  <span class="addon-price-tag proc-tag" id="tag-proc-estandar">+ $150.000</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-estandar">+ $130.000</span>
                 </div>
-                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+                <span class="combo-switch-sub">Planta, desposte y mermas (Ahorras $20.000/m)</span>
               </div>
             </label>
 
@@ -1439,13 +2819,13 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ Monitor POS</span>
-                  <span class="addon-price-tag mon-tag" id="tag-mon-estandar">+ $120.000</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-estandar">+ $100.000</span>
                 </div>
-                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+                <span class="combo-switch-sub">Agente POS en tiempo real (Ahorras $20.000/m)</span>
               </div>
             </label>
 
-            <!-- Banner Descuento Suite Total -->
+            <!-- Banner Descuento -->
             <div id="combo-discount-estandar" class="combo-discount-badge" style="display:none;">
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
@@ -1454,7 +2834,8 @@
               </div>
             </div>
           </div>
-          <ul class="plan-features">
+
+          <ul class="pricing-features-list">
             <li><i class="fa-solid fa-check"></i> <strong>15 Módulos</strong> Financieros</li>
             <li><i class="fa-solid fa-check"></i> <strong>Todo lo del Plan Básico</strong></li>
             <li><i class="fa-solid fa-check"></i> Comparativo de Ventas Intermensual</li>
@@ -1462,7 +2843,8 @@
             <li><i class="fa-solid fa-check"></i> Consolidado Anual Financiero</li>
             <li><i class="fa-solid fa-check"></i> Soporte Prioritario de DC Asesorías</li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Estándar%20de%20DC%20RestoData" target="_blank" id="btn-order-estandar" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800;">
+
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20me%20interesa%20el%20Plan%20Estándar%20de%20DC%20RestoData" target="_blank" id="btn-order-estandar" class="btn btn-outline" style="width: 100%; border-color:#0284c7; color:#0284c7; font-weight:800; border-radius:12px; padding:12px; text-align:center; justify-content:center;">
             <span>Elegir Plan Estándar</span>
           </a>
         </div>
@@ -1473,11 +2855,12 @@
           <h3 class="plan-name" style="color: var(--accent-gold);">🥇 Plan Pro</h3>
           <p class="plan-desc">La suite gastronómica más avanzada con estandarización culinaria y cotizador de platos.</p>
           <div class="plan-price-wrap">
-            <span class="plan-currency text-gold">$</span>
-            <span class="plan-price text-gold" id="price-pro">1'200.000</span>
-            <span class="plan-period" id="period-pro">/ mes</span>
+            <span class="plan-currency" style="color: var(--accent-gold);">$</span>
+            <span class="plan-price" id="price-pro" style="color: var(--accent-gold);">1'200.000</span>
+            <span class="plan-period">/ mes</span>
           </div>
-          <!-- SELECTOR DE COMBOS INTELIGENTES -->
+
+          <!-- Selector de Combos -->
           <div class="combo-selector-box">
             <div class="combo-header-pill">
               <i class="fa-solid fa-layer-group text-amber-600"></i> Agrega Módulos en Combo:
@@ -1489,9 +2872,9 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ DC Procesos</span>
-                  <span class="addon-price-tag proc-tag" id="tag-proc-pro">+ $150.000</span>
+                  <span class="addon-price-tag proc-tag" id="tag-proc-pro">+ $130.000</span>
                 </div>
-                <span class="combo-switch-sub">Planta, desposte, mermas y órdenes</span>
+                <span class="combo-switch-sub">Planta, desposte y mermas (Ahorras $20.000/m)</span>
               </div>
             </label>
 
@@ -1501,13 +2884,13 @@
               <div class="combo-switch-info">
                 <div class="combo-switch-name">
                   <span>+ Monitor POS</span>
-                  <span class="addon-price-tag mon-tag" id="tag-mon-pro">+ $120.000</span>
+                  <span class="addon-price-tag mon-tag" id="tag-mon-pro">+ $100.000</span>
                 </div>
-                <span class="combo-switch-sub">Agente y ventas en tiempo real</span>
+                <span class="combo-switch-sub">Agente POS en tiempo real (Ahorras $20.000/m)</span>
               </div>
             </label>
 
-            <!-- Banner Descuento Suite Total -->
+            <!-- Banner Descuento -->
             <div id="combo-discount-pro" class="combo-discount-badge" style="display:none;">
               <i class="fa-solid fa-fire text-emerald-600"></i>
               <div>
@@ -1516,7 +2899,8 @@
               </div>
             </div>
           </div>
-          <ul class="plan-features">
+
+          <ul class="pricing-features-list">
             <li><i class="fa-solid fa-crown text-gold"></i> <strong>17 Módulos Completos (Suite Total)</strong></li>
             <li><i class="fa-solid fa-check"></i> <strong>Todo lo del Plan Estándar</strong></li>
             <li><i class="fa-solid fa-check"></i> <strong>Recetario y Fichas Técnicas Dinámicas</strong></li>
@@ -1524,257 +2908,1192 @@
             <li><i class="fa-solid fa-check"></i> <strong>Cotizador Financiero de Platos y Eventos</strong></li>
             <li><i class="fa-solid fa-chart-pie text-gold"></i> <strong>Ingeniería del Menú (Matriz BCG & Rentabilidad)</strong></li>
           </ul>
-          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20el%20Plan%20Pro%20de%20DC%20RestoData%20con%20Recetario%20y%20Cotizador" target="_blank" id="btn-order-pro" class="btn btn-gold" style="width: 100%; font-weight:800;">
+
+          <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20el%20Plan%20Pro%20de%20DC%20RestoData%20con%20Recetario%20y%20Cotizador" target="_blank" id="btn-order-pro" class="btn btn-gold" style="width: 100%; font-weight:800; border-radius:12px; padding:12px; text-align:center; justify-content:center;">
             <i class="fa-solid fa-star"></i>
             <span>Adquirir Plan Pro</span>
           </a>
         </div>
 
       </div>
+
+
+      <!-- TABLA RESUMEN DE TARIFAS Y COMBOS ESCALONADOS -->
+      <div class="pricing-table-container" style="margin-top: 50px; background: #ffffff; border: 1.5px solid var(--border-color); border-radius: 18px; padding: 28px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+        <div style="text-align: center; margin-bottom: 22px;">
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">
+            <i class="fa-solid fa-table-list text-amber-500"></i> Tabla de Inversión Mensual & Descuentos por Combo
+          </h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+            Compara de un vistazo las tarifas acordadas para cada nivel de RestoData y sus combinaciones:
+          </p>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.90rem;">
+            <thead>
+              <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Opción Elegida</th>
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Descuento Aplicado</th>
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Valor Adicional al Plan</th>
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Total con Básico ($800k)</th>
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Total con Estándar ($1.0M)</th>
+                <th style="padding: 12px 14px; font-weight: 800; color: #0f172a;">Total con Pro ($1.2M)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 14px; font-weight: 700; color: #334155;">Solo DC RestoData</td>
+                <td style="padding: 14px; color: #64748b;">Tarifa Base</td>
+                <td style="padding: 14px; font-weight: 700; color: #64748b;">$ 0</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 800.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'000.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'200.000 / mes</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0; background: #fafafa;">
+                <td style="padding: 14px; font-weight: 700; color: #7e22ce;">Solo DC Procesos</td>
+                <td style="padding: 14px; font-weight: 700; color: #16a34a;">- $20.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #7e22ce;">+ $130.000 <small style="color:#64748b; font-weight:500;">(de $150k)</small></td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 930.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'130.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'330.000 / mes</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 14px; font-weight: 700; color: #0369a1;">Solo Monitor POS</td>
+                <td style="padding: 14px; font-weight: 700; color: #16a34a;">- $20.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0369a1;">+ $100.000 <small style="color:#64748b; font-weight:500;">(de $120k)</small></td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 900.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'100.000 / mes</td>
+                <td style="padding: 14px; font-weight: 800; color: #0f172a;">$ 1'300.000 / mes</td>
+              </tr>
+              <tr style="background: #fffbeb; border-bottom: 2px solid #fde68a;">
+                <td style="padding: 14px; font-weight: 800; color: #b45309;">⭐ Suite Completa <br><small style="font-weight:600; color:#78350f;">(Procesos + Monitor POS)</small></td>
+                <td style="padding: 14px; font-weight: 800; color: #16a34a;">- $60.000 / mes <br><small style="font-weight:600; color:#15803d;">($30k Procesos + $30k Monitor)</small></td>
+                <td style="padding: 14px; font-weight: 900; color: #b45309;">+ $210.000 <small style="color:#78350f; font-weight:600;">(de $270k)</small></td>
+                <td style="padding: 14px; font-weight: 900; color: #b45309; font-size: 1.02rem;">$ 1'010.000 / mes</td>
+                <td style="padding: 14px; font-weight: 900; color: #b45309; font-size: 1.02rem;">$ 1'210.000 / mes</td>
+                <td style="padding: 14px; font-weight: 900; color: #b45309; font-size: 1.02rem;">$ 1'410.000 / mes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </section>
 
   <!-- ======================================================================
-       BANNER CTA FINAL
+       SERVICIOS DE ASESORÍA Y CONSULTORÍA
        ====================================================================== -->
-  <div class="container">
-    <div class="cta-banner">
-      <h2>Transforma los números de tu restaurante hoy mismo</h2>
-      <p>Únete a los restaurantes que ya eliminaron la incertidumbre financiera y aumentaron su margen de utilidad con DC RestoData.</p>
-      <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
-        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20quiero%20agendar%20una%20reunión%20para%20conocer%20DC%20Restaurantes" target="_blank" class="btn btn-whatsapp" style="font-size: 1.05rem; padding: 14px 28px;">
-          <i class="fa-brands fa-whatsapp"></i>
-          <span>Contactar a un Asesor por WhatsApp</span>
-        </a>
-        <a href="https://dcasesorias-col.web.app" target="_blank" class="btn btn-outline" style="font-size: 1.05rem; padding: 14px 28px; border-color:#cbd5e1; color:#ffffff;">
-          <i class="fa-solid fa-desktop"></i>
-          <span>Iniciar Sesión en la Plataforma</span>
+  <section class="services-section" id="servicios">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Acompañamiento Estratégico</span>
+        <h2 class="section-title">Servicios Profesionales de DC Asesorías</h2>
+        <p class="section-desc">Combinamos software propio con experiencia financiera y contable directa en tu negocio.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3 class="service-title">Auditoría Financiera y Contable</h3>
+          <p class="service-desc">
+            Revisión exhaustiva de ingresos, costos, egresos y arqueos de caja para erradicar fugas de capital y garantizar estados de resultados reales.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon"><i class="fa-solid fa-chart-pie"></i></div>
+          <h3 class="service-title">Ingeniería de Costos y Recetas</h3>
+          <p class="service-desc">
+            Estandarización de fichas técnicas para gastronomía, manufactura o piscicultura, blindando el margen de ganancia ante variaciones de materia prima.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon"><i class="fa-solid fa-laptop-code"></i></div>
+          <h3 class="service-title">Desarrollo de Software a la Medida</h3>
+          <p class="service-desc">
+            Creación e integración de sistemas cloud, conectores de bases de datos POS (Soft Restaurant, etc.) y automatización de procesos empresariales.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       COTIZADOR / CONTACTO INTERACTIVO
+       ====================================================================== -->
+  <section class="cotizador-section" id="cotizador">
+    <div class="container">
+      <div class="cotizador-box">
+        <div class="cotizador-grid">
+          <div>
+            <span class="section-tag">Contacto Directo</span>
+            <h2 class="cotizador-title">¿Listo para optimizar la rentabilidad de tu empresa?</h2>
+            <p class="cotizador-desc">
+              Selecciona la plataforma o servicio en el que tienes interés y genera una solicitud formal para coordinar una demostración guiada o diagnóstico inicial con nuestros consultores.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <i class="fa-solid fa-circle-check text-gold"></i>
+                <span>Atención y asesoría 100% personalizada</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <i class="fa-solid fa-circle-check text-gold"></i>
+                <span>Demostración en vivo de las plataformas Cloud</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <i class="fa-solid fa-circle-check text-gold"></i>
+                <span>Soporte técnico y capacitación continua</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cotizador-form-card">
+            <div class="form-group">
+              <label class="form-label">Solución o Plataforma de Interés</label>
+              <select id="cotizPlataforma" class="form-control">
+                <option value="DC RestoData">🍽️ DC RestoData (Gastronomía & Costos)</option>
+                <option value="DC Piscícola">🐟 DC Piscícola (Acuicultura & FCR)</option>
+                <!-- <option value="DC RedAvicola">🐔 DC RedAvicola (Galpones & Trazabilidad)</option> -->
+                <!-- <option value="DC Inventarios">📦 DC Inventarios (Kardex Valorizado)</option> -->
+                <option value="DC Procesos">🏭 DC Procesos (Producción en Planta & Mermas)</option>
+                <option value="DC Enrutador">🚚 DC Enrutador (Planificación de Rutas)</option>
+                <!-- <option value="DC Moto Taller">🏍️ DC Moto Taller (Gestión de Taller & Repuestos)</option> -->
+                <option value="Monitor POS">📡 Monitor POS (Agente POS & Conectividad)</option>
+                <!-- <option value="DCRestoPOS (Próximamente)">🚀 DCRestoPOS (Punto de Venta - Próximamente)</option> -->
+                <option value="Auditoría Financiera y de Costos">💼 Auditoría Financiera y Contable</option>
+                <option value="Desarrollo a la Medida">💻 Desarrollo de Software a la Medida</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nombre del Contacto / Empresa</label>
+              <input type="text" id="cotizNombre" class="form-control" placeholder="Ej. Carlos Martínez - Empresa SAS">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Ciudad / Ubicación</label>
+              <input type="text" id="cotizCiudad" class="form-control" placeholder="Ej. Bogotá, Medellín, Cali...">
+            </div>
+
+            <button onclick="enviarCotizacionWhatsApp()" class="btn btn-whatsapp cotizador-btn">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Solicitar Demostración por WhatsApp</span>
+            </button>
+            <p style="text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
+              Se abrirá WhatsApp directamente con tu solicitud prellenada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MODAL DE ACCESO RÁPIDO A PLATAFORMAS (CLIENTES) — LOGIN HUB UNIFICADO
+       ====================================================================== -->
+  <div class="modal-overlay" id="modalAcceso" onclick="cerrarModalFondo(event)">
+    <div class="modal-content">
+      
+      <!-- Barra Superior del Modal -->
+      <div class="modal-top-bar">
+        <div class="modal-brand">
+          <div class="modal-shield-icon">
+            <svg viewBox="0 0 120 120" width="100%" height="100%" style="display:block;">
+              <defs>
+                <linearGradient id="modalShieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fffbeb" />
+                  <stop offset="35%" stop-color="#fbbf24" />
+                  <stop offset="70%" stop-color="#d97706" />
+                  <stop offset="100%" stop-color="#92400e" />
+                </linearGradient>
+                <linearGradient id="modalShieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#111d33" />
+                  <stop offset="100%" stop-color="#070d18" />
+                </linearGradient>
+              </defs>
+              <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="url(#modalShieldBg)" stroke="url(#modalShieldGold)" stroke-width="3.5" stroke-linejoin="round"/>
+              <polygon points="60,17 98,39 98,81 60,103 22,81 22,39" fill="none" stroke="rgba(245, 158, 11, 0.4)" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="60" cy="23" r="2.8" fill="#fde047"/>
+              <text x="60" y="74" font-family="'Montserrat', 'Outfit', sans-serif" font-weight="900" font-size="45" letter-spacing="2" fill="url(#modalShieldGold)" text-anchor="middle">DC</text>
+            </svg>
+          </div>
+          <div class="modal-brand-titles">
+            <h3>DC ASESORÍAS</h3>
+            <p>PORTAL CENTRAL DE ACCESO</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal()" title="Cerrar ventana">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo del Modal -->
+      <div class="modal-body">
+        
+        <!-- Selector de Plataformas -->
+        <div id="stepSelect" class="step-view">
+          <div class="step-intro">
+            <h4>Selecciona tu plataforma</h4>
+            <p>Selecciona la plataforma a la que deseas acceder para ingresar con tus credenciales:</p>
+          </div>
+
+          <div class="platform-cards-list">
+            <!-- 1. DC RestoData -->
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('restodata')">
+              <div class="platform-icon-circle icon-restodata">
+                <img src="assets/logo-restodata.png" alt="DC RestoData" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">DC RestoData</div>
+                <div class="platform-sub">Auditoría, P&L y Costeo Gastronómico</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+
+            <!-- 2. DC Piscícola -->
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('piscicola')">
+              <div class="platform-icon-circle icon-piscicola">
+                <img src="assets/logo-piscicola.png" alt="DC Piscícola" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">DC Piscícola</div>
+                <div class="platform-sub">Biometrías y Rendimiento Acuícola</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+
+            <!-- 3. DC Procesos -->
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('procesos')">
+              <div class="platform-icon-circle icon-procesos">
+                <img src="assets/logo-procesos.png" alt="DC Procesos" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">DC Procesos</div>
+                <div class="platform-sub">Órdenes de Planta, Desposte y Mermas</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+
+            <!-- 4. DC Enrutador -->
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('enrutador')">
+              <div class="platform-icon-circle icon-enrutador">
+                <img src="assets/logo-enrutador.png" alt="DC Enrutador" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">DC Enrutador</div>
+                <div class="platform-sub">Armado y Optimización de Rutas</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+
+            <!-- 5. Monitor POS -->
+            <button type="button" class="platform-card-btn full-span" onclick="selectPlatform('monitor')">
+              <div class="platform-icon-circle icon-monitor">
+                <img src="assets/logo-monitor.png?v=2" alt="Monitor POS" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">Monitor POS</div>
+                <div class="platform-sub">Agente POS & Conectividad en Tiempo Real</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="modal-bottom-info">
+        <span><i class="fa-solid fa-shield-halved" style="color:#059669;"></i> Cifrado SSL 256-bit</span>
+        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesor%C3%ADas,%20solicito%20soporte%20t%C3%A9cnico%20de%20acceso" target="_blank">
+          <i class="fa-brands fa-whatsapp"></i> Soporte DC Asesorías
         </a>
       </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL ZONA DE PAGOS ONLINE (WOMPI BANCOLOMBIA)
+       ====================================================================== -->
+  <div id="modalPagos" class="modal-overlay" onclick="cerrarModalPagosFondo(event)">
+    <div class="modal-content modal-payment-content" onclick="event.stopPropagation()">
+      
+      <!-- Top Bar Espacioso -->
+      <div class="modal-top-bar">
+        <div class="modal-brand">
+          <div class="modal-shield-icon" style="width:38px; height:38px;">
+            <svg viewBox="0 0 120 120" width="100%" height="100%">
+              <defs>
+                <linearGradient id="payShieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fffbeb" />
+                  <stop offset="35%" stop-color="#fbbf24" />
+                  <stop offset="70%" stop-color="#d97706" />
+                  <stop offset="100%" stop-color="#92400e" />
+                </linearGradient>
+                <linearGradient id="payShieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#111d33" />
+                  <stop offset="100%" stop-color="#070d18" />
+                </linearGradient>
+              </defs>
+              <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="url(#payShieldBg)" stroke="url(#payShieldGold)" stroke-width="3" stroke-linejoin="round"/>
+              <text x="60" y="74" font-family="'Montserrat', sans-serif" font-weight="900" font-size="45" letter-spacing="2" fill="url(#payShieldGold)" text-anchor="middle">DC</text>
+            </svg>
+          </div>
+          <div class="modal-brand-titles">
+            <h3 style="font-size:1.15rem; font-weight:600;">DC ASESORÍAS</h3>
+            <p style="font-size:0.70rem; font-weight:500;">ZONA DE PAGOS SEGUROS</p>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <!-- Badge Oficial Wompi Bancolombia -->
+          <div class="wompi-top-badge" title="Pasarela Oficial Wompi - Bancolombia">
+            <img src="assets/wompi-logo-oficial.png" alt="Wompi Bancolombia" class="wompi-official-img">
+          </div>
+          <button class="modal-close-btn" style="width:34px; height:34px; font-size:0.95rem;" onclick="closePaymentModal()" title="Cerrar ventana">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Body Compacto y Adaptable -->
+      <div class="modal-body">
+
+        <!-- ==========================================
+             PASO 1: Consulta por NIT / Cédula
+             ========================================== -->
+        <div id="stepPagoLookup" class="pago-step-wrapper">
+          <div class="nit-lookup-container">
+            <h4 class="nit-lookup-title">Consulta de Cuenta y Tarifa</h4>
+            <p class="nit-lookup-subtitle">Digita el NIT o Cédula de tu negocio para liquidar automáticamente el valor acordado de tus servicios:</p>
+
+            <form onsubmit="handleConsultarNit(event)">
+              <div class="nit-input-box">
+                <input type="text" id="inputNitLookup" class="nit-search-input" placeholder="Ej: 901234567 o 901.234.567-1" autocomplete="off" required>
+                <button type="submit" class="btn-consultar-nit" id="btnBuscarNit">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Consultar</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Feedback de error si no se encuentra -->
+            <div id="nitSearchFeedback" class="nit-feedback-box">
+              <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT no registrado en base automática</div>
+              <span>No encontramos cobros automáticos para este número. Puedes verificar los dígitos o continuar mediante el formulario libre.</span>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn-form-manual-sm" onclick="mostrarPasoPago('manual')">
+                  <i class="fa-solid fa-pen-to-square"></i> Continuar con formulario libre →
+                </button>
+              </div>
+            </div>
+
+            <div style="margin: 16px 0 6px 0;">
+              <span style="font-size:0.84rem; color:#64748b;">¿Cliente nuevo o deseas pagar un monto personalizado?</span><br>
+              <a href="javascript:void(0)" class="nit-manual-link" onclick="mostrarPasoPago('manual')">
+                <i class="fa-solid fa-pen-to-square"></i> Pagar con formulario libre
+              </a>
+            </div>
+
+            <!-- Logos Oficiales de Medios Aceptados -->
+            <div class="payment-logos-strip">
+              <span style="font-size:0.80rem; color:#475569; font-weight:600; margin-right:4px;">Aceptamos:</span>
+              
+              <!-- Nequi -->
+              <div class="pay-logo-badge" title="Nequi (Disponible vía Wompi)">
+                <img src="assets/nequi-logo-oficial.png" alt="Nequi" style="height: 24px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <!-- Bancolombia -->
+              <div class="pay-logo-badge" title="Botón y Transferencia Bancolombia">
+                <img src="assets/bancolombia-logo-oficial.png" alt="Bancolombia" style="height: 20px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <!-- PSE -->
+              <div class="pay-logo-badge" title="PSE - Débito desde cualquier banco de Colombia">
+                <img src="assets/pse-logo-oficial.png" alt="PSE" style="height: 32px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <!-- Wompi -->
+              <div class="pay-logo-badge" title="Wompi Bancolombia">
+                <img src="assets/wompi-logo-oficial.png" alt="Wompi" style="height: 22px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <!-- Tarjetas -->
+              <div class="pay-logo-badge" title="Tarjetas de Crédito y Débito Visa / Mastercard">
+                <svg viewBox="0 0 54 22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="16" cy="11" r="7.5" fill="#EB001B"/>
+                  <circle cx="25" cy="11" r="7.5" fill="#F79E1B" fill-opacity="0.88"/>
+                  <text x="35" y="15" font-family="'Montserrat', sans-serif" font-weight="900" font-size="9" fill="#1A1F71" font-style="italic">VISA</text>
+                </svg>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 2: Empresa Encontrada con Tarifa
+             ========================================== -->
+        <div id="stepPagoFound" class="pago-step-wrapper" style="display: none;">
+          <button type="button" class="btn-back-step" onclick="mostrarPasoPago('lookup')">
+            <i class="fa-solid fa-arrow-left"></i> Consultar otro NIT
+          </button>
+
+          <!-- Tarjeta de la Empresa -->
+          <div class="client-found-card">
+            <div class="client-found-header">
+              <div>
+                <div class="client-found-name" id="foundClientName">Restaurante Siga La Granja</div>
+                <div class="client-found-nit" id="foundClientNit">NIT: 901.234.567-1</div>
+              </div>
+              <span class="client-found-platform-badge" id="foundClientPlatform">DC RestoData</span>
+            </div>
+
+            <!-- Caja de Tarifa Acordada -->
+            <div class="client-tariff-box">
+              <div>
+                <div class="client-tariff-label" id="foundClientFrecuencia">Pago Quincenal Acordado</div>
+                <div class="client-tariff-sub" id="foundClientConcepto">Servicio Integral BPO + Cloud</div>
+              </div>
+              <div class="client-tariff-amount" id="foundClientMonto">$ 475.000 COP</div>
+            </div>
+
+            <!-- Campos de confirmación de comprobante -->
+            <form id="formFoundClientPay" onsubmit="ejecutarPagoClienteEncontrado(event)">
+              <div class="payment-form-row" style="margin-bottom: 7px;">
+                <div class="payment-input-group" style="margin-bottom:0;">
+                  <label class="payment-label">Correo para Comprobante:</label>
+                  <input type="email" id="foundClientEmail" class="payment-input" style="height:32px; font-size:0.80rem;" required>
+                </div>
+                <div class="payment-input-group" style="margin-bottom:0;">
+                  <label class="payment-label">WhatsApp de Contacto:</label>
+                  <input type="tel" id="foundClientTel" class="payment-input" style="height:32px; font-size:0.80rem;" required>
+                </div>
+              </div>
+
+              <!-- Botón Pagar con Wompi -->
+              <button type="submit" class="wompi-submit-btn" style="margin-top: 6px;">
+                <i class="fa-solid fa-lock"></i>
+                <span id="btnTextFoundPay">Pagar $ 475.000 con Wompi</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Logos Oficiales de Medios Aceptados -->
+          <div class="payment-logos-strip">
+            <span style="font-size:0.80rem; color:#475569; font-weight:600; margin-right:4px;">Aceptamos:</span>
+            
+            <div class="pay-logo-badge" title="Nequi (Disponible vía Wompi)">
+              <img src="assets/nequi-logo-oficial.png" alt="Nequi" style="height: 24px; width: auto; display: block; object-fit: contain;">
+            </div>
+
+            <div class="pay-logo-badge" title="Botón y Transferencia Bancolombia">
+              <img src="assets/bancolombia-logo-oficial.png" alt="Bancolombia" style="height: 20px; width: auto; display: block; object-fit: contain;">
+            </div>
+
+            <div class="pay-logo-badge" title="PSE - Débito desde cualquier banco de Colombia">
+              <img src="assets/pse-logo-oficial.png" alt="PSE" style="height: 32px; width: auto; display: block; object-fit: contain;">
+            </div>
+
+            <div class="pay-logo-badge" title="Wompi Bancolombia">
+              <img src="assets/wompi-logo-oficial.png" alt="Wompi" style="height: 22px; width: auto; display: block; object-fit: contain;">
+            </div>
+
+            <div class="pay-logo-badge" title="Tarjetas de Crédito y Débito Visa / Mastercard">
+              <svg viewBox="0 0 54 22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="11" r="7.5" fill="#EB001B"/>
+                <circle cx="25" cy="11" r="7.5" fill="#F79E1B" fill-opacity="0.88"/>
+                <text x="35" y="15" font-family="'Montserrat', sans-serif" font-weight="900" font-size="9" fill="#1A1F71" font-style="italic">VISA</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 3: Formulario Libre / Manual
+             ========================================== -->
+        <div id="stepPagoManual" class="pago-step-wrapper" style="display: none;">
+          <button type="button" class="btn-back-step" onclick="mostrarPasoPago('lookup')">
+            <i class="fa-solid fa-arrow-left"></i> Volver a consultar por NIT
+          </button>
+
+          <form id="formPagoWompi" onsubmit="ejecutarPagoWompi(event)">
+            
+            <!-- Selector de 3 Opciones en 1 Sola Fila -->
+            <div style="margin-bottom: 8px;">
+              <label class="payment-label">Concepto a liquidar:</label>
+              <div class="payment-plan-switcher">
+                
+                <!-- Opción 1: Quincenal -->
+                <button type="button" class="plan-switch-btn active" id="btnPlanQuincenal" onclick="seleccionarPlanPago('quincenal', 475000, 'Cuota Quincenal de Servicio Integral BPO + Cloud')">
+                  <span class="plan-switch-tag tag-quincenal">Pago Quincenal</span>
+                  <span class="plan-switch-price">$ 475.000</span>
+                  <span class="plan-switch-desc">Gestión + Cloud</span>
+                </button>
+
+                <!-- Opción 2: Mensual -->
+                <button type="button" class="plan-switch-btn" id="btnPlanMensual" onclick="seleccionarPlanPago('mensual', 150000, 'Licencia Mensual Plataforma Cloud (Autoservicio)')">
+                  <span class="plan-switch-tag tag-mensual">Pago Mensual</span>
+                  <span class="plan-switch-price">$ 150.000</span>
+                  <span class="plan-switch-desc">Solo Software</span>
+                </button>
+
+                <!-- Opción 3: Personalizado -->
+                <button type="button" class="plan-switch-btn" id="btnPlanCustom" onclick="seleccionarPlanPago('custom', 0, 'Pago de Cuenta de Cobro / Valor Personalizado')">
+                  <span class="plan-switch-tag tag-custom">Valor Acordado</span>
+                  <span class="plan-switch-price">Personalizado</span>
+                  <span class="plan-switch-desc">Cuenta de Cobro</span>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Campo de valor personalizado (solo si elige custom) -->
+            <div class="payment-input-group" id="grupoValorCustom" style="display: none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:5px 8px; margin-bottom:7px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <label class="payment-label" style="margin:0; font-size:0.70rem; color:#7c3aed;">Monto acordado a pagar (COP):</label>
+                <span style="font-size:0.65rem; color:#64748b;">Mínimo $10.000</span>
+              </div>
+              <input type="number" id="inputValorCustom" class="payment-input" style="height:28px; font-weight:700;" placeholder="Digita el valor en pesos (ej: 350000)" min="10000" step="1000" oninput="actualizarTotalCustom()">
+            </div>
+
+            <!-- Fila 1: Plataforma y Empresa -->
+            <div class="payment-form-row">
+              <div class="payment-input-group" style="margin-bottom:0;">
+                <label class="payment-label">Plataforma / Servicio:</label>
+                <select id="selectPlataformaPago" class="payment-input">
+                  <option value="DC RestoData">DC RestoData (Gastronomía)</option>
+                  <option value="DC Piscícola">DC Piscícola (Acuícola)</option>
+                  <option value="DC Procesos">DC Procesos (Planta)</option>
+                  <option value="DC Enrutador">DC Enrutador (Rutas)</option>
+                  <option value="Monitor POS">Monitor POS (Conectividad & POS)</option>
+                  <option value="Asesoría Integral">Asesoría / Consultoría</option>
+                </select>
+              </div>
+              <div class="payment-input-group" style="margin-bottom:0;">
+                <label class="payment-label">Empresa / Negocio:</label>
+                <input type="text" id="pagoNombre" class="payment-input" placeholder="Nombre comercial" required>
+              </div>
+            </div>
+
+            <!-- Fila 2: NIT y Teléfono -->
+            <div class="payment-form-row">
+              <div class="payment-input-group" style="margin-bottom:0;">
+                <label class="payment-label">NIT o Cédula:</label>
+                <input type="text" id="pagoDoc" class="payment-input" placeholder="Ej: 900123456-7" required>
+              </div>
+              <div class="payment-input-group" style="margin-bottom:0;">
+                <label class="payment-label">WhatsApp / Celular:</label>
+                <input type="tel" id="pagoTel" class="payment-input" placeholder="300 123 4567" required>
+              </div>
+            </div>
+
+            <!-- Fila 3: Correo (ancho completo) -->
+            <div class="payment-input-group" style="margin-bottom:7px;">
+              <label class="payment-label">Correo electrónico (para comprobante oficial):</label>
+              <input type="email" id="pagoEmail" class="payment-input" placeholder="administracion@empresa.com" required>
+            </div>
+
+            <!-- Resumen de liquidación compacto -->
+            <div class="payment-summary-box">
+              <div class="summary-row">
+                <span id="summaryConceptoText" style="font-weight:600; color:#334155; font-size:0.73rem;">Cuota Quincenal de Servicio Integral BPO + Cloud</span>
+                <span style="font-size:0.68rem; color:#1d4ed8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Wompi Bancolombia</span>
+              </div>
+              <div class="summary-row total-pay">
+                <span>Total a Liquidar:</span>
+                <span id="summaryTotalText">$ 475.000 COP</span>
+              </div>
+            </div>
+
+            <!-- Botón de Pago Wompi -->
+            <button type="submit" class="wompi-submit-btn" id="btnPagarWompi">
+              <i class="fa-solid fa-lock"></i>
+              <span>Pagar con Wompi (Nequi / Bancolombia / PSE / Tarjeta)</span>
+            </button>
+
+            <!-- Logos Oficiales de Medios Aceptados -->
+            <div class="payment-logos-strip">
+              <span style="font-size:0.80rem; color:#475569; font-weight:600; margin-right:4px;">Aceptamos:</span>
+              
+              <div class="pay-logo-badge" title="Nequi (Disponible vía Wompi)">
+                <img src="assets/nequi-logo-oficial.png" alt="Nequi" style="height: 24px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <div class="pay-logo-badge" title="Botón y Transferencia Bancolombia">
+                <img src="assets/bancolombia-logo-oficial.png" alt="Bancolombia" style="height: 20px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <div class="pay-logo-badge" title="PSE - Débito desde cualquier banco de Colombia">
+                <img src="assets/pse-logo-oficial.png" alt="PSE" style="height: 32px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <div class="pay-logo-badge" title="Wompi Bancolombia">
+                <img src="assets/wompi-logo-oficial.png" alt="Wompi" style="height: 22px; width: auto; display: block; object-fit: contain;">
+              </div>
+
+              <div class="pay-logo-badge" title="Tarjetas de Crédito y Débito Visa / Mastercard">
+                <svg viewBox="0 0 54 22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="16" cy="11" r="7.5" fill="#EB001B"/>
+                  <circle cx="25" cy="11" r="7.5" fill="#F79E1B" fill-opacity="0.88"/>
+                  <text x="35" y="15" font-family="'Montserrat', sans-serif" font-weight="900" font-size="9" fill="#1A1F71" font-style="italic">VISA</text>
+                </svg>
+              </div>
+
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bar Compacto -->
+      <div class="modal-bottom-info">
+        <span><i class="fa-solid fa-shield-halved" style="color:#059669;"></i> Transacción Segura SSL 256-bit</span>
+        <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesor%C3%ADas,%20tengo%20una%20duda%20sobre%20mi%20pago%20en%20Wompi" target="_blank">
+          <i class="fa-brands fa-whatsapp"></i> Soporte de Pagos
+        </a>
+      </div>
+
     </div>
   </div>
 
   <!-- Botón Flotante de WhatsApp -->
-  <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesorías,%20deseo%20más%20información%20sobre%20DC%20RestoData" target="_blank" class="floating-whatsapp" title="Hablar con un asesor de DC RestoData">
+  <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesor%C3%ADas,%20deseo%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20plataformas" target="_blank" class="floating-whatsapp" title="Contactar a DC Asesorías por WhatsApp">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p style="margin-bottom: 8px;"><strong>DC RestoData</strong> — Sistema Integral Gastronómico y Financiero.</p>
-      <p>Desarrollado con excelencia por <a href="https://dcasesorias-col.web.app" target="_blank">DC Asesorías Empresariales</a> &bull; Todos los derechos reservados.</p>
+      <p style="margin-bottom: 8px;"><strong>DC Asesorías Empresariales</strong> — Suite Tecnológica, Financiera y Operativa.</p>
+      <p>Canales oficiales: <a href="https://wa.me/573165443285" target="_blank">WhatsApp (+57 316 544 3285)</a> &bull; <a href="mailto:dcasesoriascol@gmail.com">dcasesoriascol@gmail.com</a> &bull; <a href="javascript:void(0)" onclick="openPaymentModal()" style="color:#38bdf8; font-weight:700;"><i class="fa-solid fa-credit-card"></i> Zona de Pagos Wompi</a> &bull; Todos los derechos reservados.</p>
     </div>
   </footer>
 
-  
-  </div>
-
-  <!-- Firebase SDK para Sincronización en la Nube -->
-  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-
-  <!-- LÓGICA INTERACTIVA DE PRECIOS Y CALCULADORA ROI -->
   <script>
-    // Configuración de Firebase para sincronizar tarifas con Firestore
-    const firebaseConfig = {
-      apiKey: "AIzaSyAolYKta-9BXe_hfQ0dEEGfNeEYavLVLoE",
-      authDomain: "dcasesorias-col.firebaseapp.com",
-      projectId: "dcasesorias-col",
-      storageBucket: "dcasesorias-col.firebasestorage.app",
-      messagingSenderId: "548314136322",
-      appId: "1:548314136322:web:a99cb5923c3ebbbbd4cc1b",
-      measurementId: "G-CK0RV5BTK0"
-    };
+    // Filtro interactivo de plataformas
+    function filterCategory(category, btnElement) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
 
-    let firestoreDb = null;
-    try {
-      if (typeof firebase !== 'undefined') {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
+      const cards = document.querySelectorAll('.platform-card');
+      cards.forEach(card => {
+        const cats = (card.getAttribute('data-category') || '').split(' ');
+        if (category === 'all' || cats.includes(category)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
         }
-        firestoreDb = firebase.firestore();
+      });
+    }
+
+    // Configuración de plataformas del Login Hub
+    const PLATFORMS = {
+      restodata: {
+        name: 'DC RestoData',
+        sub: 'Auditoría, P&L y Costeo Gastronómico',
+        domain: 'restodata.dcasesoriaslatam.com',
+        url: 'https://restodata.dcasesoriaslatam.com',
+        iconClass: 'fa-solid fa-utensils',
+        themeClass: 'icon-restodata',
+        btnClass: 'btn-theme-restodata'
+      },
+      piscicola: {
+        name: 'DC Piscícola',
+        sub: 'Biometrías y Rendimiento Acuícola',
+        domain: 'piscicola.dcasesoriaslatam.com',
+        url: 'https://piscicola.dcasesoriaslatam.com',
+        iconClass: 'fa-solid fa-fish',
+        themeClass: 'icon-piscicola',
+        btnClass: 'btn-theme-piscicola'
+      },
+      procesos: {
+        name: 'DC Procesos',
+        sub: 'Órdenes de Planta, Desposte y Mermas',
+        domain: 'procesos.dcasesoriaslatam.com',
+        url: 'https://procesos.dcasesoriaslatam.com',
+        iconClass: 'fa-solid fa-industry',
+        themeClass: 'icon-procesos',
+        btnClass: 'btn-theme-procesos'
+      },
+      enrutador: {
+        name: 'DC Enrutador',
+        sub: 'Armado y Optimización de Rutas',
+        domain: 'enrutador.dcasesoriaslatam.com',
+        url: 'https://enrutador.dcasesoriaslatam.com',
+        iconClass: 'fa-solid fa-truck-fast',
+        themeClass: 'icon-enrutador',
+        btnClass: 'btn-theme-enrutador'
+      },
+      monitor: {
+        name: 'Monitor POS',
+        sub: 'Agente POS & Conectividad en Tiempo Real',
+        domain: 'pos.dcasesoriaslatam.com',
+        url: 'https://pos.dcasesoriaslatam.com',
+        iconClass: 'fa-solid fa-tower-broadcast',
+        themeClass: 'icon-monitor',
+        btnClass: 'btn-theme-monitor'
       }
-    } catch (e) {
-      console.warn('Firebase no inicializado en landing:', e);
-    }
-
-    // 1. Calculadora de Ahorro / Retorno de Inversión (ROI)
-    const inVentas = document.getElementById('input-roi-ventas');
-    const inAhorro = document.getElementById('input-roi-ahorro');
-    const lblVentas = document.getElementById('lbl-roi-ventas');
-    const lblAhorro = document.getElementById('lbl-roi-ahorro');
-    const lblTotal = document.getElementById('lbl-roi-total');
-
-    function fmtMoney(n) {
-      return '$ ' + Math.round(n).toLocaleString('es-CO');
-    }
-
-    function recalcROI() {
-      const v = Number(inVentas.value) || 45000000;
-      const pct = Number(inAhorro.value) || 3.5;
-      lblVentas.textContent = fmtMoney(v) + ' COP';
-      lblAhorro.textContent = pct.toFixed(1) + '%';
-      const ahorroTotal = v * (pct / 100);
-      lblTotal.textContent = fmtMoney(ahorroTotal);
-    }
-
-    if (inVentas && inAhorro) {
-      inVentas.addEventListener('input', recalcROI);
-      inAhorro.addEventListener('input', recalcROI);
-      recalcROI();
-    }
-
-    // 2. Conmutador de Periodicidad de Precios (Básico, Estándar, Pro)
-    let BASE_PRICES = {
-      basico: 800000,
-      estandar: 1000000,
-      pro: 1200000
     };
 
-    // Cargar precios guardados en localStorage si existen
-    try {
-      const localCfg = JSON.parse(localStorage.getItem('dc_plans_pricing_config') || 'null');
-      if (localCfg) {
-        if (localCfg.basico) BASE_PRICES.basico = Number(localCfg.basico);
-        if (localCfg.estandar) BASE_PRICES.estandar = Number(localCfg.estandar);
-        if (localCfg.pro) BASE_PRICES.pro = Number(localCfg.pro);
-      }
-    } catch (e) {}
-
-    const priceBasico = document.getElementById('price-basico');
-    const priceEstandar = document.getElementById('price-estandar');
-    const pricePro = document.getElementById('price-pro');
-    const periodBasico = document.getElementById('period-basico');
-    const periodEstandar = document.getElementById('period-estandar');
-    const periodPro = document.getElementById('period-pro');
-
-    function updatePricing() {
-      if (priceBasico) priceBasico.textContent = BASE_PRICES.basico.toLocaleString('es-CO');
-      if (priceEstandar) priceEstandar.textContent = BASE_PRICES.estandar.toLocaleString('es-CO');
-      if (pricePro) pricePro.textContent = BASE_PRICES.pro.toLocaleString('es-CO');
-
-      if (periodBasico) periodBasico.textContent = '/ mes';
-      if (periodEstandar) periodEstandar.textContent = '/ mes';
-      if (periodPro) periodPro.textContent = '/ mes';
+    // Modal de Acceso a Clientes (Lanzador Directo)
+    function openModal() {
+      document.getElementById('modalAcceso').classList.add('active');
     }
 
-    // Render inicial
-    updatePricing();
+    function closeModal() {
+      document.getElementById('modalAcceso').classList.remove('active');
+    }
 
-    // Sincronización en tiempo real desde Firestore si está conectado
-    if (firestoreDb) {
+    function cerrarModalFondo(event) {
+      if (event.target.id === 'modalAcceso') {
+        closeModal();
+      }
+    }
+
+    function selectPlatform(key) {
+      const p = PLATFORMS[key];
+      if (!p) return;
+      window.open(p.url, '_blank');
+      closeModal();
+    }
+
+    // Cotizador / Contacto por WhatsApp
+    function enviarCotizacionWhatsApp() {
+      const plat = document.getElementById('cotizPlataforma').value;
+      const nom = document.getElementById('cotizNombre').value.trim();
+      const ciudad = document.getElementById('cotizCiudad').value.trim();
+
+      let msg = `Hola DC Asesorías, estoy interesado en recibir información y demostración de: *${plat}*.`;
+      if (nom) msg += ` Mi nombre / empresa es: *${nom}*.`;
+      if (ciudad) msg += ` Ciudad: *${ciudad}*.`;
+
+      const url = `https://wa.me/573165443285?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // ==========================================================================
+    // ZONA DE PAGOS ONLINE — WOMPI (BANCOLOMBIA) + FLUJO INTELIGENTE POR NIT
+    // ==========================================================================
+    // Llave pública de Wompi de comercio (Modo Producción Oficial: DC Asesorías Latam)
+    const WOMPI_PUBLIC_KEY = 'pub_prod_dnrv8Q9IPm16SCUOok2LVZWdziYdBdB3';
+    // Secreto de Integridad oficial para firma SHA-256 (Modo Producción Oficial)
+    const WOMPI_INTEGRITY_SECRET = 'prod_integrity_ZEQ6LngBVqGOPKB6XiMHAuBL4yfVnXoZ';
+
+    // Generador de Firma Criptográfica SHA-256 de Integridad (Exigido por Wompi Bancolombia)
+    async function calcularFirmaIntegridadWompi(referencia, montoEnCentavos, moneda) {
       try {
-        firestoreDb.collection('system').doc('plans_pricing').onSnapshot((doc) => {
-          if (doc && doc.exists) {
-            const data = doc.data();
-            if (data) {
-              if (data.basico) BASE_PRICES.basico = Number(data.basico);
-              if (data.estandar) BASE_PRICES.estandar = Number(data.estandar);
-              if (data.pro) BASE_PRICES.pro = Number(data.pro);
-              updatePricing();
-            }
+        const cadena = referencia + montoEnCentavos + moneda + WOMPI_INTEGRITY_SECRET;
+        const buffer = new TextEncoder().encode(cadena);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        console.error('Error calculando firma SHA-256:', e);
+        return null;
+      }
+    }
+
+    // Base de datos de clientes registrados con tarifas pre-acordadas
+    const CLIENTES_REGISTRADOS = {
+      "901234567": {
+        nit: "901.234.567-1",
+        nombre: "Restaurante Siga La Granja",
+        plataforma: "DC RestoData",
+        tipo: "quincenal",
+        monto: 475000,
+        frecuencia: "Pago Quincenal Acordado",
+        concepto: "Servicio Integral BPO + Cloud (Auditoría & Costeo)",
+        email: "administracion@sigalagranja.com",
+        telefono: "3104567890"
+      },
+      "900987654": {
+        nit: "900.987.654-3",
+        nombre: "Piscícola San Jerónimo",
+        plataforma: "DC Piscícola",
+        tipo: "mensual",
+        monto: 150000,
+        frecuencia: "Pago Mensual Acordado",
+        concepto: "Licencia Cloud DC Piscícola (30 días)",
+        email: "gerencia@piscicolasanjeronimo.com",
+        telefono: "3156789012"
+      },
+      "901654321": {
+        nit: "901.654.321-8",
+        nombre: "Carnes & Procesos del Valle",
+        plataforma: "DC Procesos",
+        tipo: "quincenal",
+        monto: 500000,
+        frecuencia: "Pago Quincenal Acordado",
+        concepto: "Servicio Integral BPO + Cloud (Planta & Desposte)",
+        email: "contabilidad@carnesdelvalle.com",
+        telefono: "3189012345"
+      },
+      "900112233": {
+        nit: "900.112.233-4",
+        nombre: "Enrutador Express Logística",
+        plataforma: "DC Enrutador",
+        tipo: "mensual",
+        monto: 180000,
+        frecuencia: "Pago Mensual Acordado",
+        concepto: "Licencia Cloud DC Enrutador (Armado de Rutas)",
+        email: "operaciones@enrutadorexpress.com",
+        telefono: "3123456789"
+      },
+      "111222333": {
+        nit: "111.222.333",
+        nombre: "Servidor POS (DC Monitor)",
+        plataforma: "Servidor POS",
+        tipo: "mensual",
+        monto: 120000,
+        frecuencia: "Pago Mensual Acordado",
+        concepto: "Soporte y Conectividad en Tiempo Real",
+        email: "soporte@posmonitor.com",
+        telefono: "3165443285"
+      }
+    };
+
+    let clienteEncontradoActual = null;
+
+    let pagoActual = {
+      tipo: 'quincenal',
+      monto: 475000,
+      concepto: 'Cuota Quincenal de Servicio Integral BPO + Cloud'
+    };
+
+    function openPaymentModal() {
+      document.getElementById('modalPagos').classList.add('active');
+      mostrarPasoPago('lookup');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('modalPagos').classList.remove('active');
+    }
+
+    function cerrarModalPagosFondo(event) {
+      if (event.target.id === 'modalPagos') {
+        closePaymentModal();
+      }
+    }
+
+    // Navegación entre vistas del modal de pago ('lookup', 'found', 'manual')
+    function mostrarPasoPago(paso) {
+      const stepLookup = document.getElementById('stepPagoLookup');
+      const stepFound = document.getElementById('stepPagoFound');
+      const stepManual = document.getElementById('stepPagoManual');
+      const feedback = document.getElementById('nitSearchFeedback');
+
+      if (stepLookup) stepLookup.style.display = 'none';
+      if (stepFound) stepFound.style.display = 'none';
+      if (stepManual) stepManual.style.display = 'none';
+
+      if (paso === 'lookup') {
+        if (stepLookup) stepLookup.style.display = 'block';
+        if (feedback) feedback.classList.remove('active');
+        const inputNit = document.getElementById('inputNitLookup');
+        if (inputNit) {
+          setTimeout(() => inputNit.focus(), 120);
+        }
+      } else if (paso === 'found') {
+        if (stepFound) stepFound.style.display = 'block';
+      } else if (paso === 'manual') {
+        if (stepManual) stepManual.style.display = 'block';
+      }
+
+      const modalBody = document.querySelector('.modal-payment-content .modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
+    }
+
+    // Consulta de NIT ingresado por el cliente
+    function handleConsultarNit(e) {
+      e.preventDefault();
+      const inputNit = document.getElementById('inputNitLookup');
+      const rawVal = inputNit ? inputNit.value.trim() : '';
+      const feedback = document.getElementById('nitSearchFeedback');
+
+      // Limpiar caracteres especiales dejando solo números
+      const nitLimpio = rawVal.replace(/[^0-9]/g, '');
+
+      if (!nitLimpio) {
+        if (feedback) {
+          feedback.classList.add('active');
+          feedback.innerHTML = '<div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> Por favor ingresa un NIT válido</div><span>Digita los números del NIT o cédula de tu empresa.</span>';
+        }
+        return;
+      }
+
+      // Buscar coincidencia exacta o por prefijo (por si omitieron o agregaron el dígito de verificación)
+      let cliente = CLIENTES_REGISTRADOS[nitLimpio];
+      if (!cliente) {
+        const keys = Object.keys(CLIENTES_REGISTRADOS);
+        const matchKey = keys.find(k => nitLimpio.startsWith(k) || k.startsWith(nitLimpio));
+        if (matchKey) {
+          cliente = CLIENTES_REGISTRADOS[matchKey];
+        }
+      }
+
+      if (cliente) {
+        clienteEncontradoActual = cliente;
+        if (feedback) feedback.classList.remove('active');
+
+        // Poblar datos en la tarjeta del paso 2
+        document.getElementById('foundClientName').textContent = cliente.nombre;
+        document.getElementById('foundClientNit').textContent = 'NIT: ' + cliente.nit;
+        document.getElementById('foundClientPlatform').textContent = cliente.plataforma;
+        document.getElementById('foundClientFrecuencia').textContent = cliente.frecuencia;
+        document.getElementById('foundClientConcepto').textContent = cliente.concepto;
+        
+        const valorFormateado = '$ ' + cliente.monto.toLocaleString('es-CO');
+        document.getElementById('foundClientMonto').textContent = valorFormateado + ' COP';
+        document.getElementById('foundClientEmail').value = cliente.email || '';
+        document.getElementById('foundClientTel').value = cliente.telefono || '';
+        document.getElementById('btnTextFoundPay').textContent = 'Pagar ' + valorFormateado + ' con Wompi';
+
+        mostrarPasoPago('found');
+      } else {
+        if (feedback) {
+          feedback.classList.add('active');
+          feedback.innerHTML = `
+            <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT ${rawVal} no registrado automáticamente</div>
+            <span>No encontramos una tarifa pre-liquidada asignada a este número. Puedes verificar los dígitos o continuar mediante el formulario libre.</span>
+            <div style="margin-top:6px;">
+              <button type="button" class="btn-form-manual-sm" onclick="mostrarPasoPago('manual')">
+                <i class="fa-solid fa-pen-to-square"></i> Continuar con formulario libre →
+              </button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // ==========================================================================
+    // EJECUTOR OFICIAL WOMPI CON FIRMA DE INTEGRIDAD SHA-256
+    // ==========================================================================
+    async function abrirPasarelaWompi(configBase, customerInfo, onFallbackWhatsApp) {
+      if (typeof WidgetCheckout === 'undefined') {
+        alert('Cargando la pasarela de pagos Wompi... Si tienes un bloqueador de anuncios (AdBlock), por favor desactívalo un momento para abrir el formulario oficial de pago.');
+        if (onFallbackWhatsApp) onFallbackWhatsApp();
+        return;
+      }
+
+      // 1. Calcular firma criptográfica de integridad SHA-256 requerida por Wompi
+      const firmaIntegridad = await calcularFirmaIntegridadWompi(
+        configBase.reference,
+        configBase.amountInCents,
+        'COP'
+      );
+
+      let checkout = null;
+
+      // 2. Primer intento: Con firma y customerData completo
+      try {
+        const cleanPhone = (customerInfo.telefono || '').replace(/[^0-9]/g, '').slice(-10);
+        const cleanDoc = (customerInfo.doc || '').replace(/[^0-9]/g, '');
+
+        const payloadConDatos = {
+          currency: 'COP',
+          amountInCents: configBase.amountInCents,
+          reference: configBase.reference,
+          publicKey: WOMPI_PUBLIC_KEY
+        };
+
+        if (firmaIntegridad) {
+          payloadConDatos.signature = {
+            integrity: firmaIntegridad
+          };
+        }
+
+        if (customerInfo.email && cleanPhone && cleanDoc) {
+          payloadConDatos.customerData = {
+            email: customerInfo.email,
+            fullName: customerInfo.nombre || 'Cliente DC Asesorías',
+            phoneNumber: cleanPhone,
+            phoneNumberPrefix: '+57',
+            legalId: cleanDoc,
+            legalIdType: 'NIT'
+          };
+        }
+
+        checkout = new WidgetCheckout(payloadConDatos);
+      } catch (errConDatos) {
+        console.warn('Wompi con customerData reportó error de validación, reintentando con configuración directa y firma:', errConDatos);
+        try {
+          // 3. Segundo intento: Configuración base con firma de integridad
+          const payloadBase = {
+            currency: 'COP',
+            amountInCents: configBase.amountInCents,
+            reference: configBase.reference,
+            publicKey: WOMPI_PUBLIC_KEY
+          };
+
+          if (firmaIntegridad) {
+            payloadBase.signature = {
+              integrity: firmaIntegridad
+            };
+          }
+
+          checkout = new WidgetCheckout(payloadBase);
+        } catch (errBase) {
+          console.error('Error crítico al instanciar Wompi:', errBase);
+          alert('Hubo un inconveniente al conectar con la pasarela de Wompi. Te transferiremos con nuestro canal de pagos en WhatsApp para atenderte de inmediato.');
+          if (onFallbackWhatsApp) onFallbackWhatsApp();
+          return;
+        }
+      }
+
+      if (checkout) {
+        checkout.open(function (result) {
+          const transaction = result.transaction;
+          if (transaction && transaction.status === 'APPROVED') {
+            alert(`¡Pago Aprobado con Éxito!\nEmpresa: ${customerInfo.nombre || 'Cliente'}\nReferencia Wompi: ${transaction.id}\nTu servicio ha sido renovado.`);
+            closePaymentModal();
           }
         });
-      } catch (err) {
-        console.warn('Error escuchando cambios de precios en Firestore:', err);
       }
     }
-  
-    
-    // 4. LÓGICA DE CÁLCULO DE COMBOS INTELIGENTES CON DESCUENTOS ESCALONADOS
-    // Reglas de Descuento:
-    // - 1 solo adicional (DC Procesos o Monitor POS): Descuento de $20.000
-    //   -> DC Procesos: $150.000 - $20.000 = $130.000
-    //   -> Monitor POS: $120.000 - $20.000 = $100.000
-    // - Suite Completa (DC Procesos + Monitor POS): Descuento de $30.000 en Procesos y $30.000 en Monitor ($60.000 total)
-    //   -> DC Procesos: $150.000 - $30.000 = $120.000
-    //   -> Monitor POS: $120.000 - $30.000 = $90.000
-    //   -> Total adicional combo completo = $210.000
 
-    const ADDON_PRICING_RULES = {
-      procesosBase: 150000,
-      monitorBase: 120000,
-      singleDiscount: 20000,     // Ahorro al llevar 1 adicional
-      suiteDiscountPerItem: 30000 // Ahorro por plataforma al llevar Suite Completa ($60.000 total)
-    };
+    // Ejecución de Pago para Empresa Pre-Registrada
+    async function ejecutarPagoClienteEncontrado(e) {
+      e.preventDefault();
+      if (!clienteEncontradoActual) return;
 
-    function recalculateCombo(planKey) {
-      const isProc = document.getElementById('addon-proc-' + planKey)?.checked || false;
-      const isMon = document.getElementById('addon-mon-' + planKey)?.checked || false;
-      const discountBanner = document.getElementById('combo-discount-' + planKey);
-      const priceEl = document.getElementById('price-' + planKey);
-      const tagProc = document.getElementById('tag-proc-' + planKey);
-      const tagMon = document.getElementById('tag-mon-' + planKey);
-      const btnEl = document.getElementById('btn-order-' + planKey);
+      const email = document.getElementById('foundClientEmail').value.trim();
+      const tel = document.getElementById('foundClientTel').value.trim();
+      const cliente = clienteEncontradoActual;
 
-      const basePrice = BASE_PRICES[planKey] || 800000;
-      let addTotal = 0;
-      let discountText = '';
-      let isFullCombo = (isProc && isMon);
+      const fecha = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const cleanDoc = cliente.nit.replace(/[^0-9]/g, '');
+      const referencia = `DC-${cliente.tipo.toUpperCase()}-${cleanDoc}-${fecha}-${rand}`;
+      const montoEnCentavos = Math.round(cliente.monto * 100);
 
-      if (isFullCombo) {
-        // SUITE COMPLETA: $30.000 desc cada uno ($60.000 total)
-        const pFinal = ADDON_PRICING_RULES.procesosBase - ADDON_PRICING_RULES.suiteDiscountPerItem; // $120.000
-        const mFinal = ADDON_PRICING_RULES.monitorBase - ADDON_PRICING_RULES.suiteDiscountPerItem;   // $90.000
-        addTotal = pFinal + mFinal; // $210.000
+      const configBase = {
+        amountInCents: montoEnCentavos,
+        reference: referencia
+      };
 
-        if (tagProc) tagProc.textContent = '+ $120.000 (-$30k)';
-        if (tagMon) tagMon.textContent = '+ $90.000 (-$30k)';
-        discountText = '<strong>¡Suite Total Completa Activada!</strong> <span>Ahorras $60.000/mes ($30k en Procesos + $30k en Monitor POS)</span>';
-      } else if (isProc) {
-        // SOLO PROCESOS: $20.000 desc ($130.000)
-        const pFinal = ADDON_PRICING_RULES.procesosBase - ADDON_PRICING_RULES.singleDiscount;
-        addTotal = pFinal;
-        if (tagProc) tagProc.textContent = '+ $130.000 (-$20k)';
-        if (tagMon) tagMon.textContent = '+ $120.000';
-        discountText = '<strong>¡Descuento Combo Aplicado!</strong> <span>Ahorras $20.000/mes en DC Procesos</span>';
-      } else if (isMon) {
-        // SOLO MONITOR POS: $20.000 desc ($100.000)
-        const mFinal = ADDON_PRICING_RULES.monitorBase - ADDON_PRICING_RULES.singleDiscount;
-        addTotal = mFinal;
-        if (tagProc) tagProc.textContent = '+ $150.000';
-        if (tagMon) tagMon.textContent = '+ $100.000 (-$20k)';
-        discountText = '<strong>¡Descuento Combo Aplicado!</strong> <span>Ahorras $20.000/mes en Monitor POS</span>';
-      } else {
-        if (tagProc) tagProc.textContent = '+ $150.000';
-        if (tagMon) tagMon.textContent = '+ $120.000';
-      }
+      const customerInfo = {
+        email: email,
+        nombre: cliente.nombre,
+        telefono: tel,
+        doc: cleanDoc
+      };
 
-      if (discountBanner) {
-        if (isProc || isMon) {
-          discountBanner.style.display = 'flex';
-          discountBanner.innerHTML = '<i class="fa-solid fa-fire text-emerald-600"></i><div>' + discountText + '</div>';
-        } else {
-          discountBanner.style.display = 'none';
-        }
-      }
-
-      const finalPrice = basePrice + addTotal;
-      if (priceEl) {
-        priceEl.textContent = finalPrice.toLocaleString('es-CO');
-      }
-
-      // Actualizar botón y enlace de WhatsApp
-      let planTitle = planKey === 'basico' ? 'Plan Básico' : (planKey === 'estandar' ? 'Plan Estándar' : 'Plan Pro');
-      let comboText = '';
-      if (isFullCombo) {
-        comboText = ' + DC Procesos + Monitor POS (Suite Completa)';
-      } else if (isProc) {
-        comboText = ' + DC Procesos';
-      } else if (isMon) {
-        comboText = ' + Monitor POS';
-      }
-
-      if (btnEl) {
-        const btnSpan = btnEl.querySelector('span');
-        if (btnSpan) {
-          btnSpan.textContent = comboText ? ('Elegir Combo ($ ' + finalPrice.toLocaleString('es-CO') + ')') : ('Elegir ' + planTitle);
-        }
-        const msg = encodeURIComponent('Hola DC Asesorías, me interesa contratar ' + planTitle + comboText + ' por un valor de $ ' + finalPrice.toLocaleString('es-CO') + ' COP/mes.');
-        btnEl.href = 'https://wa.me/573165443285?text=' + msg;
-      }
+      await abrirPasarelaWompi(configBase, customerInfo, function () {
+        abrirFallbackWhatsAppCliente(cliente, email, tel);
+      });
     }
-</script>
+
+    function abrirFallbackWhatsAppCliente(cliente, email, tel) {
+      const msg = `Hola DC Asesorías, acabo de gestionar mi pago de *${cliente.frecuencia}* (*${cliente.concepto}*) para la plataforma *${cliente.plataforma}* por valor de *$${cliente.monto.toLocaleString('es-CO')} COP*.\nEmpresa: *${cliente.nombre}* (NIT: ${cliente.nit}).\nCorreo: ${email} | WhatsApp: ${tel}.`;
+      window.open(`https://wa.me/573165443285?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Funciones del Formulario Libre / Manual
+    function seleccionarPlanPago(tipo, monto, concepto) {
+      pagoActual.tipo = tipo;
+      pagoActual.concepto = concepto;
+
+      const btnQ = document.getElementById('btnPlanQuincenal');
+      const btnM = document.getElementById('btnPlanMensual');
+      const btnC = document.getElementById('btnPlanCustom');
+      if (btnQ) btnQ.classList.remove('active');
+      if (btnM) btnM.classList.remove('active');
+      if (btnC) btnC.classList.remove('active');
+
+      const grupoCustom = document.getElementById('grupoValorCustom');
+
+      if (tipo === 'quincenal') {
+        if (btnQ) btnQ.classList.add('active');
+        if (grupoCustom) grupoCustom.style.display = 'none';
+        pagoActual.monto = 475000;
+      } else if (tipo === 'mensual') {
+        if (btnM) btnM.classList.add('active');
+        if (grupoCustom) grupoCustom.style.display = 'none';
+        pagoActual.monto = 150000;
+      } else if (tipo === 'custom') {
+        if (btnC) btnC.classList.add('active');
+        if (grupoCustom) grupoCustom.style.display = 'block';
+        const valInput = document.getElementById('inputValorCustom');
+        pagoActual.monto = Number(valInput.value) || 0;
+      }
+
+      actualizarVistaResumen();
+
+      const modalBody = document.querySelector('.modal-payment-content .modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
+    }
+
+    function actualizarTotalCustom() {
+      const val = Number(document.getElementById('inputValorCustom').value) || 0;
+      pagoActual.monto = val;
+      actualizarVistaResumen();
+    }
+
+    function actualizarVistaResumen() {
+      const txtConcepto = document.getElementById('summaryConceptoText');
+      const txtTotal = document.getElementById('summaryTotalText');
+      if (txtConcepto) txtConcepto.textContent = pagoActual.concepto;
+      const formato = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(pagoActual.monto);
+      if (txtTotal) txtTotal.textContent = formato + ' COP';
+    }
+
+    async function ejecutarPagoWompi(e) {
+      e.preventDefault();
+
+      if (!pagoActual.monto || pagoActual.monto < 10000) {
+        alert('Por favor ingresa un monto válido mayor o igual a $10.000 COP.');
+        return;
+      }
+
+      const nombre = document.getElementById('pagoNombre').value.trim();
+      const doc = document.getElementById('pagoDoc').value.trim().replace(/[^0-9kK]/g, '');
+      const email = document.getElementById('pagoEmail').value.trim();
+      const tel = document.getElementById('pagoTel').value.trim();
+      const plat = document.getElementById('selectPlataformaPago').value;
+
+      // Generar referencia única de transacción
+      const fecha = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const referencia = `DC-${pagoActual.tipo.toUpperCase()}-${doc || 'CLI'}-${fecha}-${rand}`;
+      const montoEnCentavos = Math.round(pagoActual.monto * 100);
+
+      const configBase = {
+        amountInCents: montoEnCentavos,
+        reference: referencia
+      };
+
+      const customerInfo = {
+        email: email,
+        nombre: nombre,
+        telefono: tel,
+        doc: doc
+      };
+
+      await abrirPasarelaWompi(configBase, customerInfo, function () {
+        abrirFallbackWhatsApp(nombre, doc, plat);
+      });
+    }
+
+    function abrirFallbackWhatsApp(nombre, doc, plat) {
+      const msg = `Hola DC Asesorías, acabo de gestionar mi pago de *${pagoActual.concepto}* para la plataforma *${plat}* por valor de *$${pagoActual.monto.toLocaleString('es-CO')} COP*. Cliente: *${nombre}* (NIT: ${doc}).`;
+      window.open(`https://wa.me/573165443285?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Cerrar modales con tecla ESC
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        closePaymentModal();
+      }
+    });
+  </script>
+
 </body>
 </html>
