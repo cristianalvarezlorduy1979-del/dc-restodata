@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.1">
+  <link rel="stylesheet" href="styles.css?v=1.1.2">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1520,7 +1520,7 @@
               <div class="chart-header">
                 <div>
                   <h5 id="chart-title-3"><i class="fa-solid fa-wallet"></i> 3. Ventas por Forma de Pago y Liquidez de Caja</h5>
-                  <p id="chart-desc-3">Participación según Efectivo, Tarjetas Débito/Crédito y Transferencias QR (Nequi / Bancolombia)</p>
+                  <p id="chart-desc-3">Participación según Efectivo, Tarjetas Débito/Crédito, Transferencias QR (Nequi) y Créditos</p>
                 </div>
                 <span class="badge-tag" id="chart-badge-3">Recaudo</span>
               </div>
@@ -2071,7 +2071,7 @@
               <span id="kpi-pay-cards-sub" class="kpi-sub">0% del total</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label"><i class="fa-solid fa-mobile-screen-button"></i> Transferencias (Nequi / Davi / QR)</span>
+              <span class="kpi-label"><i class="fa-solid fa-mobile-screen-button"></i> Transferencias &amp; Créditos (Nequi / QR)</span>
               <h4 id="kpi-pay-digital" class="kpi-val">$ 0</h4>
               <span id="kpi-pay-digital-sub" class="kpi-sub">0% del total</span>
             </div>
@@ -2118,7 +2118,7 @@
                   <th class="text-right" id="th-pm-efectivo">Efectivo</th>
                   <th class="text-right" id="th-pm-tarjetas">Tarjetas</th>
                   <th class="text-right" id="th-pm-nequi">Nequi</th>
-                  <th class="text-right" id="th-pm-daviplata">Daviplata</th>
+                  <th class="text-right" id="th-pm-daviplata">Créditos</th>
                   <th class="text-right" id="th-pm-qr">QR</th>
                 </tr>
               </thead>
@@ -4841,8 +4841,9 @@
             <label for="sale-method">Método de Pago</label>
             <select id="sale-method" class="form-select" required>
               <option value="Efectivo">Efectivo</option>
-              <option value="Transferencia / Nequi / Daviplata">Transferencia / Nequi / Daviplata</option>
+              <option value="Transferencia / Nequi / QR">Transferencia / Nequi / QR</option>
               <option value="Tarjeta Débito / Crédito">Tarjeta Débito / Crédito</option>
+              <option value="Créditos">Créditos</option>
             </select>
           </div>
           <div class="form-group">
@@ -5991,7 +5992,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.1.1"></script>
+  <script src="app.js?v=1.1.2"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6003,7 +6004,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.1.1').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.1.2').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });

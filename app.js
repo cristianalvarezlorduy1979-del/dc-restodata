@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
       count += bd.sales.filter(s => (Number(s.venta_bruta) || Number(s.venta_neta) || Number(s.total) || 0) > 0).length;
     }
     if (Array.isArray(bd.paymentMethods)) {
-      count += bd.paymentMethods.filter(p => (Number(p.venta_dia) || Number(p.efectivo) || Number(p.tarjetas) || Number(p.nequi) || Number(p.daviplata) || Number(p.qr) || Number(p.total) || 0) > 0).length;
+      count += bd.paymentMethods.filter(p => (Number(p.venta_dia) || Number(p.efectivo) || Number(p.tarjetas) || Number(p.nequi) || Number(p.creditos) || Number(p.daviplata) || Number(p.qr) || Number(p.total) || 0) > 0).length;
     }
     if (Array.isArray(bd.dailyProducts)) {
       count += bd.dailyProducts.filter(p => (Number(p.cant) || Number(p.cantidad) || Number(p.total) || 0) > 0).length;
@@ -6013,9 +6013,10 @@ document.addEventListener('DOMContentLoaded', () => {
       let pmTotals = {
         'Tarjetas Débito / Crédito': 0,
         'Efectivo': 0,
-        'Transferencias / Nequi / Daviplata': 0,
-        'Otros': 0
+        'Transferencias / Nequi / QR': 0,
+        'Créditos': 0
       };
+      let otrosTotal = 0;
 
       if (paymentMethods.length > 0) {
         const isDailyPayMatrix = (paymentMethods[0].venta_dia !== undefined || paymentMethods[0].efectivo !== undefined || paymentMethods[0].tarjetas !== undefined || paymentMethods[0].venta_total !== undefined);
@@ -6025,31 +6026,38 @@ document.addEventListener('DOMContentLoaded', () => {
             const ef = Number(pm.efectivo) || 0;
             const tar = Number(pm.tarjetas) || 0;
             const neq = Number(pm.nequi_transferencias !== undefined ? pm.nequi_transferencias : pm.nequi) || 0;
-            const dav = Number(pm.daviplata) || 0;
+            const cred = Number(pm.creditos !== undefined ? pm.creditos : pm.daviplata) || 0;
             const qr = Number(pm.qr) || 0;
             const cxc = Number(pm.cxc_pendientes !== undefined ? pm.cxc_pendientes : (pm.cxc || 0));
             const otros = Number(pm.otros) || 0;
 
             pmTotals['Tarjetas Débito / Crédito'] += tar;
             pmTotals['Efectivo'] += ef;
-            pmTotals['Transferencias / Nequi / Daviplata'] += (neq + dav + qr);
-            pmTotals['Otros'] += (cxc + otros);
+            pmTotals['Transferencias / Nequi / QR'] += (neq + qr);
+            pmTotals['Créditos'] += (cred + cxc);
+            otrosTotal += otros;
           });
         } else {
           paymentMethods.forEach(row => {
             const m = Number(row.monto !== undefined ? row.monto : (row.venta_dia !== undefined ? row.venta_dia : (row.total || 0))) || 0;
             const metodo = (row.metodo || row.forma_pago || row.canal || '').trim().toLowerCase();
-            if (metodo.includes('tarjet') || metodo.includes('datafono') || metodo.includes('pos') || metodo.includes('credito') || metodo.includes('debito')) {
+            if (metodo.includes('tarjet') || metodo.includes('datafono') || metodo.includes('pos') || metodo.includes('debito') || metodo.includes('débito') || metodo.includes('visa') || metodo.includes('master')) {
               pmTotals['Tarjetas Débito / Crédito'] += m;
             } else if (metodo.includes('efectivo') || metodo.includes('cash')) {
               pmTotals['Efectivo'] += m;
-            } else if (metodo.includes('nequi') || metodo.includes('daviplata') || metodo.includes('transf') || metodo.includes('bancolombia')) {
-              pmTotals['Transferencias / Nequi / Daviplata'] += m;
+            } else if (metodo.includes('nequi') || metodo.includes('transf') || metodo.includes('bancolombia') || metodo.includes('qr')) {
+              pmTotals['Transferencias / Nequi / QR'] += m;
+            } else if (metodo.includes('credito') || metodo.includes('crédito') || metodo.includes('cxc') || metodo.includes('cartera') || metodo.includes('fiado') || metodo.includes('daviplata')) {
+              pmTotals['Créditos'] += m;
             } else {
-              pmTotals['Otros'] += m;
+              otrosTotal += m;
             }
           });
         }
+      }
+
+      if (otrosTotal > 0) {
+        pmTotals['Otros'] = otrosTotal;
       }
 
       const totalPM = Object.values(pmTotals).reduce((a, b) => a + b, 0) || totalSales || 1;
@@ -6060,13 +6068,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const colors = {
         'Tarjetas Débito / Crédito': '#3b82f6',
         'Efectivo': '#10b981',
-        'Transferencias / Nequi / Daviplata': '#8b5cf6',
+        'Transferencias / Nequi / QR': '#8b5cf6',
+        'Créditos': '#f59e0b',
         'Otros': '#64748b'
       };
       const icons = {
         'Tarjetas Débito / Crédito': 'fa-credit-card',
         'Efectivo': 'fa-money-bill-wave',
-        'Transferencias / Nequi / Daviplata': 'fa-mobile-screen-button',
+        'Transferencias / Nequi / QR': 'fa-mobile-screen-button',
+        'Créditos': 'fa-file-invoice-dollar',
         'Otros': 'fa-receipt'
       };
 
@@ -7413,18 +7423,22 @@ document.addEventListener('DOMContentLoaded', () => {
     efectivo: 'Efectivo',
     tarjetas: 'Tarjetas',
     nequi: 'Nequi',
-    daviplata: 'Daviplata',
+    daviplata: 'Créditos',
     qr: 'QR'
   };
 
   function getCompanyPaymentLabels(comp) {
     const c = comp || currentCompany;
     const custom = (c && c.paymentMethodLabels) ? c.paymentMethodLabels : {};
+    const rawCred = custom.creditos || custom.daviplata;
+    const normalizedCred = (rawCred && String(rawCred).trim().toLowerCase() !== 'daviplata')
+      ? String(rawCred).trim()
+      : DEFAULT_PAYMENT_LABELS.daviplata;
     return {
       efectivo: (custom.efectivo || DEFAULT_PAYMENT_LABELS.efectivo).trim(),
       tarjetas: (custom.tarjetas || DEFAULT_PAYMENT_LABELS.tarjetas).trim(),
       nequi: (custom.nequi || DEFAULT_PAYMENT_LABELS.nequi).trim(),
-      daviplata: (custom.daviplata || DEFAULT_PAYMENT_LABELS.daviplata).trim(),
+      daviplata: normalizedCred,
       qr: (custom.qr || DEFAULT_PAYMENT_LABELS.qr).trim()
     };
   }
@@ -7541,7 +7555,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <th class="text-right" id="th-pm-efectivo">Efectivo</th>
           <th class="text-right" id="th-pm-tarjetas">Tarjetas</th>
           <th class="text-right" id="th-pm-nequi">Nequi</th>
-          <th class="text-right" id="th-pm-daviplata">Daviplata</th>
+          <th class="text-right" id="th-pm-daviplata">Créditos</th>
           <th class="text-right" id="th-pm-qr">QR</th>
         </tr>
       `;
@@ -7587,7 +7601,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateCards = (ef, tar, dig, tot, neq = 0, dav = 0, qr = 0, cxc = 0) => {
       const labels = getCompanyPaymentLabels();
       const pct = (part, total) => total > 0 ? Math.round((part / total) * 100) + '% del total' : '0% del total';
-      const comisionEst = Math.round((tar * 0.025) + (dig * 0.012));
+      const digitalTransfers = isPDSA ? dig : (neq + qr);
+      const comisionEst = Math.round((tar * 0.025) + (digitalTransfers * 0.012));
 
       if (kpiCash) kpiCash.textContent = formatMoney(ef);
       if (kpiCashSub) kpiCashSub.textContent = pct(ef, tot);
@@ -7606,11 +7621,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const kpiDigitalLabel = document.querySelector('#tab-2-formas-pago .kpi-grid-pm .kpi-card:nth-child(3) .kpi-label');
+      const kpiDigitalLabel = document.querySelector('#tab-2-ventas-forma-pago .kpi-grid-pm .kpi-card:nth-child(3) .kpi-label');
       if (kpiDigitalLabel) {
         kpiDigitalLabel.innerHTML = isPDSA
           ? '<i class="fa-solid fa-mobile-screen-button"></i> Nequi / Transferencias'
-          : '<i class="fa-solid fa-mobile-screen-button"></i> Transferencias (Nequi / Davi / QR)';
+          : '<i class="fa-solid fa-mobile-screen-button"></i> Transferencias &amp; Créditos (Nequi / QR)';
       }
 
       if (kpiTotal) kpiTotal.textContent = formatMoney(tot);
@@ -7655,7 +7670,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ef = Number(pm.efectivo) || 0;
         const tar = Number(pm.tarjetas) || 0;
         const neq = Number(pm.nequi) || 0;
-        const dav = Number(pm.daviplata) || 0;
+        const dav = Number(pm.creditos !== undefined ? pm.creditos : pm.daviplata) || 0;
         const qr = Number(pm.qr) || 0;
         const cxc = Number(pm.cxc_pendientes !== undefined ? pm.cxc_pendientes : (pm.cxc || 0));
         const neqTrans = Number(pm.nequi_transferencias !== undefined ? pm.nequi_transferencias : (neq + dav + qr));
@@ -14581,21 +14596,22 @@ document.addEventListener('DOMContentLoaded', () => {
         totEf += Number(pm.efectivo) || 0;
         totTar += Number(pm.tarjetas) || 0;
         totNeq += Number(pm.nequi_transferencias !== undefined ? pm.nequi_transferencias : pm.nequi) || 0;
-        totDav += Number(pm.daviplata) || 0;
+        totDav += Number(pm.creditos !== undefined ? pm.creditos : pm.daviplata) || 0;
         totQr += Number(pm.qr) || 0;
         totCxc += Number(pm.cxc_pendientes !== undefined ? pm.cxc_pendientes : (pm.cxc || 0));
       });
 
+      const pmLabels = getCompanyPaymentLabels();
       const payItems = isPDSA ? [
         { name: 'Efectivo', val: totEf },
         { name: 'Tarjetas Débito / Crédito', val: totTar },
         { name: 'Nequi / Transferencias', val: totNeq },
         { name: 'C x C Pendientes', val: totCxc }
       ] : [
-        { name: 'Efectivo', val: totEf },
+        { name: pmLabels.efectivo, val: totEf },
         { name: 'Tarjetas Débito / Crédito', val: totTar },
-        { name: 'Nequi', val: totNeq },
-        { name: 'Daviplata', val: totDav },
+        { name: pmLabels.nequi, val: totNeq },
+        { name: pmLabels.daviplata, val: totDav },
         { name: 'Transferencias QR', val: totQr }
       ];
 
@@ -15712,8 +15728,8 @@ document.addEventListener('DOMContentLoaded', () => {
       filename: 'formas_de_pago_plantilla.xlsx',
       title: 'Formas de Pago',
       // Columnas de la plantilla D:\INIS\formas de pago.xlsx (B2:L34)
-      // FECHA | DIA | VENTA DIA | FOLIO INICIAL | FOLIO FINAL | No FOLIOS | EFECTIVO | TARJETAS | NEQUI | DAVIPLATA | QR
-      headers: ['FECHA', 'DIA', 'VENTA DIA', 'FOLIO INICIAL', 'FOLIO FINAL', 'No FOLIOS', 'EFECTIVO', 'TARJETAS', 'NEQUI', 'DAVIPLATA', 'QR'],
+      // FECHA | DIA | VENTA DIA | FOLIO INICIAL | FOLIO FINAL | No FOLIOS | EFECTIVO | TARJETAS | NEQUI | CREDITOS | QR
+      headers: ['FECHA', 'DIA', 'VENTA DIA', 'FOLIO INICIAL', 'FOLIO FINAL', 'No FOLIOS', 'EFECTIVO', 'TARJETAS', 'NEQUI', 'CREDITOS', 'QR'],
       sampleRows: [
         ['2026-09-01', 'Martes',   2291010, 1, 18, 18, 800000, 950000, 300000, 150000, 91010],
         ['2026-09-02', 'Miércoles',2862770, 19, 38, 20, 1100000, 1200000, 300000, 200000, 62770]
@@ -16512,7 +16528,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const rows = pmData.map(r => {
               const ef = Number(r.efectivo) || 0;
               const tar = Number(r.tarjetas) || 0;
-              const neqTrans = Number(r.nequi_transferencias !== undefined ? r.nequi_transferencias : ((Number(r.nequi) || 0) + (Number(r.daviplata) || 0) + (Number(r.qr) || 0)));
+              const neqTrans = Number(r.nequi_transferencias !== undefined ? r.nequi_transferencias : ((Number(r.nequi) || 0) + (Number(r.creditos !== undefined ? r.creditos : r.daviplata) || 0) + (Number(r.qr) || 0)));
               const cxc = Number(r.cxc_pendientes !== undefined ? r.cxc_pendientes : (r.cxc || 0));
               const vTotal = Number(r.venta_dia || r.venta_total || r.ventaTotal || (ef + tar + neqTrans + cxc)) || 0;
               return [r.fecha, r.dia, vTotal, ef, tar, neqTrans, cxc];
@@ -16539,7 +16555,7 @@ document.addEventListener('DOMContentLoaded', () => {
               const ef = Number(r.efectivo) || 0;
               const tar = Number(r.tarjetas) || 0;
               const neq = Number(r.nequi) || 0;
-              const dav = Number(r.daviplata) || 0;
+              const dav = Number(r.creditos !== undefined ? r.creditos : r.daviplata) || 0;
               const qr = Number(r.qr) || 0;
               const vDia = Number(r.venta_dia || r.ventaTotal || (ef + tar + neq + dav + qr)) || 0;
               return [
@@ -18390,9 +18406,9 @@ document.addEventListener('DOMContentLoaded', () => {
       { key: 'folio_fin', label: 'Folio Final', required: false, synonyms: ['FOLIO FINAL', 'FOLIO FIN', 'HASTA', 'FOLIO_FIN', 'FAC FINAL'] },
       { key: 'no_folios', label: 'Cantidad Folios / Facturas', required: false, synonyms: ['NO FOLIOS', 'CANTIDAD FOLIOS', 'FOLIOS', 'CANT FACTURAS', 'NO_FOLIOS', 'FACTURAS', 'CUENTAS', 'NO FACTURAS'] },
       { key: 'efectivo', label: 'Efectivo ($)', required: false, synonyms: ['EFECTIVO', 'CASH', 'CONTADO', 'EFECTIVO RECAUDADO'] },
-      { key: 'tarjetas', label: 'Tarjetas Débito / Crédito ($)', required: false, synonyms: ['TARJETAS', 'TARJETA', 'DATAFONO', 'POS', 'CREDITO', 'DEBITO', 'CARD', 'CARDS', 'BANCO', 'RED', 'DATAFONOS'] },
+      { key: 'tarjetas', label: 'Tarjetas Débito / Crédito ($)', required: false, synonyms: ['TARJETAS', 'TARJETA', 'DATAFONO', 'POS', 'TARJETA CREDITO', 'TARJETA DEBITO', 'T. CREDITO', 'T CREDITO', 'DEBITO', 'CARD', 'CARDS', 'BANCO', 'RED', 'DATAFONOS'] },
       { key: 'nequi', label: 'Nequi / Transferencias ($)', required: false, synonyms: ['NEQUI', 'NEQUI / TRANSFERENCIAS', 'TRANSFERENCIAS', 'TRANSFERENCIA'] },
-      { key: 'daviplata', label: 'Daviplata / Transferencia ($)', required: false, synonyms: ['DAVIPLATA', 'DAVI', 'TRANSF'] },
+      { key: 'daviplata', label: 'Créditos ($)', required: false, synonyms: ['CREDITOS', 'CRÉDITOS', 'CREDITO', 'CRÉDITO', 'VENTAS A CREDITO', 'FIADO', 'DAVIPLATA', 'DAVI'] },
       { key: 'qr', label: 'QR / Bancolombia / Otros ($)', required: false, synonyms: ['QR', 'BANCOLOMBIA', 'OTROS MEDIOS', 'DIGITAL', 'BOLD', 'WOMPI', 'MERCADOPAGO', 'ELECTRONICO'] },
       { key: 'cxc_pendientes', label: 'C x C Pendientes ($)', required: false, synonyms: ['C X C PENDIENTES', 'CXC PENDIENTES', 'C X C', 'CXC', 'PENDIENTES', 'CUENTAS POR COBRAR', 'CARTERA'] }
     ],
