@@ -1443,9 +1443,11 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) {}
     }
 
-    // Blindaje canónico absoluto: siempre asegurar que las 6 empresas auténticas existan
+    // Blindaje canónico absoluto: siempre asegurar que las empresas auténticas no eliminadas existan
     const compMap = new Map(comps.map(c => [c.id, c]));
+    const deletedIds = getDeletedCompanyIds();
     Object.values(CANONICAL_AUTHENTIC_COMPANIES).forEach(can => {
+      if (deletedIds.includes(can.id)) return;
       if (!compMap.has(can.id)) {
         compMap.set(can.id, { ...can });
       } else {
@@ -1489,13 +1491,7 @@ document.addEventListener('DOMContentLoaded', () => {
         c.status = 'activa';
       }
       if (!c.servicePlan || c.servicePlan === 'plan_culinario') {
-        c.servicePlan = (c.id === 'comp_demo_pruebas_sandbox' || c.companyName === 'Natal Coffee') ? 'plan_premium' : 'plan_estandar';
-      }
-      if (c.companyName === 'Natal Coffee' || c.id === 'comp_demo_pruebas_sandbox') {
-        c.servicePlan = 'plan_premium';
-        if (!c.enabledModules || !c.enabledModules.includes('tab-menu-engineering')) {
-          c.enabledModules = [...SERVICE_PLANS_CONFIG.plan_premium.modules];
-        }
+        c.servicePlan = 'plan_estandar';
       }
       if (!c.billingPeriod) {
         c.billingPeriod = 'mensual';
@@ -1503,8 +1499,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!c.contractExpiryDate) {
         c.contractExpiryDate = '2026-11-30';
       }
-      if (typeof c.contractFee === 'undefined' || c.contractFee === 320000) {
-        c.contractFee = (c.id === 'comp_demo_pruebas_sandbox') ? 750000 : 1000000;
+      if (typeof c.contractFee === 'undefined' || c.contractFee === null) {
+        c.contractFee = 150000;
       }
       if (!c.customModules) {
         c.customModules = [];
@@ -1713,6 +1709,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!c.enabledModules && existing && existing.enabledModules) {
           c.enabledModules = existing.enabledModules;
         }
+        // Si el usuario acaba de editar esta empresa localmente hace menos de 6s y llega un snapshot rezagado, preservar los cambios locales
+        if (existing && existing._localEditAt && (Date.now() - existing._localEditAt < 6000) && (!c._syncedAt || c._syncedAt < existing._localEditAt)) {
+          c.servicePlan = existing.servicePlan;
+          c.enabledModules = Array.isArray(existing.enabledModules) ? [...existing.enabledModules] : c.enabledModules;
+          c.billingPeriod = existing.billingPeriod;
+          c.contractFee = existing.contractFee;
+          c.billingDay = existing.billingDay;
+          c.contractExpiryDate = existing.contractExpiryDate;
+          c.contractNotes = existing.contractNotes;
+          c.status = existing.status;
+          c.taxRegime = existing.taxRegime;
+          c._localEditAt = existing._localEditAt;
+          c._updatedAt = existing._updatedAt;
+        }
         // Si la nube trae businessData y selectedPeriod (ej. subido por el conector POS)
         if (c.businessData && c.selectedPeriod) {
           if (!c.periods) c.periods = {};
@@ -1869,6 +1879,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // NUNCA eliminar businessData con FieldValue.delete() para no borrar subidas del conector
             delete clean.periods;
             delete clean.businessData;
+            delete clean._localEditAt;
 
             batch.set(docRef, clean, { merge: true });
 
@@ -2265,7 +2276,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lblContractPeriod = document.getElementById('lbl-contract-period');
 
     if (company) {
-      let sPlanKey = company.servicePlan || ((company.id === 'comp_demo_pruebas_sandbox' || company.companyName === 'Natal Coffee') ? 'plan_premium' : 'plan_estandar');
+      let sPlanKey = company.servicePlan || 'plan_estandar';
       if (sPlanKey === 'plan_culinario') sPlanKey = 'plan_pro';
       const planConfig = (typeof SERVICE_PLANS_CONFIG !== 'undefined' && SERVICE_PLANS_CONFIG[sPlanKey]) ? SERVICE_PLANS_CONFIG[sPlanKey] : null;
 
@@ -3047,12 +3058,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showDashboard(company, role = 'master') {
-    if (company && (company.companyName === 'Natal Coffee' || company.id === 'comp_demo_pruebas_sandbox')) {
-      company.servicePlan = 'plan_premium';
-      if (typeof SERVICE_PLANS_CONFIG !== 'undefined' && SERVICE_PLANS_CONFIG.plan_premium) {
-        company.enabledModules = [...SERVICE_PLANS_CONFIG.plan_premium.modules];
-      }
-    }
     // 1. Obtener la versión más fresca y actualizada de esta empresa desde localStorage
     const allCompanies = getCompanies();
     let freshCompany = company;
@@ -5225,17 +5230,34 @@ document.addEventListener('DOMContentLoaded', () => {
       if (contractExpiryDate) comp.contractExpiryDate = contractExpiryDate;
       comp.contractNotes = contractNotes;
 
-      // Asignar los módulos oficiales del plan seleccionado (Básico, Estándar o Pro)
+      // Asignar los módulos oficiales del plan seleccionado (Básico, Estándar, Pro o Premium)
       if (servicePlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[servicePlan]) {
         comp.enabledModules = [...SERVICE_PLANS_CONFIG[servicePlan].modules];
       }
       if (password) comp.password = password;
       comp.passwordMaster = passwordMaster;
       comp.passwordLite = passwordLite;
-      comp._updatedAt = Date.now();
+      const nowTs = Date.now();
+      comp._updatedAt = nowTs;
+      comp._localEditAt = nowTs;
 
       saveCompanies(companies);
-      syncCompaniesToCloud(companies);
+
+      // Escritura inmediata en Firestore (sin esperar debounce) para garantizar que el cambio de plan y módulos quede firme en la nube
+      if (firestoreDb && comp.id && isLegitimateCompany(comp)) {
+        try {
+          const cleanImmediate = JSON.parse(JSON.stringify(comp));
+          cleanImmediate._syncedAt = nowTs;
+          delete cleanImmediate.periods;
+          delete cleanImmediate.businessData;
+          delete cleanImmediate._localEditAt;
+          firestoreDb.collection('companies').doc(comp.id).set(cleanImmediate, { merge: true })
+            .then(() => updateCloudSyncBadges('synced', 'Sincronizado'))
+            .catch(err => console.error('Error guardando cambio de plan en Firestore:', err));
+        } catch (errImm) {
+          console.warn('Aviso al sincronizar cambio inmediato de empresa:', errImm);
+        }
+      }
 
       if (currentCompany && currentCompany.id === comp.id) {
         currentCompany.companyName = companyName;
@@ -5249,12 +5271,10 @@ document.addEventListener('DOMContentLoaded', () => {
         currentCompany.status = status;
         currentCompany.taxRegime = taxRegime;
         currentCompany.servicePlan = servicePlan;
-        if (servicePlan === 'plan_premium' && typeof SERVICE_PLANS_CONFIG !== 'undefined' && SERVICE_PLANS_CONFIG.plan_premium) {
-          currentCompany.enabledModules = [...SERVICE_PLANS_CONFIG.plan_premium.modules];
-        }
         currentCompany.billingPeriod = billingPeriod;
         currentCompany.contractFee = contractFee;
         currentCompany.billingDay = billingDay;
+        if (contractExpiryDate) currentCompany.contractExpiryDate = contractExpiryDate;
         currentCompany.contractNotes = contractNotes;
         if (servicePlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[servicePlan]) {
           currentCompany.enabledModules = [...SERVICE_PLANS_CONFIG[servicePlan].modules];
@@ -5262,6 +5282,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (password) currentCompany.password = password;
         currentCompany.passwordMaster = passwordMaster;
         currentCompany.passwordLite = passwordLite;
+        currentCompany._updatedAt = nowTs;
+        currentCompany._localEditAt = nowTs;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ company: currentCompany, role: currentUserRole }));
         
         const dashCompanyName = document.getElementById('dash-company-name');
@@ -5280,6 +5302,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (detailContact) detailContact.textContent = contactName || 'Sin Registrar';
         if (detailAddress) detailAddress.textContent = address || 'Sin Registrar';
         if (topbarCompName) topbarCompName.textContent = companyName;
+
+        // Refrescar de inmediato el menú lateral, las pestañas y el badge del plan activo
+        if (typeof configureCompanyTabs === 'function') configureCompanyTabs(currentCompany);
+        if (typeof renderAll14Modules === 'function') renderAll14Modules();
       }
 
       closeEditCompanyModal();
@@ -5501,7 +5527,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const nowModTs = Date.now();
       companyBeingEdited.enabledModules = checked;
+      companyBeingEdited._updatedAt = nowModTs;
+      companyBeingEdited._localEditAt = nowModTs;
 
       const companies = getCompanies();
       const idx = companies.findIndex(c => c.id === companyBeingEdited.id);
@@ -5513,7 +5542,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (firestoreDb && companyBeingEdited.id) {
         firestoreDb.collection('companies').doc(companyBeingEdited.id).update({
           enabledModules: checked,
-          _syncedAt: Date.now()
+          _updatedAt: nowModTs,
+          _syncedAt: nowModTs
         }).catch(err => console.error('Error actualizando módulos en Firestore:', err));
       }
 
