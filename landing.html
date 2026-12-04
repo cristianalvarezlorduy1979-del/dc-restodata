@@ -3239,20 +3239,13 @@
 
             <!-- Feedback de error si no se encuentra -->
             <div id="nitSearchFeedback" class="nit-feedback-box">
-              <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT no registrado en base automática</div>
-              <span>No encontramos cobros automáticos para este número. Puedes verificar los dígitos o continuar mediante el formulario libre.</span>
-              <div style="margin-top:6px;">
-                <button type="button" class="btn-form-manual-sm" onclick="mostrarPasoPago('manual')">
-                  <i class="fa-solid fa-pen-to-square"></i> Continuar con formulario libre →
-                </button>
+              <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT no registrado</div>
+              <span>No encontramos una cuenta registrada para este número. Verifica los dígitos ingresados o contáctanos por WhatsApp para habilitar tu cuenta.</span>
+              <div style="margin-top:8px;">
+                <a href="https://wa.me/573165443285?text=Hola%20DC%20Asesor%C3%ADas,%20necesito%20ayuda%20para%20habilitar%20mi%20NIT%20en%20la%20Zona%20de%20Pagos." target="_blank" class="btn-form-manual-sm" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                  <i class="fa-brands fa-whatsapp"></i> Contactar Soporte de Pagos
+                </a>
               </div>
-            </div>
-
-            <div style="margin: 16px 0 6px 0;">
-              <span style="font-size:0.84rem; color:#64748b;">¿Cliente nuevo o deseas pagar un monto personalizado?</span><br>
-              <a href="javascript:void(0)" class="nit-manual-link" onclick="mostrarPasoPago('manual')">
-                <i class="fa-solid fa-pen-to-square"></i> Pagar con formulario libre
-              </a>
             </div>
 
             <!-- Logos Oficiales de Medios Aceptados -->
@@ -3817,12 +3810,12 @@
         if (feedback) {
           feedback.classList.add('active');
           feedback.innerHTML = `
-            <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT ${rawVal} no registrado automáticamente</div>
-            <span>No encontramos una tarifa pre-liquidada asignada a este número. Puedes verificar los dígitos o continuar mediante el formulario libre.</span>
-            <div style="margin-top:6px;">
-              <button type="button" class="btn-form-manual-sm" onclick="mostrarPasoPago('manual')">
-                <i class="fa-solid fa-pen-to-square"></i> Continuar con formulario libre →
-              </button>
+            <div style="font-weight:800; margin-bottom:2px;"><i class="fa-solid fa-circle-exclamation"></i> NIT ${rawVal} no registrado</div>
+            <span>No encontramos una tarifa asignada a este número. Verifica los dígitos ingresados o contáctanos por WhatsApp para habilitar tu cuenta.</span>
+            <div style="margin-top:8px;">
+              <a href="https://wa.me/573165443285?text=${encodeURIComponent('Hola DC Asesorías, intenté consultar mi NIT (' + rawVal + ') en la Zona de Pagos pero no aparece registrado. ¿Me ayudan a habilitarlo?')}" target="_blank" class="btn-form-manual-sm" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fa-brands fa-whatsapp"></i> Contactar Soporte de Pagos
+              </a>
             </div>
           `;
         }

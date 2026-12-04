@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.3">
+  <link rel="stylesheet" href="styles.css?v=1.1.4">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -383,10 +383,11 @@
               <div>
                 <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">Plan Oficial:</label>
                 <select id="reg-service-plan" name="servicePlan" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; font-weight: 700; border: 1.5px solid #0284c7; border-radius: 8px; background: #f0f9ff; color: #0b192c;">
-                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $800.000 / mes</option>
-                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos) • $1'000.000 / mes</option>
-                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Culinario) • $1'200.000 / mes</option>
-                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $1'500.000 / mes</option>
+                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 100.000 / mes</option>
+                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos) • $ 150.000 / mes</option>
+                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Culinario) • $ 220.000 / mes</option>
+                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $ 320.000 / mes</option>
+                  <option value="plan_bpo">🤝 Plan BPO (Gestión Delegada + Suite Completa) • Valor Negociable</option>
                   <option value="plan_personalizado">⚙️ Plan Personalizado / A Medida (Módulos y Tarifa Libres)</option>
                 </select>
               </div>
@@ -5161,7 +5162,7 @@
                   <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
                 </td>
               </tr>
-              <tr style="background: #fffbeb;">
+              <tr style="border-bottom: 1px solid #f1f5f9; background: #fffbeb;">
                 <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
                   👑 Plan Premium
                 </td>
@@ -5171,6 +5172,18 @@
                 </td>
                 <td style="padding: 8px 12px; text-align: center;">
                   <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
+                </td>
+              </tr>
+              <tr style="background: #f5f3ff;">
+                <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #7c3aed;">
+                  🤝 Plan BPO
+                </td>
+                <td style="padding: 8px 12px; text-align: left; color: #475569;">Suite Completa + Gestión Delegada</td>
+                <td style="padding: 8px 12px; font-weight: 800; color: #6d28d9; font-size: 0.92rem;">
+                  Negociable <span style="font-size: 0.70rem; font-weight: 500; color: #64748b;">(manual)</span>
+                </td>
+                <td style="padding: 8px 12px; text-align: center;">
+                  <span class="badge" style="background: #ede9fe; color: #6d28d9; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">BPO / A Medida</span>
                 </td>
               </tr>
             </tbody>
@@ -5372,10 +5385,11 @@
                   </div>
                 </div>
                 <select id="edit-company-service-plan" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; border: 1.5px solid #0284c7; border-radius: 6px; background: #f0f9ff; font-weight: 700; color: #0b192c;">
-                  <option value="plan_basico">🥉 Plan Básico (12 Módulos Operativos y Costos) • $800.000 / mes</option>
-                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos + Comparativo, P&L y Anual) • $1'000.000 / mes</option>
-                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Recetario y Cotizador Culinario) • $1'200.000 / mes</option>
-                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $1'500.000 / mes</option>
+                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 100.000 / mes</option>
+                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos) • $ 150.000 / mes</option>
+                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Culinario) • $ 220.000 / mes</option>
+                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $ 320.000 / mes</option>
+                  <option value="plan_bpo">🤝 Plan BPO (Gestión Delegada + Suite Completa) • Valor Negociable</option>
                   <option value="plan_personalizado">⚙️ Plan Personalizado / A Medida (Tarifa y Módulos Libres)</option>
                 </select>
               </div>
@@ -5992,7 +6006,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.1.3"></script>
+  <script src="app.js?v=1.1.4"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6004,7 +6018,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.1.3').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.1.4').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });

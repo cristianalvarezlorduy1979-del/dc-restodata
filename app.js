@@ -829,6 +829,29 @@ document.addEventListener('DOMContentLoaded', () => {
         'tab-recetario', 'tab-cotizador', 'tab-menu-engineering'
       ]
     },
+    plan_bpo: {
+      id: 'plan_bpo',
+      name: 'Plan BPO',
+      fullName: 'Plan BPO (Gestión Delegada + Suite Completa • Negociable)',
+      icon: 'fa-handshake',
+      color: '#7c3aed',
+      bg: '#f5f3ff',
+      border: '#ddd6fe',
+      monthlyFee: 0,
+      isNegotiable: true,
+      fees: { mensual: 0, trimestral: 0, semestral: 0, anual: 0 },
+      description: 'Servicio integral BPO (Gestión Delegada, Auditoría Contable y Costos) con tarifa mensual negociable según el cliente',
+      modules: [
+        'tab-0-dashboard',
+        'tab-reportes-graficos', 'tab-1-ventas-diarias', 'tab-2-ventas-forma-pago',
+        'tab-3-productos-diarios', 'tab-4-productos-mensuales', 'tab-5-compras-proveedor',
+        'tab-6-compras-insumos', 'tab-7-gastos-mensuales', 'tab-almuerzo-personal',
+        'tab-bajas-desperdicios', 'tab-8-nomina', 'tab-9-propinas-vendedor', 'tab-propinas',
+        'tab-10-costos-ventas', 'tab-11-costos-compras',
+        'tab-12-comparativo-ventas', 'tab-14-analisis-mensual', 'tab-15-consolidado-anual',
+        'tab-recetario', 'tab-cotizador', 'tab-menu-engineering'
+      ]
+    },
     plan_personalizado: {
       id: 'plan_personalizado',
       name: 'Plan Personalizado',
@@ -1032,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
           </td>
         </tr>
-        <tr style="background: #fffbeb;">
+        <tr style="border-bottom: 1px solid #f1f5f9; background: #fffbeb;">
           <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
             👑 Plan Premium
           </td>
@@ -1042,6 +1065,18 @@ document.addEventListener('DOMContentLoaded', () => {
           </td>
           <td style="padding: 8px 12px; text-align: center;">
             <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
+          </td>
+        </tr>
+        <tr style="background: #f5f3ff;">
+          <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #7c3aed;">
+            🤝 Plan BPO
+          </td>
+          <td style="padding: 8px 12px; text-align: left; color: #475569;">Suite Completa + Gestión Delegada</td>
+          <td style="padding: 8px 12px; font-weight: 800; color: #6d28d9; font-size: 0.92rem;">
+            Negociable <span style="font-size: 0.70rem; font-weight: 500; color: #64748b;">(manual)</span>
+          </td>
+          <td style="padding: 8px 12px; text-align: center;">
+            <span class="badge" style="background: #ede9fe; color: #6d28d9; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">BPO / A Medida</span>
           </td>
         </tr>
       `;
@@ -5086,12 +5121,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
       const fee = calculateSuggestedFee(p, b);
       if (planFeeHint) {
-        if (p === 'plan_personalizado') {
-          planFeeHint.textContent = 'Tarifa Personalizada';
+        if (p === 'plan_bpo') {
+          planFeeHint.textContent = 'Valor Negociable (Ingreso Manual)';
+          planFeeHint.style.color = '#7c3aed';
+        } else if (p === 'plan_personalizado') {
+          planFeeHint.textContent = 'Tarifa Personalizada (Manual)';
+          planFeeHint.style.color = '#475569';
         } else {
           const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
           planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
+          planFeeHint.style.color = '#047857';
         }
+      }
+      if (contractFeeEl) {
+        contractFeeEl.placeholder = (p === 'plan_bpo') ? 'Ingresa valor BPO negociado ($ COP)' : 'Ej: 150000';
       }
     }
 
@@ -5100,8 +5143,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const p = servicePlanEl.value;
         const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
         const fee = calculateSuggestedFee(p, b);
-        if (contractFeeEl && p !== 'plan_personalizado') {
+        if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
           contractFeeEl.value = fee;
+        } else if (contractFeeEl && p === 'plan_bpo') {
+          contractFeeEl.focus();
+          contractFeeEl.select();
         }
         updatePlanHint();
       };
@@ -5112,7 +5158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const p = servicePlanEl ? servicePlanEl.value : 'plan_estandar';
         const b = billingPeriodEl.value;
         const fee = calculateSuggestedFee(p, b);
-        if (contractFeeEl && p !== 'plan_personalizado') {
+        if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
           contractFeeEl.value = fee;
         }
         updatePlanHint();
@@ -5222,6 +5268,7 @@ document.addEventListener('DOMContentLoaded', () => {
       comp.userType = userType;
       comp.role = userType;
       comp.status = status;
+      const prevServicePlan = comp.servicePlan;
       comp.taxRegime = taxRegime;
       comp.servicePlan = servicePlan;
       comp.billingPeriod = billingPeriod;
@@ -5230,8 +5277,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (contractExpiryDate) comp.contractExpiryDate = contractExpiryDate;
       comp.contractNotes = contractNotes;
 
-      // Asignar los módulos oficiales del plan seleccionado (Básico, Estándar, Pro o Premium)
-      if (servicePlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[servicePlan]) {
+      // Asignar los módulos oficiales del plan seleccionado (Básico, Estándar, Pro, Premium o BPO al cambiar a BPO)
+      if (servicePlan === 'plan_bpo') {
+        if (prevServicePlan !== 'plan_bpo' || !Array.isArray(comp.enabledModules) || comp.enabledModules.length === 0) {
+          comp.enabledModules = [...SERVICE_PLANS_CONFIG.plan_bpo.modules];
+        }
+      } else if (servicePlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[servicePlan]) {
         comp.enabledModules = [...SERVICE_PLANS_CONFIG[servicePlan].modules];
       }
       if (password) comp.password = password;
@@ -5276,8 +5327,8 @@ document.addEventListener('DOMContentLoaded', () => {
         currentCompany.billingDay = billingDay;
         if (contractExpiryDate) currentCompany.contractExpiryDate = contractExpiryDate;
         currentCompany.contractNotes = contractNotes;
-        if (servicePlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[servicePlan]) {
-          currentCompany.enabledModules = [...SERVICE_PLANS_CONFIG[servicePlan].modules];
+        if (Array.isArray(comp.enabledModules)) {
+          currentCompany.enabledModules = [...comp.enabledModules];
         }
         if (password) currentCompany.password = password;
         currentCompany.passwordMaster = passwordMaster;
@@ -20000,9 +20051,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const regFee = Number(document.getElementById('reg-contract-fee')?.value) || calculateSuggestedFee(regPlan, regPeriod);
     const regDay = Number(document.getElementById('reg-billing-day')?.value) || 1;
 
-    // Si se seleccionó un plan estándar o pro, asegurar sus módulos oficiales
+    // Si se seleccionó un plan cerrado (Básico, Estándar, Pro, Premium), asegurar sus módulos oficiales;
+    // en Plan BPO y Personalizado respetar los checkboxes seleccionados manualmente (que ya inician marcados en BPO)
     let finalModules = checkedModules;
-    if (regPlan !== 'plan_personalizado' && SERVICE_PLANS_CONFIG[regPlan]) {
+    if (regPlan !== 'plan_personalizado' && regPlan !== 'plan_bpo' && SERVICE_PLANS_CONFIG[regPlan]) {
       finalModules = [...SERVICE_PLANS_CONFIG[regPlan].modules];
     }
 
@@ -20104,16 +20156,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const fee = calculateSuggestedFee(planKey, periodKey);
 
       if (regHintEl) {
-        if (planKey === 'plan_personalizado') {
+        if (planKey === 'plan_bpo') {
+          regHintEl.textContent = 'Valor Negociable (Manual)';
+          regHintEl.style.color = '#6d28d9';
+          regHintEl.style.background = '#f5f3ff';
+          regHintEl.style.borderColor = '#ddd6fe';
+        } else if (planKey === 'plan_personalizado') {
           regHintEl.textContent = 'Tarifa Personalizada';
+          regHintEl.style.color = '#475569';
+          regHintEl.style.background = '#f8fafc';
+          regHintEl.style.borderColor = '#cbd5e1';
         } else {
           const savings = periodKey === 'trimestral' ? ' (5% desc)' : (periodKey === 'semestral' ? ' (10% desc)' : (periodKey === 'anual' ? ' (2 meses gratis)' : ''));
           regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${periodKey}]${savings}`;
+          regHintEl.style.color = '#047857';
+          regHintEl.style.background = '#ecfdf5';
+          regHintEl.style.borderColor = '#a7f3d0';
         }
       }
 
-      if (regFeeEl && planKey !== 'plan_personalizado') {
-        regFeeEl.value = fee;
+      if (regFeeEl) {
+        if (planKey === 'plan_bpo') {
+          regFeeEl.placeholder = 'Ingresa valor BPO negociado ($ COP)';
+        } else if (planKey !== 'plan_personalizado') {
+          regFeeEl.value = fee;
+          regFeeEl.placeholder = String(fee);
+        }
       }
 
       // Sincronizar checkboxes de módulos según el plan seleccionado
@@ -20125,12 +20193,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    if (regPlanEl) regPlanEl.addEventListener('change', updateRegPlanUI);
+    if (regPlanEl) {
+      regPlanEl.addEventListener('change', () => {
+        updateRegPlanUI();
+        if (regPlanEl.value === 'plan_bpo' && regFeeEl) {
+          regFeeEl.focus();
+          regFeeEl.select();
+        }
+      });
+    }
     if (regPeriodEl) regPeriodEl.addEventListener('change', updateRegPlanUI);
     if (btnRegApplySuggested) {
       btnRegApplySuggested.addEventListener('click', (e) => {
         e.preventDefault();
         if (regPlanEl && regPeriodEl && regFeeEl) {
+          if (regPlanEl.value === 'plan_bpo' || regPlanEl.value === 'plan_personalizado') {
+            showToast('Este plan tiene tarifa negociable: ingresa manualmente el valor acordado con el cliente.', 'info');
+            regFeeEl.focus();
+            return;
+          }
           const fee = calculateSuggestedFee(regPlanEl.value, regPeriodEl.value);
           regFeeEl.value = fee;
           showToast(`Tarifa sugerida aplicada: ${formatMoney(fee)}`, 'info');
@@ -22017,14 +22098,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = billingPeriodEl.value;
       const fee = calculateSuggestedFee(p, b);
       if (planFeeHint) {
-        if (p === 'plan_personalizado') {
+        if (p === 'plan_bpo') {
+          planFeeHint.textContent = 'Valor Negociable (Ingreso Manual)';
+          planFeeHint.style.color = '#7c3aed';
+        } else if (p === 'plan_personalizado') {
           planFeeHint.textContent = 'Tarifa Personalizada';
         } else {
           const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
           planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
         }
       }
-      if (contractFeeEl && p !== 'plan_personalizado') {
+      if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
         contractFeeEl.value = fee;
       }
     }
@@ -22039,14 +22123,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = regPeriodEl.value;
       const fee = calculateSuggestedFee(p, b);
       if (regHintEl) {
-        if (p === 'plan_personalizado') {
+        if (p === 'plan_bpo') {
+          regHintEl.textContent = 'Valor Negociable (Manual)';
+        } else if (p === 'plan_personalizado') {
           regHintEl.textContent = 'Tarifa Personalizada';
         } else {
           const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
           regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
         }
       }
-      if (regFeeEl && p !== 'plan_personalizado') {
+      if (regFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
         regFeeEl.value = fee;
       }
     }
@@ -22154,6 +22240,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const contractFeeEl = document.getElementById('edit-company-contract-fee');
       if (servicePlanEl && billingPeriodEl && contractFeeEl) {
         const p = servicePlanEl.value;
+        if (p === 'plan_bpo' || p === 'plan_personalizado') {
+          showToast('El Plan BPO / Personalizado tiene tarifa negociable: digita manualmente el valor acordado con el cliente.', 'info');
+          contractFeeEl.focus();
+          return;
+        }
         const b = billingPeriodEl.value;
         const fee = calculateSuggestedFee(p, b);
         contractFeeEl.value = fee;
