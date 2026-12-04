@@ -731,19 +731,19 @@ document.addEventListener('DOMContentLoaded', () => {
     plan_basico: {
       id: 'plan_basico',
       name: 'Plan Básico',
-      fullName: 'Plan Básico (12 Módulos)',
+      fullName: 'Plan Básico (12 Módulos Operativos y Costos)',
       icon: 'fa-cubes',
       color: '#0284c7',
       bg: '#f0f9ff',
       border: '#bae6fd',
-      monthlyFee: 100000,
+      monthlyFee: 250000,
       fees: {
-        mensual: 100000,
-        trimestral: 300000,
-        semestral: 600000,
-        anual: 1200000
+        mensual: 250000,
+        trimestral: 750000,
+        semestral: 1500000,
+        anual: 3000000
       },
-      description: 'Reportes, Ventas Diarias, Formas de Pago, Productos Diarios y Mensuales, Compras x Proveedor e Insumo, Gastos, Almuerzos, Bajas, Costos de Venta y Compra',
+      description: 'Control operativo y auditoría diaria de ventas, formas de pago, compras, gastos, nómina, desperdicios, almuerzos, propinas y costos',
       modules: [
         'tab-0-dashboard',
         'tab-reportes-graficos', 'tab-1-ventas-diarias', 'tab-2-ventas-forma-pago',
@@ -760,14 +760,14 @@ document.addEventListener('DOMContentLoaded', () => {
       color: '#2563eb',
       bg: '#eff6ff',
       border: '#bfdbfe',
-      monthlyFee: 150000,
+      monthlyFee: 300000,
       fees: {
-        mensual: 150000,
-        trimestral: 450000,
-        semestral: 900000,
-        anual: 1800000
+        mensual: 300000,
+        trimestral: 900000,
+        semestral: 1800000,
+        anual: 3600000
       },
-      description: 'Todo el Plan Básico + Comparativo de Ventas + Análisis Mensual P&L + Consolidado Anual',
+      description: 'Todo el Plan Básico + Comparativo de Ventas Intermensual + Análisis Mensual P&L + Consolidado Anual Financiero',
       modules: [
         'tab-0-dashboard',
         'tab-reportes-graficos', 'tab-1-ventas-diarias', 'tab-2-ventas-forma-pago',
@@ -780,19 +780,19 @@ document.addEventListener('DOMContentLoaded', () => {
     plan_pro: {
       id: 'plan_pro',
       name: 'Plan Pro',
-      fullName: 'Plan Pro (17 Módulos + Recetario y Cotizador Culinario)',
-      icon: 'fa-kitchen-set',
-      color: '#0d9488',
-      bg: '#f0fdf4',
-      border: '#a7f3d0',
-      monthlyFee: 220000,
+      fullName: 'Plan Pro (Suite Total + Recetario, Cotizador e Ing. del Menú)',
+      icon: 'fa-crown',
+      color: '#d97706',
+      bg: '#fffbeb',
+      border: '#fde68a',
+      monthlyFee: 350000,
       fees: {
-        mensual: 220000,
-        trimestral: 660000,
-        semestral: 1320000,
-        anual: 2640000
+        mensual: 350000,
+        trimestral: 1050000,
+        semestral: 2100000,
+        anual: 4200000
       },
-      description: 'Todo el Plan Estándar + Recetario y Fichas Técnicas de Platos + Cotizador Financiero de Platos',
+      description: 'Suite Gastronómica Total: Todo el Plan Estándar + Recetario y Fichas Técnicas + Cotizador de Platos y Eventos + Ingeniería del Menú (Matriz Kasavana)',
       modules: [
         'tab-0-dashboard',
         'tab-reportes-graficos', 'tab-1-ventas-diarias', 'tab-2-ventas-forma-pago',
@@ -800,25 +800,25 @@ document.addEventListener('DOMContentLoaded', () => {
         'tab-6-compras-insumos', 'tab-7-gastos-mensuales', 'tab-almuerzo-personal',
         'tab-bajas-desperdicios', 'tab-10-costos-ventas', 'tab-11-costos-compras',
         'tab-12-comparativo-ventas', 'tab-14-analisis-mensual', 'tab-15-consolidado-anual',
-        'tab-recetario', 'tab-cotizador'
+        'tab-recetario', 'tab-cotizador', 'tab-menu-engineering'
       ]
     },
     plan_premium: {
-      id: 'plan_premium',
-      name: 'Plan Premium',
-      fullName: 'Plan Premium (18 Módulos + Suite Culinaria & Ing. del Menú)',
+      id: 'plan_pro',
+      name: 'Plan Pro',
+      fullName: 'Plan Pro (Suite Total + Recetario, Cotizador e Ing. del Menú)',
       icon: 'fa-crown',
       color: '#d97706',
       bg: '#fffbeb',
       border: '#fde68a',
-      monthlyFee: 320000,
+      monthlyFee: 350000,
       fees: {
-        mensual: 320000,
-        trimestral: 960000,
-        semestral: 1920000,
-        anual: 3840000
+        mensual: 350000,
+        trimestral: 1050000,
+        semestral: 2100000,
+        anual: 4200000
       },
-      description: 'Suite Completa: Todos los 17 módulos de Plan Pro + Módulo Exclusivo de Ingeniería del Menú (Metodología Kasavana & Smith)',
+      description: 'Suite Gastronómica Total (equivalente a Plan Pro del Portal Corporativo)',
       modules: [
         'tab-0-dashboard',
         'tab-reportes-graficos', 'tab-1-ventas-diarias', 'tab-2-ventas-forma-pago',
@@ -867,28 +867,80 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  function calculateSuggestedFee(planKey, billingPeriod) {
+  function calculateComboAddonsPricing(addons, cfgOverride) {
+    const cfg = cfgOverride || getPlansPricingConfig();
+    const hasProc = Boolean(addons && addons.procesos);
+    const hasMon = Boolean(addons && addons.monitorPos);
+    const procBase = Number(cfg.procesosBase) || 180000;
+    const monBase = Number(cfg.monitorBase) || 120000;
+    const discSingle = Number(cfg.singleDiscount) || 20000;
+    const discSuite = Number(cfg.suiteDiscountPerItem) || 30000;
+
+    if (hasProc && hasMon) {
+      const procPrice = Math.max(0, procBase - discSuite);
+      const monPrice = Math.max(0, monBase - discSuite);
+      return {
+        procesosPrice: procPrice,
+        monitorPrice: monPrice,
+        totalAddons: procPrice + monPrice,
+        totalDiscount: discSuite * 2,
+        isFullSuite: true
+      };
+    }
+    if (hasProc) {
+      const procPrice = Math.max(0, procBase - discSingle);
+      return {
+        procesosPrice: procPrice,
+        monitorPrice: Math.max(0, monBase - discSingle),
+        totalAddons: procPrice,
+        totalDiscount: discSingle,
+        isFullSuite: false
+      };
+    }
+    if (hasMon) {
+      const monPrice = Math.max(0, monBase - discSingle);
+      return {
+        procesosPrice: Math.max(0, procBase - discSingle),
+        monitorPrice: monPrice,
+        totalAddons: monPrice,
+        totalDiscount: discSingle,
+        isFullSuite: false
+      };
+    }
+    return {
+      procesosPrice: Math.max(0, procBase - discSingle),
+      monitorPrice: Math.max(0, monBase - discSingle),
+      totalAddons: 0,
+      totalDiscount: 0,
+      isFullSuite: false
+    };
+  }
+
+  function calculateSuggestedFee(planKey, billingPeriod, addons) {
     let key = planKey;
-    if (key === 'plan_culinario') key = 'plan_pro';
+    if (key === 'plan_culinario' || key === 'plan_premium') key = 'plan_pro';
     const plan = SERVICE_PLANS_CONFIG[key];
     if (!plan || plan.monthlyFee === 0) return 0;
     const period = billingPeriod || 'mensual';
-    if (plan.fees && typeof plan.fees[period] !== 'undefined') {
-      return plan.fees[period];
-    }
-    return plan.monthlyFee;
+    const baseFee = (plan.fees && typeof plan.fees[period] !== 'undefined') ? plan.fees[period] : plan.monthlyFee;
+    const addonCalc = calculateComboAddonsPricing(addons);
+    return baseFee + addonCalc.totalAddons;
   }
 
   // ==========================================================================
-  // GESTOR DE PRECIOS GLOBALES DE PLANES (PERSISTENCIA Y PERSONALIZACIÓN)
-  // Modalidad Exclusiva: Facturación Mensual - Licencias Solo Sistema
+  // GESTOR DE PRECIOS GLOBALES DE PLANES Y COMBOS (PORTAL CORPORATIVO)
+  // Modalidad Exclusiva: Facturación Mensual - Licencias Solo Sistema + Combos
   // ==========================================================================
   const DEFAULT_PLANS_PRICING = {
-    version: 2,
-    basico: 100000,
-    estandar: 150000,
-    pro: 220000,
-    premium: 320000,
+    version: 3,
+    basico: 250000,
+    estandar: 300000,
+    pro: 350000,
+    premium: 350000,
+    procesosBase: 180000,
+    monitorBase: 120000,
+    singleDiscount: 20000,
+    suiteDiscountPerItem: 30000,
     descTrimestral: 0,
     descSemestral: 0,
     mesesAnual: 12
@@ -899,8 +951,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const stored = localStorage.getItem('dc_plans_pricing_config');
       if (stored) {
         const parsed = JSON.parse(stored);
-        // Migrar automáticamente a versión 2 fija con tarifas solo sistema mensuales ($150k, $220k, $320k)
-        if (!parsed.version || parsed.version < 2 || parsed.estandar !== 150000 || parsed.pro !== 220000 || parsed.premium !== 320000) {
+        // Migrar automáticamente a versión 3 (Tarifas oficiales del Portal Corporativo: $250k, $300k, $350k + Combos)
+        if (!parsed.version || parsed.version < 3) {
           const updated = Object.assign({}, DEFAULT_PLANS_PRICING);
           localStorage.setItem('dc_plans_pricing_config', JSON.stringify(updated));
           return updated;
@@ -937,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Actualizar Plan Pro
+    // Actualizar Plan Pro (y alias retrocompatible Plan Premium)
     if (SERVICE_PLANS_CONFIG.plan_pro) {
       SERVICE_PLANS_CONFIG.plan_pro.monthlyFee = c.pro;
       SERVICE_PLANS_CONFIG.plan_pro.fees = {
@@ -947,16 +999,13 @@ document.addEventListener('DOMContentLoaded', () => {
         anual: c.pro * 12
       };
     }
-
-    // Actualizar Plan Premium
     if (SERVICE_PLANS_CONFIG.plan_premium) {
-      const premFee = c.premium || DEFAULT_PLANS_PRICING.premium;
-      SERVICE_PLANS_CONFIG.plan_premium.monthlyFee = premFee;
+      SERVICE_PLANS_CONFIG.plan_premium.monthlyFee = c.pro;
       SERVICE_PLANS_CONFIG.plan_premium.fees = {
-        mensual: premFee,
-        trimestral: premFee * 3,
-        semestral: premFee * 6,
-        anual: premFee * 12
+        mensual: c.pro,
+        trimestral: c.pro * 3,
+        semestral: c.pro * 6,
+        anual: c.pro * 12
       };
     }
 
@@ -967,10 +1016,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const optEstandar = selPlan.querySelector('option[value="plan_estandar"]');
       const optPro = selPlan.querySelector('option[value="plan_pro"]');
       if (optBasico) optBasico.textContent = `🥉 Plan Básico (12 Módulos) • ${formatMoney(c.basico)} / mes`;
-      if (optEstandar) optEstandar.textContent = `🥈 Plan Estándar (15 Módulos) • ${formatMoney(c.estandar)} / mes`;
-      if (optPro) optPro.textContent = `🚀 Plan Pro (17 Módulos + Culinario) • ${formatMoney(c.pro)} / mes`;
-      const optPremium = selPlan.querySelector('option[value="plan_premium"]');
-      if (optPremium) optPremium.textContent = `👑 Plan Premium (18 Módulos + Ing. del Menú) • ${formatMoney(c.premium || DEFAULT_PLANS_PRICING.premium)} / mes`;
+      if (optEstandar) optEstandar.textContent = `🥈 Plan Estándar (15 Módulos + P&L) • ${formatMoney(c.estandar)} / mes`;
+      if (optPro) optPro.textContent = `🥇 Plan Pro (Suite Total + Culinario e Ing. Menú) • ${formatMoney(c.pro)} / mes`;
     }
 
     const regSelPlan = document.getElementById('reg-service-plan');
@@ -979,10 +1026,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const optEstandar = regSelPlan.querySelector('option[value="plan_estandar"]');
       const optPro = regSelPlan.querySelector('option[value="plan_pro"]');
       if (optBasico) optBasico.textContent = `🥉 Plan Básico (12 Módulos) • ${formatMoney(c.basico)} / mes`;
-      if (optEstandar) optEstandar.textContent = `🥈 Plan Estándar (15 Módulos) • ${formatMoney(c.estandar)} / mes`;
-      if (optPro) optPro.textContent = `🚀 Plan Pro (17 Módulos + Culinario) • ${formatMoney(c.pro)} / mes`;
-      const optPremium = regSelPlan.querySelector('option[value="plan_premium"]');
-      if (optPremium) optPremium.textContent = `👑 Plan Premium (18 Módulos + Ing. del Menú) • ${formatMoney(c.premium || DEFAULT_PLANS_PRICING.premium)} / mes`;
+      if (optEstandar) optEstandar.textContent = `🥈 Plan Estándar (15 Módulos + P&L) • ${formatMoney(c.estandar)} / mes`;
+      if (optPro) optPro.textContent = `🥇 Plan Pro (Suite Total + Culinario e Ing. Menú) • ${formatMoney(c.pro)} / mes`;
     }
   }
 
@@ -998,6 +1043,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const inEstandar = document.getElementById('cfg-fee-estandar');
     const inPro = document.getElementById('cfg-fee-pro');
     const inPremium = document.getElementById('cfg-fee-premium');
+    const inAddonProc = document.getElementById('cfg-addon-procesos');
+    const inAddonMon = document.getElementById('cfg-addon-monitor');
+    const inDiscSingle = document.getElementById('cfg-addon-disc-single');
+    const inDiscSuite = document.getElementById('cfg-addon-disc-suite');
     const inTrim = document.getElementById('cfg-desc-trimestral');
     const inSem = document.getElementById('cfg-desc-semestral');
     const inAnual = document.getElementById('cfg-meses-anual');
@@ -1005,7 +1054,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (inBasico) inBasico.value = cfg.basico;
     if (inEstandar) inEstandar.value = cfg.estandar;
     if (inPro) inPro.value = cfg.pro;
-    if (inPremium) inPremium.value = cfg.premium || DEFAULT_PLANS_PRICING.premium;
+    if (inPremium) inPremium.value = cfg.pro;
+    if (inAddonProc) inAddonProc.value = cfg.procesosBase;
+    if (inAddonMon) inAddonMon.value = cfg.monitorBase;
+    if (inDiscSingle) inDiscSingle.value = cfg.singleDiscount;
+    if (inDiscSuite) inDiscSuite.value = cfg.suiteDiscountPerItem;
     if (inTrim) inTrim.value = cfg.descTrimestral;
     if (inSem) inSem.value = cfg.descSemestral;
     if (inAnual) inAnual.value = cfg.mesesAnual;
@@ -1014,75 +1067,58 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = Number(inBasico?.value) || 0;
       const e = Number(inEstandar?.value) || 0;
       const p = Number(inPro?.value) || 0;
-      const prem = Number(inPremium?.value) || 0;
+      const liveCfg = {
+        procesosBase: Number(inAddonProc?.value) || DEFAULT_PLANS_PRICING.procesosBase,
+        monitorBase: Number(inAddonMon?.value) || DEFAULT_PLANS_PRICING.monitorBase,
+        singleDiscount: Number(inDiscSingle?.value) || 0,
+        suiteDiscountPerItem: Number(inDiscSuite?.value) || 0
+      };
+      const addProcOnly = calculateComboAddonsPricing({ procesos: true, monitorPos: false }, liveCfg).totalAddons;
+      const addMonOnly = calculateComboAddonsPricing({ procesos: false, monitorPos: true }, liveCfg).totalAddons;
+      const addBoth = calculateComboAddonsPricing({ procesos: true, monitorPos: true }, liveCfg);
 
       const tbl = document.getElementById('tbl-live-pricing-preview');
       if (!tbl) return;
       tbl.innerHTML = `
         <tr style="border-bottom: 1px solid #f1f5f9; background: #ffffff;">
-          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #0284c7;">
-            🥉 Plan Básico
+          <td style="padding: 8px 10px; text-align: left; font-weight: 700; color: #0284c7;">
+            🥉 Plan Básico <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">12 Módulos Operativos</span>
           </td>
-          <td style="padding: 8px 12px; text-align: left; color: #475569;">12 Módulos Base</td>
-          <td style="padding: 8px 12px; font-weight: 700; color: #0b192c; font-size: 0.92rem;">
-            ${formatMoney(b)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-          </td>
-          <td style="padding: 8px 12px; text-align: center;">
-            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Solo Sistema</span>
-          </td>
+          <td style="padding: 8px 10px; font-weight: 700; color: #0b192c;">${formatMoney(b)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(b + addProcOnly)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(b + addMonOnly)}</td>
+          <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">${formatMoney(b + addBoth.totalAddons)}<span style="display:block;font-size:0.66rem;font-weight:600;color:#16a34a;">(-${formatMoney(addBoth.totalDiscount)} dto)</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
-          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #2563eb;">
-            🥈 Plan Estándar
+          <td style="padding: 8px 10px; text-align: left; font-weight: 700; color: #2563eb;">
+            🥈 Plan Estándar <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">15 Módulos + P&amp;L y Anual</span>
           </td>
-          <td style="padding: 8px 12px; text-align: left; color: #475569;">15 Módulos (+ P&L, Comp., Anual)</td>
-          <td style="padding: 8px 12px; font-weight: 800; color: #1e40af; font-size: 0.95rem;">
-            ${formatMoney(e)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-          </td>
-          <td style="padding: 8px 12px; text-align: center;">
-            <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Recomendado</span>
-          </td>
-        </tr>
-        <tr style="border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
-          <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #059669;">
-            🚀 Plan Pro
-          </td>
-          <td style="padding: 8px 12px; text-align: left; color: #475569;">17 Módulos (+ Fichas & Cotizador)</td>
-          <td style="padding: 8px 12px; font-weight: 800; color: #047857; font-size: 0.95rem;">
-            ${formatMoney(p)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-          </td>
-          <td style="padding: 8px 12px; text-align: center;">
-            <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
-          </td>
+          <td style="padding: 8px 10px; font-weight: 700; color: #1e40af;">${formatMoney(e)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(e + addProcOnly)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(e + addMonOnly)}</td>
+          <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">${formatMoney(e + addBoth.totalAddons)}<span style="display:block;font-size:0.66rem;font-weight:600;color:#16a34a;">(-${formatMoney(addBoth.totalDiscount)} dto)</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #f1f5f9; background: #fffbeb;">
-          <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
-            👑 Plan Premium
+          <td style="padding: 8px 10px; text-align: left; font-weight: 800; color: #d97706;">
+            🥇 Plan Pro <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">Suite Total + Ing. Menú</span>
           </td>
-          <td style="padding: 8px 12px; text-align: left; color: #475569;">18 Módulos (+ Ingeniería Menú)</td>
-          <td style="padding: 8px 12px; font-weight: 800; color: #b45309; font-size: 0.98rem;">
-            ${formatMoney(prem)} <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-          </td>
-          <td style="padding: 8px 12px; text-align: center;">
-            <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
-          </td>
+          <td style="padding: 8px 10px; font-weight: 800; color: #b45309;">${formatMoney(p)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(p + addProcOnly)}</td>
+          <td style="padding: 8px 10px; color: #334155;">${formatMoney(p + addMonOnly)}</td>
+          <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">${formatMoney(p + addBoth.totalAddons)}<span style="display:block;font-size:0.66rem;font-weight:600;color:#16a34a;">(-${formatMoney(addBoth.totalDiscount)} dto)</span></td>
         </tr>
         <tr style="background: #f5f3ff;">
-          <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #7c3aed;">
-            🤝 Plan BPO
+          <td style="padding: 8px 10px; text-align: left; font-weight: 800; color: #7c3aed;">
+            🤝 Plan BPO <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">Gestión Delegada</span>
           </td>
-          <td style="padding: 8px 12px; text-align: left; color: #475569;">Suite Completa + Gestión Delegada</td>
-          <td style="padding: 8px 12px; font-weight: 800; color: #6d28d9; font-size: 0.92rem;">
-            Negociable <span style="font-size: 0.70rem; font-weight: 500; color: #64748b;">(manual)</span>
-          </td>
-          <td style="padding: 8px 12px; text-align: center;">
-            <span class="badge" style="background: #ede9fe; color: #6d28d9; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">BPO / A Medida</span>
+          <td colspan="4" style="padding: 8px 10px; text-align: center; font-weight: 800; color: #6d28d9;">
+            Valor Negociable (ingreso manual según acuerdo con el cliente)
           </td>
         </tr>
       `;
     }
 
-    [inBasico, inEstandar, inPro, inPremium, inTrim, inSem, inAnual].forEach(input => {
+    [inBasico, inEstandar, inPro, inPremium, inAddonProc, inAddonMon, inDiscSingle, inDiscSuite, inTrim, inSem, inAnual].forEach(input => {
       if (input) input.oninput = renderPreview;
     });
 
@@ -1632,9 +1668,15 @@ document.addEventListener('DOMContentLoaded', () => {
         firestoreDb.collection('system').doc('plans_pricing').onSnapshot((doc) => {
           if (doc && doc.exists) {
             const remoteCfg = doc.data();
-            if (remoteCfg && remoteCfg.basico) {
+            if (remoteCfg && remoteCfg.version >= 3 && remoteCfg.basico) {
               localStorage.setItem('dc_plans_pricing_config', JSON.stringify(remoteCfg));
               applyPlansPricingConfig(remoteCfg);
+            } else {
+              // Migrar Firestore automáticamente a v3 (tarifas oficiales del Portal Corporativo)
+              const migrated = Object.assign({}, DEFAULT_PLANS_PRICING);
+              localStorage.setItem('dc_plans_pricing_config', JSON.stringify(migrated));
+              applyPlansPricingConfig(migrated);
+              firestoreDb.collection('system').doc('plans_pricing').set(migrated, { merge: true }).catch(() => {});
             }
           }
         }, (err) => console.warn('Firestore plans_pricing listener offline:', err));
@@ -3799,8 +3841,12 @@ document.addEventListener('DOMContentLoaded', () => {
         taxBadgeHtml = `<span class="badge-tax-regime" style="display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:600; background:#ecfdf5; color:#065f46; padding:1px 6px; border-radius:4px; border:1px solid #a7f3d0;" title="Responsable de Impoconsumo 8% (Precios de carta incluyen impuesto)"><i class="fa-solid fa-receipt"></i> Impoconsumo (8%)</span>`;
       }
 
-      const planKey = (c.servicePlan === 'plan_culinario' ? 'plan_pro' : (c.servicePlan || 'plan_estandar'));
+      const planKey = ((c.servicePlan === 'plan_culinario' || c.servicePlan === 'plan_premium') ? 'plan_pro' : (c.servicePlan || 'plan_estandar'));
       const planCfg = (typeof SERVICE_PLANS_CONFIG !== 'undefined' && SERVICE_PLANS_CONFIG[planKey]) ? SERVICE_PLANS_CONFIG[planKey] : { name: 'Plan Estándar', icon: 'fa-layer-group', color: '#0284c7', bg: '#f0f9ff', border: '#bae6fd', description: '' };
+      const addonsBadgesHtml = [
+        (c.planAddons && c.planAddons.procesos) ? `<span style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:12px; background:#fef3c7; color:#b45309; border:1px solid #fde68a;" title="Sub-Plan en Combo">+ DC Procesos</span>` : '',
+        (c.planAddons && c.planAddons.monitorPos) ? `<span style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:12px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;" title="Sub-Plan en Combo">+ Monitor POS</span>` : ''
+      ].filter(Boolean).join('');
 
       if (isListView) {
         // ======================= MODO LISTA =======================
@@ -3843,6 +3889,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <span class="badge-service-plan" style="font-size:10px; padding:2px 7px; border-radius:12px; background:${planCfg.bg}; color:${planCfg.color}; border:1px solid ${planCfg.border};" title="${planCfg.description || ''}">
                     <i class="fa-solid ${planCfg.icon}"></i> ${planCfg.name}
                   </span>
+                  ${addonsBadgesHtml}
                   <span class="badge-billing-period" style="font-size:10px; padding:2px 7px;">
                     <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;"></i>
                     Mensual
@@ -5104,22 +5151,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const billingDayEl = document.getElementById('edit-company-billing-day');
     const contractNotesEl = document.getElementById('edit-company-contract-notes');
     const planFeeHint = document.getElementById('plan-fee-hint');
+    const editAddonProcEl = document.getElementById('edit-addon-procesos');
+    const editAddonMonEl = document.getElementById('edit-addon-monitor');
+    const editAddonProcTag = document.getElementById('edit-addon-procesos-tag');
+    const editAddonMonTag = document.getElementById('edit-addon-monitor-tag');
 
-    let curPlan = company.servicePlan || ((company.id === 'comp_demo_pruebas_sandbox') ? 'plan_pro' : 'plan_estandar');
-    if (curPlan === 'plan_culinario') curPlan = 'plan_pro';
+    let curPlan = company.servicePlan || 'plan_estandar';
+    if (curPlan === 'plan_culinario' || curPlan === 'plan_premium') curPlan = 'plan_pro';
     const curPeriod = company.billingPeriod || 'mensual';
+    const curAddons = {
+      procesos: Boolean(company.planAddons && company.planAddons.procesos),
+      monitorPos: Boolean(company.planAddons && company.planAddons.monitorPos)
+    };
 
     if (servicePlanEl) servicePlanEl.value = curPlan;
     if (billingPeriodEl) billingPeriodEl.value = curPeriod;
-    if (contractFeeEl) contractFeeEl.value = (typeof company.contractFee !== 'undefined' && company.contractFee !== null && company.contractFee !== '') ? company.contractFee : calculateSuggestedFee(curPlan, curPeriod);
+    if (editAddonProcEl) editAddonProcEl.checked = curAddons.procesos;
+    if (editAddonMonEl) editAddonMonEl.checked = curAddons.monitorPos;
+    if (contractFeeEl) contractFeeEl.value = (typeof company.contractFee !== 'undefined' && company.contractFee !== null && company.contractFee !== '') ? company.contractFee : calculateSuggestedFee(curPlan, curPeriod, curAddons);
     if (billingDayEl) billingDayEl.value = company.billingDay || 1;
     if (contractNotesEl) contractNotesEl.value = company.contractNotes || '';
 
+    function getEditAddons() {
+      return {
+        procesos: Boolean(editAddonProcEl && editAddonProcEl.checked),
+        monitorPos: Boolean(editAddonMonEl && editAddonMonEl.checked)
+      };
+    }
+
     function updatePlanHint() {
       let p = servicePlanEl ? servicePlanEl.value : 'plan_pro';
-      if (p === 'plan_culinario') p = 'plan_pro';
+      if (p === 'plan_culinario' || p === 'plan_premium') p = 'plan_pro';
       const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
-      const fee = calculateSuggestedFee(p, b);
+      const addons = getEditAddons();
+      const addonCalc = calculateComboAddonsPricing(addons);
+      const fee = calculateSuggestedFee(p, b, addons);
+
+      if (editAddonProcTag) editAddonProcTag.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
+      if (editAddonMonTag) editAddonMonTag.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
+
       if (planFeeHint) {
         if (p === 'plan_bpo') {
           planFeeHint.textContent = 'Valor Negociable (Ingreso Manual)';
@@ -5128,42 +5198,33 @@ document.addEventListener('DOMContentLoaded', () => {
           planFeeHint.textContent = 'Tarifa Personalizada (Manual)';
           planFeeHint.style.color = '#475569';
         } else {
-          const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
-          planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
+          const comboNote = addonCalc.totalDiscount > 0 ? ` (dto combo -${formatMoney(addonCalc.totalDiscount)})` : '';
+          planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${comboNote}`;
           planFeeHint.style.color = '#047857';
         }
       }
       if (contractFeeEl) {
-        contractFeeEl.placeholder = (p === 'plan_bpo') ? 'Ingresa valor BPO negociado ($ COP)' : 'Ej: 150000';
+        contractFeeEl.placeholder = (p === 'plan_bpo') ? 'Ingresa valor BPO negociado ($ COP)' : 'Ej: 300000';
       }
     }
 
-    if (servicePlanEl) {
-      servicePlanEl.onchange = () => {
-        const p = servicePlanEl.value;
-        const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
-        const fee = calculateSuggestedFee(p, b);
-        if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
-          contractFeeEl.value = fee;
-        } else if (contractFeeEl && p === 'plan_bpo') {
-          contractFeeEl.focus();
-          contractFeeEl.select();
-        }
-        updatePlanHint();
-      };
-    }
+    const recalcEditFeeFromSelection = (focusIfBpo = false) => {
+      const p = servicePlanEl ? servicePlanEl.value : 'plan_estandar';
+      const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
+      const fee = calculateSuggestedFee(p, b, getEditAddons());
+      if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
+        contractFeeEl.value = fee;
+      } else if (focusIfBpo && contractFeeEl && p === 'plan_bpo') {
+        contractFeeEl.focus();
+        contractFeeEl.select();
+      }
+      updatePlanHint();
+    };
 
-    if (billingPeriodEl) {
-      billingPeriodEl.onchange = () => {
-        const p = servicePlanEl ? servicePlanEl.value : 'plan_estandar';
-        const b = billingPeriodEl.value;
-        const fee = calculateSuggestedFee(p, b);
-        if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
-          contractFeeEl.value = fee;
-        }
-        updatePlanHint();
-      };
-    }
+    if (servicePlanEl) servicePlanEl.onchange = () => recalcEditFeeFromSelection(true);
+    if (billingPeriodEl) billingPeriodEl.onchange = () => recalcEditFeeFromSelection(false);
+    if (editAddonProcEl) editAddonProcEl.onchange = () => recalcEditFeeFromSelection(false);
+    if (editAddonMonEl) editAddonMonEl.onchange = () => recalcEditFeeFromSelection(false);
 
     updatePlanHint();
     if (passEl) passEl.value = company.password || '';
@@ -5269,8 +5330,13 @@ document.addEventListener('DOMContentLoaded', () => {
       comp.role = userType;
       comp.status = status;
       const prevServicePlan = comp.servicePlan;
+      const editPlanAddons = {
+        procesos: Boolean(document.getElementById('edit-addon-procesos')?.checked),
+        monitorPos: Boolean(document.getElementById('edit-addon-monitor')?.checked)
+      };
       comp.taxRegime = taxRegime;
       comp.servicePlan = servicePlan;
+      comp.planAddons = editPlanAddons;
       comp.billingPeriod = billingPeriod;
       comp.contractFee = contractFee;
       comp.billingDay = billingDay;
@@ -5322,6 +5388,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentCompany.status = status;
         currentCompany.taxRegime = taxRegime;
         currentCompany.servicePlan = servicePlan;
+        currentCompany.planAddons = editPlanAddons;
         currentCompany.billingPeriod = billingPeriod;
         currentCompany.contractFee = contractFee;
         currentCompany.billingDay = billingDay;
@@ -20048,7 +20115,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const taxRegime = document.getElementById('reg-tax-regime')?.value || 'impoconsumo_8';
     const regPlan = document.getElementById('reg-service-plan')?.value || 'plan_pro';
     const regPeriod = document.getElementById('reg-billing-period')?.value || 'mensual';
-    const regFee = Number(document.getElementById('reg-contract-fee')?.value) || calculateSuggestedFee(regPlan, regPeriod);
+    const regPlanAddons = {
+      procesos: Boolean(document.getElementById('reg-addon-procesos')?.checked),
+      monitorPos: Boolean(document.getElementById('reg-addon-monitor')?.checked)
+    };
+    const regFee = Number(document.getElementById('reg-contract-fee')?.value) || calculateSuggestedFee(regPlan, regPeriod, regPlanAddons);
     const regDay = Number(document.getElementById('reg-billing-day')?.value) || 1;
 
     // Si se seleccionó un plan cerrado (Básico, Estándar, Pro, Premium), asegurar sus módulos oficiales;
@@ -20068,6 +20139,7 @@ document.addEventListener('DOMContentLoaded', () => {
       taxRegime: taxRegime,
       address,
       servicePlan: regPlan,
+      planAddons: regPlanAddons,
       billingPeriod: regPeriod,
       contractFee: regFee,
       billingDay: regDay,
@@ -20148,12 +20220,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const regFeeEl = document.getElementById('reg-contract-fee');
     const regHintEl = document.getElementById('reg-plan-fee-hint');
     const btnRegApplySuggested = document.getElementById('btn-reg-apply-suggested-fee');
+    const regAddonProcEl = document.getElementById('reg-addon-procesos');
+    const regAddonMonEl = document.getElementById('reg-addon-monitor');
+    const regAddonProcTag = document.getElementById('reg-addon-procesos-tag');
+    const regAddonMonTag = document.getElementById('reg-addon-monitor-tag');
+
+    function getRegAddons() {
+      return {
+        procesos: Boolean(regAddonProcEl && regAddonProcEl.checked),
+        monitorPos: Boolean(regAddonMonEl && regAddonMonEl.checked)
+      };
+    }
 
     function updateRegPlanUI() {
       if (!regPlanEl || !regPeriodEl) return;
       const planKey = regPlanEl.value;
       const periodKey = regPeriodEl.value;
-      const fee = calculateSuggestedFee(planKey, periodKey);
+      const addons = getRegAddons();
+      const addonCalc = calculateComboAddonsPricing(addons);
+      const fee = calculateSuggestedFee(planKey, periodKey, addons);
+
+      if (regAddonProcTag) regAddonProcTag.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
+      if (regAddonMonTag) regAddonMonTag.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
 
       if (regHintEl) {
         if (planKey === 'plan_bpo') {
@@ -20167,8 +20255,8 @@ document.addEventListener('DOMContentLoaded', () => {
           regHintEl.style.background = '#f8fafc';
           regHintEl.style.borderColor = '#cbd5e1';
         } else {
-          const savings = periodKey === 'trimestral' ? ' (5% desc)' : (periodKey === 'semestral' ? ' (10% desc)' : (periodKey === 'anual' ? ' (2 meses gratis)' : ''));
-          regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${periodKey}]${savings}`;
+          const comboNote = addonCalc.totalDiscount > 0 ? ` (dto combo -${formatMoney(addonCalc.totalDiscount)})` : '';
+          regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${periodKey}]${comboNote}`;
           regHintEl.style.color = '#047857';
           regHintEl.style.background = '#ecfdf5';
           regHintEl.style.borderColor = '#a7f3d0';
@@ -20203,6 +20291,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     if (regPeriodEl) regPeriodEl.addEventListener('change', updateRegPlanUI);
+    if (regAddonProcEl) regAddonProcEl.addEventListener('change', updateRegPlanUI);
+    if (regAddonMonEl) regAddonMonEl.addEventListener('change', updateRegPlanUI);
     if (btnRegApplySuggested) {
       btnRegApplySuggested.addEventListener('click', (e) => {
         e.preventDefault();
@@ -20212,7 +20302,7 @@ document.addEventListener('DOMContentLoaded', () => {
             regFeeEl.focus();
             return;
           }
-          const fee = calculateSuggestedFee(regPlanEl.value, regPeriodEl.value);
+          const fee = calculateSuggestedFee(regPlanEl.value, regPeriodEl.value, getRegAddons());
           regFeeEl.value = fee;
           showToast(`Tarifa sugerida aplicada: ${formatMoney(fee)}`, 'info');
         }
@@ -22067,12 +22157,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return isNaN(num) || num <= 0 ? def : num;
     };
 
+    const proVal = parseVal('cfg-fee-pro', DEFAULT_PLANS_PRICING.pro);
     const cfg = {
-      version: 2,
+      version: 3,
       basico: parseVal('cfg-fee-basico', DEFAULT_PLANS_PRICING.basico),
       estandar: parseVal('cfg-fee-estandar', DEFAULT_PLANS_PRICING.estandar),
-      pro: parseVal('cfg-fee-pro', DEFAULT_PLANS_PRICING.pro),
-      premium: parseVal('cfg-fee-premium', DEFAULT_PLANS_PRICING.premium),
+      pro: proVal,
+      premium: proVal,
+      procesosBase: parseVal('cfg-addon-procesos', DEFAULT_PLANS_PRICING.procesosBase),
+      monitorBase: parseVal('cfg-addon-monitor', DEFAULT_PLANS_PRICING.monitorBase),
+      singleDiscount: parseVal('cfg-addon-disc-single', DEFAULT_PLANS_PRICING.singleDiscount),
+      suiteDiscountPerItem: parseVal('cfg-addon-disc-suite', DEFAULT_PLANS_PRICING.suiteDiscountPerItem),
       descTrimestral: Number(document.getElementById('cfg-desc-trimestral')?.value) || DEFAULT_PLANS_PRICING.descTrimestral,
       descSemestral: Number(document.getElementById('cfg-desc-semestral')?.value) || DEFAULT_PLANS_PRICING.descSemestral,
       mesesAnual: Number(document.getElementById('cfg-meses-anual')?.value) || DEFAULT_PLANS_PRICING.mesesAnual
@@ -22096,7 +22191,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (servicePlanEl && billingPeriodEl) {
       const p = servicePlanEl.value;
       const b = billingPeriodEl.value;
-      const fee = calculateSuggestedFee(p, b);
+      const editAddons = {
+        procesos: Boolean(document.getElementById('edit-addon-procesos')?.checked),
+        monitorPos: Boolean(document.getElementById('edit-addon-monitor')?.checked)
+      };
+      const addonCalc = calculateComboAddonsPricing(editAddons, cfg);
+      const fee = calculateSuggestedFee(p, b, editAddons);
+      const tProc = document.getElementById('edit-addon-procesos-tag');
+      const tMon = document.getElementById('edit-addon-monitor-tag');
+      if (tProc) tProc.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
+      if (tMon) tMon.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
       if (planFeeHint) {
         if (p === 'plan_bpo') {
           planFeeHint.textContent = 'Valor Negociable (Ingreso Manual)';
@@ -22104,8 +22208,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (p === 'plan_personalizado') {
           planFeeHint.textContent = 'Tarifa Personalizada';
         } else {
-          const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
-          planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
+          const comboNote = addonCalc.totalDiscount > 0 ? ` (dto combo -${formatMoney(addonCalc.totalDiscount)})` : '';
+          planFeeHint.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${comboNote}`;
         }
       }
       if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
@@ -22121,15 +22225,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (regPlanEl && regPeriodEl) {
       const p = regPlanEl.value;
       const b = regPeriodEl.value;
-      const fee = calculateSuggestedFee(p, b);
+      const regAddons = {
+        procesos: Boolean(document.getElementById('reg-addon-procesos')?.checked),
+        monitorPos: Boolean(document.getElementById('reg-addon-monitor')?.checked)
+      };
+      const addonCalc = calculateComboAddonsPricing(regAddons, cfg);
+      const fee = calculateSuggestedFee(p, b, regAddons);
+      const tProc = document.getElementById('reg-addon-procesos-tag');
+      const tMon = document.getElementById('reg-addon-monitor-tag');
+      if (tProc) tProc.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
+      if (tMon) tMon.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
       if (regHintEl) {
         if (p === 'plan_bpo') {
           regHintEl.textContent = 'Valor Negociable (Manual)';
         } else if (p === 'plan_personalizado') {
           regHintEl.textContent = 'Tarifa Personalizada';
         } else {
-          const savings = b === 'trimestral' ? ' (5% desc)' : (b === 'semestral' ? ' (10% desc)' : (b === 'anual' ? ' (2 meses gratis)' : ''));
-          regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${savings}`;
+          const comboNote = addonCalc.totalDiscount > 0 ? ` (dto combo -${formatMoney(addonCalc.totalDiscount)})` : '';
+          regHintEl.textContent = `Sugerido: ${formatMoney(fee)} [${b}]${comboNote}`;
         }
       }
       if (regFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
@@ -22205,6 +22318,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const inEstandar = document.getElementById('cfg-fee-estandar');
       const inPro = document.getElementById('cfg-fee-pro');
       const inPremium = document.getElementById('cfg-fee-premium');
+      const inAddonProc = document.getElementById('cfg-addon-procesos');
+      const inAddonMon = document.getElementById('cfg-addon-monitor');
+      const inDiscSingle = document.getElementById('cfg-addon-disc-single');
+      const inDiscSuite = document.getElementById('cfg-addon-disc-suite');
       const inTrim = document.getElementById('cfg-desc-trimestral');
       const inSem = document.getElementById('cfg-desc-semestral');
       const inAnual = document.getElementById('cfg-meses-anual');
@@ -22212,13 +22329,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inBasico) inBasico.value = DEFAULT_PLANS_PRICING.basico;
       if (inEstandar) inEstandar.value = DEFAULT_PLANS_PRICING.estandar;
       if (inPro) inPro.value = DEFAULT_PLANS_PRICING.pro;
-      if (inPremium) inPremium.value = DEFAULT_PLANS_PRICING.premium;
+      if (inPremium) inPremium.value = DEFAULT_PLANS_PRICING.pro;
+      if (inAddonProc) inAddonProc.value = DEFAULT_PLANS_PRICING.procesosBase;
+      if (inAddonMon) inAddonMon.value = DEFAULT_PLANS_PRICING.monitorBase;
+      if (inDiscSingle) inDiscSingle.value = DEFAULT_PLANS_PRICING.singleDiscount;
+      if (inDiscSuite) inDiscSuite.value = DEFAULT_PLANS_PRICING.suiteDiscountPerItem;
       if (inTrim) inTrim.value = DEFAULT_PLANS_PRICING.descTrimestral;
       if (inSem) inSem.value = DEFAULT_PLANS_PRICING.descSemestral;
       if (inAnual) inAnual.value = DEFAULT_PLANS_PRICING.mesesAnual;
 
       if (inBasico) inBasico.dispatchEvent(new Event('input'));
-      showToast('Valores por defecto restablecidos en el formulario.', 'info');
+      showToast('Tarifas oficiales del Portal Corporativo restablecidas.', 'info');
     });
   }
 
@@ -22246,7 +22367,11 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         const b = billingPeriodEl.value;
-        const fee = calculateSuggestedFee(p, b);
+        const editAddons = {
+          procesos: Boolean(document.getElementById('edit-addon-procesos')?.checked),
+          monitorPos: Boolean(document.getElementById('edit-addon-monitor')?.checked)
+        };
+        const fee = calculateSuggestedFee(p, b, editAddons);
         contractFeeEl.value = fee;
         showToast(`Tarifa sugerida aplicada: ${formatMoney(fee)}`, 'info');
       }

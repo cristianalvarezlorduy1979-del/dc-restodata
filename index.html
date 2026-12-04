@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.4">
+  <link rel="stylesheet" href="styles.css?v=1.1.5">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -383,10 +383,9 @@
               <div>
                 <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">Plan Oficial:</label>
                 <select id="reg-service-plan" name="servicePlan" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; font-weight: 700; border: 1.5px solid #0284c7; border-radius: 8px; background: #f0f9ff; color: #0b192c;">
-                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 100.000 / mes</option>
-                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos) • $ 150.000 / mes</option>
-                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Culinario) • $ 220.000 / mes</option>
-                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $ 320.000 / mes</option>
+                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 250.000 / mes</option>
+                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos + P&amp;L) • $ 300.000 / mes</option>
+                  <option value="plan_pro" selected>🥇 Plan Pro (Suite Total + Culinario e Ing. Menú) • $ 350.000 / mes</option>
                   <option value="plan_bpo">🤝 Plan BPO (Gestión Delegada + Suite Completa) • Valor Negociable</option>
                   <option value="plan_personalizado">⚙️ Plan Personalizado / A Medida (Módulos y Tarifa Libres)</option>
                 </select>
@@ -396,6 +395,25 @@
                 <select id="reg-billing-period" name="billingPeriod" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; border: 1.5px solid #cbd5e1; border-radius: 8px;">
                   <option value="mensual" selected>🗓️ Cobro Mensual (Exclusivo)</option>
                 </select>
+              </div>
+            </div>
+
+            <!-- Sub-Planes / Módulos en Combo (Portal Corporativo) -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+              <div style="font-size: 0.75rem; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em;">
+                <i class="fa-solid fa-layer-group text-gold"></i> Agrega Módulos en Combo (Sub-Planes):
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 7px; padding: 7px 10px; cursor: pointer; font-size: 0.80rem;">
+                  <input type="checkbox" id="reg-addon-procesos" style="width: 16px; height: 16px; accent-color: #d97706;">
+                  <span style="flex: 1; font-weight: 700; color: #0f172a;">+ DC Procesos</span>
+                  <span id="reg-addon-procesos-tag" style="font-size: 0.74rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 5px;">+$160.000</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 7px; padding: 7px 10px; cursor: pointer; font-size: 0.80rem;">
+                  <input type="checkbox" id="reg-addon-monitor" style="width: 16px; height: 16px; accent-color: #0284c7;">
+                  <span style="flex: 1; font-weight: 700; color: #0f172a;">+ Monitor POS</span>
+                  <span id="reg-addon-monitor-tag" style="font-size: 0.74rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 2px 6px; border-radius: 5px;">+$100.000</span>
+                </label>
               </div>
             </div>
 
@@ -5032,159 +5050,138 @@
        MODAL: CONFIGURAR Y EDITAR TARIFAS GLOBALES DE LOS PLANES
        ====================================================================== -->
   <div id="modal-manage-plan-prices" class="modal-backdrop hidden" style="z-index: 99999 !important;">
-    <div class="modal-box modal-box-scrollable" style="max-width: 620px; text-align: left;">
+    <div class="modal-box modal-box-scrollable" style="max-width: 700px; text-align: left;">
       <div class="modal-header">
         <h5 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0b192c; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-tags text-gold"></i> Configuración de Tarifas de Planes (Solo Sistema)
+          <i class="fa-solid fa-tags text-gold"></i> Configuración de Tarifas de Planes y Combos (Portal Corporativo)
         </h5>
         <button type="button" class="btn-close-modal" id="btn-close-plan-prices">&times;</button>
       </div>
       <div class="modal-body" style="padding: 18px 20px;">
         <p style="font-size: 0.85rem; color: #475569; margin-bottom: 14px; line-height: 1.5;">
-          Ajusta las tarifas mensuales base en pesos colombianos ($ COP) para cada plan. <strong>La facturación del sistema opera exclusivamente bajo periodicidad mensual.</strong>
+          Tarifas mensuales oficiales sincronizadas con el <strong>Portal Corporativo DC Asesorías</strong> (Solo Sistema + Sub-Planes en Combo).
         </p>
 
-        <!-- Tarjetas de tarifas por plan -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;">
+        <!-- Tarjetas de tarifas por plan (3 Planes Oficiales del Portal Corporativo) -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;">
           <div style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 12px;">
-            <label style="font-size: 0.78rem; font-weight: 800; color: #0284c7; display: block; margin-bottom: 4px;">
+            <label style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: block; margin-bottom: 4px;">
               🥉 Plan Básico
             </label>
-            <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">12 Módulos</span>
+            <span style="font-size: 0.72rem; color: #64748b; display: block; margin-bottom: 6px;">12 Módulos Operativos</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-basico" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="100000">
+              <input type="number" id="cfg-fee-basico" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.92rem; font-weight: 700;" step="5000" placeholder="250000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
 
           <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 12px;">
-            <label style="font-size: 0.78rem; font-weight: 800; color: #2563eb; display: block; margin-bottom: 4px;">
+            <label style="font-size: 0.82rem; font-weight: 800; color: #2563eb; display: block; margin-bottom: 4px;">
               🥈 Plan Estándar
             </label>
-            <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">15 Módulos</span>
+            <span style="font-size: 0.72rem; color: #64748b; display: block; margin-bottom: 6px;">15 Módulos + P&amp;L y Anual</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-estandar" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="150000">
-            </div>
-            <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
-          </div>
-
-          <div style="background: #f0fdf4; border: 1.5px solid #a7f3d0; border-radius: 10px; padding: 12px;">
-            <label style="font-size: 0.78rem; font-weight: 800; color: #059669; display: block; margin-bottom: 4px;">
-              🚀 Plan Pro
-            </label>
-            <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">17 Módulos</span>
-            <div style="display: flex; align-items: center; gap: 4px;">
-              <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-pro" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="220000">
+              <input type="number" id="cfg-fee-estandar" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.92rem; font-weight: 700;" step="5000" placeholder="300000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
 
           <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 12px;">
-            <label style="font-size: 0.78rem; font-weight: 800; color: #d97706; display: block; margin-bottom: 4px;">
-              👑 Plan Premium
+            <label style="font-size: 0.82rem; font-weight: 800; color: #d97706; display: block; margin-bottom: 4px;">
+              🥇 Plan Pro
             </label>
-            <span style="font-size: 0.70rem; color: #64748b; display: block; margin-bottom: 6px;">18 Módulos + Ing. Menú</span>
+            <span style="font-size: 0.72rem; color: #64748b; display: block; margin-bottom: 6px;">Suite Total + Ing. Menú</span>
             <div style="display: flex; align-items: center; gap: 4px;">
               <span style="font-weight: 700; color: #0f172a; font-size: 0.85rem;">$</span>
-              <input type="number" id="cfg-fee-premium" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.9rem; font-weight: 700;" step="5000" placeholder="320000">
+              <input type="number" id="cfg-fee-pro" class="form-control" style="width: 100%; padding: 6px 8px; font-size: 0.92rem; font-weight: 700;" step="5000" placeholder="350000">
             </div>
             <span style="font-size: 0.70rem; color: #475569; margin-top: 4px; display: block;">/ mes</span>
           </div>
         </div>
 
-        <!-- Mensaje Aclaratorio: Solo Sistema y Planes BPO Negociables -->
-        <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px;">
-          <div style="background: #fef3c7; color: #d97706; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem;">
-            <i class="fa-solid fa-handshake"></i>
+        <!-- Sub-Planes / Módulos en Combo (Portal Corporativo) -->
+        <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+          <div style="font-size: 0.80rem; font-weight: 800; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-layer-group text-gold"></i> Sub-Planes / Módulos en Combo (Tarifas Base y Descuentos):
           </div>
-          <div style="font-size: 0.82rem; color: #92400e; line-height: 1.45;">
-            <div style="font-weight: 700; margin-bottom: 2px; font-size: 0.88rem;">Alcance del Servicio: Solo Sistema vs Plan BPO</div>
-            Estos precios aplican <strong>exclusivamente para planes de Solo Sistema (Software Mensual)</strong>.<br>
-            Si el cliente requiere contratación con <strong>Plan BPO (Gestión Delegada, Auditoría Contable y Costos)</strong>, los valores son <strong>negociables de manera independiente</strong> fuera de estos planes.
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #b45309; display: block; margin-bottom: 3px;">+ DC Procesos (Base)</label>
+              <input type="number" id="cfg-addon-procesos" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.84rem; font-weight: 700;" step="5000" placeholder="180000">
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #0369a1; display: block; margin-bottom: 3px;">+ Monitor POS (Base)</label>
+              <input type="number" id="cfg-addon-monitor" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.84rem; font-weight: 700;" step="5000" placeholder="120000">
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #15803d; display: block; margin-bottom: 3px;">Dto. 1 Combo</label>
+              <input type="number" id="cfg-addon-disc-single" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.84rem; font-weight: 700;" step="5000" placeholder="20000">
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #15803d; display: block; margin-bottom: 3px;">Dto. Suite (c/u)</label>
+              <input type="number" id="cfg-addon-disc-suite" class="form-control" style="width: 100%; padding: 5px 8px; font-size: 0.84rem; font-weight: 700;" step="5000" placeholder="30000">
+            </div>
           </div>
         </div>
 
-        <!-- Contenedor oculto de periodicidad para compatibilidad con scripts existentes -->
+        <!-- Mensaje Aclaratorio: Solo Sistema y Planes BPO Negociables -->
+        <div style="background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 10px; padding: 11px 14px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px;">
+          <div style="background: #ede9fe; color: #7c3aed; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.05rem;">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+          <div style="font-size: 0.80rem; color: #4c1d95; line-height: 1.45;">
+            <div style="font-weight: 700; margin-bottom: 2px; font-size: 0.85rem;">Solo Sistema vs Plan BPO (Negociable)</div>
+            Estas tarifas corresponden al <strong>Portal Corporativo (Solo Sistema + Combos)</strong>. Para clientes con <strong>Plan BPO (Gestión Delegada)</strong>, selecciona <strong>🤝 Plan BPO</strong> en la ficha de la empresa y digita manualmente el valor negociado.
+          </div>
+        </div>
+
+        <!-- Contenedor oculto para compatibilidad con scripts previos -->
         <div style="display: none;">
+          <input type="number" id="cfg-fee-premium" value="350000">
           <input type="number" id="cfg-desc-trimestral" value="0">
           <input type="number" id="cfg-desc-semestral" value="0">
           <input type="number" id="cfg-meses-anual" value="12">
         </div>
 
-        <!-- Tabla resumen de planes en vivo -->
+        <!-- Tabla resumen de planes y combos en vivo -->
         <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: right;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.76rem; text-align: right;">
             <thead style="background: #f1f5f9; color: #334155; font-weight: 700;">
               <tr>
-                <th style="padding: 8px 12px; text-align: left;">Plan</th>
-                <th style="padding: 8px 12px; text-align: left;">Alcance de Módulos</th>
-                <th style="padding: 8px 12px;">Tarifa Mensual (Solo Sistema)</th>
-                <th style="padding: 8px 12px; text-align: center;">Modalidad</th>
+                <th style="padding: 8px 10px; text-align: left;">Plan</th>
+                <th style="padding: 8px 10px;">Solo Plan</th>
+                <th style="padding: 8px 10px;">+ DC Procesos</th>
+                <th style="padding: 8px 10px;">+ Monitor POS</th>
+                <th style="padding: 8px 10px;">Suite Completa</th>
               </tr>
             </thead>
             <tbody id="tbl-live-pricing-preview">
               <tr style="border-bottom: 1px solid #f1f5f9; background: #ffffff;">
-                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #0284c7;">
-                  🥉 Plan Básico
-                </td>
-                <td style="padding: 8px 12px; text-align: left; color: #475569;">12 Módulos Base</td>
-                <td style="padding: 8px 12px; font-weight: 700; color: #0b192c; font-size: 0.92rem;">
-                  $ 100.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-                </td>
-                <td style="padding: 8px 12px; text-align: center;">
-                  <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Solo Sistema</span>
-                </td>
+                <td style="padding: 8px 10px; text-align: left; font-weight: 700; color: #0284c7;">🥉 Plan Básico <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">12 Módulos</span></td>
+                <td style="padding: 8px 10px; font-weight: 700;">$ 250.000</td>
+                <td style="padding: 8px 10px;">$ 410.000</td>
+                <td style="padding: 8px 10px;">$ 350.000</td>
+                <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">$ 490.000</td>
               </tr>
               <tr style="border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
-                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #2563eb;">
-                  🥈 Plan Estándar
-                </td>
-                <td style="padding: 8px 12px; text-align: left; color: #475569;">15 Módulos (+ P&L, Comp., Anual)</td>
-                <td style="padding: 8px 12px; font-weight: 800; color: #1e40af; font-size: 0.95rem;">
-                  $ 150.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-                </td>
-                <td style="padding: 8px 12px; text-align: center;">
-                  <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Recomendado</span>
-                </td>
-              </tr>
-              <tr style="border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
-                <td style="padding: 8px 12px; text-align: left; font-weight: 700; color: #059669;">
-                  🚀 Plan Pro
-                </td>
-                <td style="padding: 8px 12px; text-align: left; color: #475569;">17 Módulos (+ Fichas & Cotizador)</td>
-                <td style="padding: 8px 12px; font-weight: 800; color: #047857; font-size: 0.95rem;">
-                  $ 220.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-                </td>
-                <td style="padding: 8px 12px; text-align: center;">
-                  <span class="badge" style="background: #d1fae5; color: #047857; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Popular</span>
-                </td>
+                <td style="padding: 8px 10px; text-align: left; font-weight: 700; color: #2563eb;">🥈 Plan Estándar <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">15 Módulos + P&amp;L</span></td>
+                <td style="padding: 8px 10px; font-weight: 700;">$ 300.000</td>
+                <td style="padding: 8px 10px;">$ 460.000</td>
+                <td style="padding: 8px 10px;">$ 400.000</td>
+                <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">$ 540.000</td>
               </tr>
               <tr style="border-bottom: 1px solid #f1f5f9; background: #fffbeb;">
-                <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #d97706;">
-                  👑 Plan Premium
-                </td>
-                <td style="padding: 8px 12px; text-align: left; color: #475569;">18 Módulos (+ Ingeniería Menú)</td>
-                <td style="padding: 8px 12px; font-weight: 800; color: #b45309; font-size: 0.98rem;">
-                  $ 320.000 <span style="font-size: 0.72rem; font-weight: 500; color: #64748b;">/ mes</span>
-                </td>
-                <td style="padding: 8px 12px; text-align: center;">
-                  <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">Completo</span>
-                </td>
+                <td style="padding: 8px 10px; text-align: left; font-weight: 800; color: #d97706;">🥇 Plan Pro <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">Suite Total + Ing. Menú</span></td>
+                <td style="padding: 8px 10px; font-weight: 800; color: #b45309;">$ 350.000</td>
+                <td style="padding: 8px 10px;">$ 510.000</td>
+                <td style="padding: 8px 10px;">$ 450.000</td>
+                <td style="padding: 8px 10px; font-weight: 800; color: #15803d;">$ 590.000</td>
               </tr>
               <tr style="background: #f5f3ff;">
-                <td style="padding: 8px 12px; text-align: left; font-weight: 800; color: #7c3aed;">
-                  🤝 Plan BPO
-                </td>
-                <td style="padding: 8px 12px; text-align: left; color: #475569;">Suite Completa + Gestión Delegada</td>
-                <td style="padding: 8px 12px; font-weight: 800; color: #6d28d9; font-size: 0.92rem;">
-                  Negociable <span style="font-size: 0.70rem; font-weight: 500; color: #64748b;">(manual)</span>
-                </td>
-                <td style="padding: 8px 12px; text-align: center;">
-                  <span class="badge" style="background: #ede9fe; color: #6d28d9; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">BPO / A Medida</span>
-                </td>
+                <td style="padding: 8px 10px; text-align: left; font-weight: 800; color: #7c3aed;">🤝 Plan BPO <span style="display:block;font-size:0.68rem;font-weight:500;color:#64748b;">Gestión Delegada</span></td>
+                <td colspan="4" style="padding: 8px 10px; text-align: center; font-weight: 800; color: #6d28d9;">Valor Negociable (se digita manualmente por cliente)</td>
               </tr>
             </tbody>
           </table>
@@ -5385,13 +5382,25 @@
                   </div>
                 </div>
                 <select id="edit-company-service-plan" class="form-control" style="width: 100%; padding: 8px 10px; font-size: 0.88rem; border: 1.5px solid #0284c7; border-radius: 6px; background: #f0f9ff; font-weight: 700; color: #0b192c;">
-                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 100.000 / mes</option>
-                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos) • $ 150.000 / mes</option>
-                  <option value="plan_pro">🚀 Plan Pro (17 Módulos + Culinario) • $ 220.000 / mes</option>
-                  <option value="plan_premium" selected>👑 Plan Premium (18 Módulos + Ing. del Menú) • $ 320.000 / mes</option>
+                  <option value="plan_basico">🥉 Plan Básico (12 Módulos) • $ 250.000 / mes</option>
+                  <option value="plan_estandar">🥈 Plan Estándar (15 Módulos + P&amp;L) • $ 300.000 / mes</option>
+                  <option value="plan_pro" selected>🥇 Plan Pro (Suite Total + Culinario e Ing. Menú) • $ 350.000 / mes</option>
                   <option value="plan_bpo">🤝 Plan BPO (Gestión Delegada + Suite Completa) • Valor Negociable</option>
                   <option value="plan_personalizado">⚙️ Plan Personalizado / A Medida (Tarifa y Módulos Libres)</option>
                 </select>
+                <!-- Sub-Planes / Módulos en Combo (Portal Corporativo) -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                  <label style="display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; cursor: pointer; font-size: 0.76rem;">
+                    <input type="checkbox" id="edit-addon-procesos" style="width: 15px; height: 15px; accent-color: #d97706;">
+                    <span style="flex: 1; font-weight: 700; color: #0f172a;">+ DC Procesos</span>
+                    <span id="edit-addon-procesos-tag" style="font-size: 0.70rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 1px 5px; border-radius: 4px;">+$160k</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; cursor: pointer; font-size: 0.76rem;">
+                    <input type="checkbox" id="edit-addon-monitor" style="width: 15px; height: 15px; accent-color: #0284c7;">
+                    <span style="flex: 1; font-weight: 700; color: #0f172a;">+ Monitor POS</span>
+                    <span id="edit-addon-monitor-tag" style="font-size: 0.70rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 1px 5px; border-radius: 4px;">+$100k</span>
+                  </label>
+                </div>
               </div>
               <div>
                 <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Estado del Contrato:</label>
@@ -6006,7 +6015,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.1.4"></script>
+  <script src="app.js?v=1.1.5"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6018,7 +6027,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.1.4').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.1.5').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
