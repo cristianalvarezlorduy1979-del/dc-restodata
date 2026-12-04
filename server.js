@@ -162,7 +162,7 @@ app.get('/api/compras/summary', (req, res) => {
     if (!fs.existsSync(DATA_DIR)) {
       return res.json({ success: true, count: 0, files: [] });
     }
-    const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.json'));
+    const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.json') && !f.startsWith('_'));
     const summary = files.map(f => {
       try {
         const full = path.join(DATA_DIR, f);
@@ -184,6 +184,250 @@ app.get('/api/compras/summary', (req, res) => {
     return res.json({ success: true, count: summary.length, files: summary });
   } catch (e) {
     return res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+// -----------------------------------------------------------------------------
+// ENDPOINTS DE FACTURACIÓN Y CONSULTA POR NIT (ZONA DE PAGOS WOMPI - NETCUP)
+// -----------------------------------------------------------------------------
+const BILLING_FILE = path.join(DATA_DIR, '_billing_companies.json');
+
+const PLAN_LABELS_MAP = {
+  plan_basico: { name: 'Plan Básico', defaultFee: 250000 },
+  plan_estandar: { name: 'Plan Estándar', defaultFee: 300000 },
+  plan_pro: { name: 'Plan Pro', defaultFee: 350000 },
+  plan_premium: { name: 'Plan Pro', defaultFee: 350000 },
+  plan_culinario: { name: 'Plan Pro', defaultFee: 350000 },
+  plan_bpo: { name: 'Plan BPO (Gestión Delegada)', defaultFee: 0 },
+  plan_personalizado: { name: 'Plan Personalizado', defaultFee: 0 }
+};
+
+const SEED_BILLING_COMPANIES = [
+  {
+    id: 'comp_1790372186947_v0pdlrg',
+    companyName: 'Restaurante El Pasito',
+    nit: '1065594720',
+    email: 'elpasito@gmail.com',
+    phone: '3004610006',
+    servicePlan: 'plan_estandar',
+    contractFee: 300000,
+    billingPeriod: 'mensual',
+    status: 'activa'
+  },
+  {
+    id: 'comp_1791554787598_pwuj82b',
+    companyName: 'La Terraza de Melassa',
+    nit: '1127942796',
+    email: 'melassa@gmail.com',
+    phone: '',
+    servicePlan: 'plan_estandar',
+    contractFee: 300000,
+    billingPeriod: 'mensual',
+    status: 'activa'
+  },
+  {
+    id: 'comp_1791650197769_rn0xadc',
+    companyName: 'Natal Coffee',
+    nit: '1143861826',
+    email: 'natalcoffee@gmail.com',
+    phone: '',
+    servicePlan: 'plan_estandar',
+    contractFee: 300000,
+    billingPeriod: 'mensual',
+    status: 'activa'
+  },
+  {
+    id: 'comp_1791651122479_m1xepxt',
+    companyName: 'Plazoleta de San Antonio',
+    nit: '901422756',
+    email: 'pdsa@gmail.com',
+    phone: '',
+    servicePlan: 'plan_estandar',
+    contractFee: 300000,
+    billingPeriod: 'mensual',
+    status: 'activa'
+  },
+  {
+    id: 'comp_1792866964461_2medpom',
+    companyName: 'La Margarita de San Fernando',
+    nit: '94522136',
+    email: 'lamargarita@gmail.com',
+    phone: '',
+    servicePlan: 'plan_pro',
+    contractFee: 350000,
+    billingPeriod: 'mensual',
+    status: 'activa'
+  }
+];
+
+function cleanNitDigits(val) {
+  return String(val || '').replace(/[^0-9]/g, '');
+}
+
+function readBillingStore() {
+  let store = { companies: [], deletedIds: [], updatedAt: null };
+  if (fs.existsSync(BILLING_FILE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(BILLING_FILE, 'utf8'));
+      if (parsed && Array.isArray(parsed.companies)) {
+        store = {
+          companies: parsed.companies,
+          deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
+          updatedAt: parsed.updatedAt || null
+        };
+      }
+    } catch (e) {
+      console.warn('[Billing Netcup] Error leyendo store, usando semilla:', e.message);
+    }
+  }
+  const byId = new Map(store.companies.map(c => [c.id, c]));
+  const delSet = new Set(store.deletedIds);
+  SEED_BILLING_COMPANIES.forEach(seed => {
+    if (!delSet.has(seed.id) && !byId.has(seed.id)) {
+      byId.set(seed.id, seed);
+    }
+  });
+  store.companies = Array.from(byId.values()).filter(c => !delSet.has(c.id));
+  return store;
+}
+
+function writeBillingStore(store) {
+  fs.writeFileSync(BILLING_FILE, JSON.stringify(store, null, 2), 'utf8');
+}
+
+function formatBillingClientPayload(comp) {
+  const planKey = comp.servicePlan || 'plan_estandar';
+  const planMeta = PLAN_LABELS_MAP[planKey] || PLAN_LABELS_MAP.plan_estandar;
+  const addons = comp.planAddons || {};
+  const addonNames = [];
+  if (addons.procesos) addonNames.push('+ DC Procesos');
+  if (addons.monitorPos) addonNames.push('+ Monitor POS');
+  const addonsSuffix = addonNames.length > 0 ? ` (${addonNames.join(' ')})` : '';
+  const monto = Number(comp.contractFee) > 0 ? Number(comp.contractFee) : (planMeta.defaultFee || 300000);
+
+  return {
+    id: comp.id,
+    nit: String(comp.nit || '').trim(),
+    nombre: String(comp.companyName || 'Cliente DC RestoData').trim(),
+    plataforma: 'DC RestoData',
+    plan: planMeta.name + addonsSuffix,
+    tipo: 'mensual',
+    monto: monto,
+    frecuencia: 'Pago Mensual Acordado',
+    concepto: `Suscripción Mensual DC RestoData — ${planMeta.name}${addonsSuffix}`,
+    email: String(comp.email || '').trim(),
+    telefono: String(comp.phone || '').trim(),
+    fechaCorte: comp.contractExpiryDate || null,
+    estado: comp.status || 'activa'
+  };
+}
+
+// POST /api/billing/sync-companies - Sincroniza empresas y tarifas desde RestoData al servidor Netcup
+app.post('/api/billing/sync-companies', (req, res) => {
+  try {
+    const incoming = Array.isArray(req.body?.companies) ? req.body.companies : [];
+    const incomingDeleted = Array.isArray(req.body?.deletedIds) ? req.body.deletedIds : [];
+    const store = readBillingStore();
+    const delSet = new Set([...store.deletedIds, ...incomingDeleted]);
+    const byId = new Map(store.companies.map(c => [c.id, c]));
+
+    incoming.forEach(c => {
+      if (!c || !c.id || delSet.has(c.id)) return;
+      const nitDigits = cleanNitDigits(c.nit);
+      if (!nitDigits) return;
+      const prev = byId.get(c.id) || {};
+      const incomingTs = Number(c._updatedAt) || 0;
+      const prevTs = Number(prev._updatedAt) || 0;
+      if (prevTs > 0 && incomingTs > 0 && incomingTs < prevTs) return;
+
+      byId.set(c.id, {
+        id: String(c.id),
+        companyName: String(c.companyName || prev.companyName || 'Empresa').trim(),
+        nit: String(c.nit || prev.nit || '').trim(),
+        email: String(c.email || prev.email || '').trim().toLowerCase(),
+        phone: String(c.phone || prev.phone || '').trim(),
+        servicePlan: String(c.servicePlan || prev.servicePlan || 'plan_estandar'),
+        planAddons: c.planAddons || prev.planAddons || { procesos: false, monitorPos: false },
+        contractFee: Number(c.contractFee !== undefined ? c.contractFee : (prev.contractFee || 0)) || 0,
+        billingPeriod: String(c.billingPeriod || prev.billingPeriod || 'mensual'),
+        billingDay: Number(c.billingDay || prev.billingDay || 1) || 1,
+        contractExpiryDate: c.contractExpiryDate || prev.contractExpiryDate || null,
+        status: String(c.status || prev.status || 'activa'),
+        _updatedAt: incomingTs || Date.now()
+      });
+    });
+
+    const finalStore = {
+      companies: Array.from(byId.values()).filter(c => !delSet.has(c.id)),
+      deletedIds: Array.from(delSet),
+      updatedAt: new Date().toISOString()
+    };
+
+    writeBillingStore(finalStore);
+    return res.json({
+      success: true,
+      count: finalStore.companies.length,
+      updatedAt: finalStore.updatedAt
+    });
+  } catch (error) {
+    console.error('[API Netcup Error /api/billing/sync-companies]:', error);
+    return res.status(500).json({ success: false, message: 'Error sincronizando directorio de pagos', error: error.message });
+  }
+});
+
+// GET /api/billing/lookup?nit=1143861826 - Consulta pública por NIT para la Zona de Pagos Wompi
+app.get('/api/billing/lookup', (req, res) => {
+  try {
+    const rawNit = String(req.query.nit || '').trim();
+    const nitQuery = cleanNitDigits(rawNit);
+    if (!nitQuery) {
+      return res.status(400).json({ success: false, found: false, message: 'Parámetro nit requerido' });
+    }
+
+    const store = readBillingStore();
+    const activeCompanies = store.companies.filter(c => (c.status || 'activa') !== 'terminada' && cleanNitDigits(c.nit).length >= 5);
+
+    // 1. Coincidencia exacta de dígitos
+    let match = activeCompanies.find(c => cleanNitDigits(c.nit) === nitQuery);
+
+    // 2. Coincidencia tolerando dígito de verificación (1 dígito de diferencia al final)
+    if (!match && nitQuery.length >= 6) {
+      match = activeCompanies.find(c => {
+        const stored = cleanNitDigits(c.nit);
+        if (stored.length < 6) return false;
+        const diff = Math.abs(stored.length - nitQuery.length);
+        return diff <= 1 && (nitQuery.startsWith(stored) || stored.startsWith(nitQuery));
+      });
+    }
+
+    if (!match) {
+      return res.json({ success: true, found: false, source: 'netcup' });
+    }
+
+    return res.json({
+      success: true,
+      found: true,
+      source: 'netcup',
+      cliente: formatBillingClientPayload(match)
+    });
+  } catch (error) {
+    console.error('[API Netcup Error /api/billing/lookup]:', error);
+    return res.status(500).json({ success: false, found: false, message: 'Error consultando NIT en Netcup' });
+  }
+});
+
+// GET /api/billing/companies - Listado público seguro (sin contraseñas) para verificación
+app.get('/api/billing/companies', (req, res) => {
+  try {
+    const store = readBillingStore();
+    return res.json({
+      success: true,
+      count: store.companies.length,
+      updatedAt: store.updatedAt,
+      companies: store.companies.map(formatBillingClientPayload)
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 

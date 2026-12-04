@@ -1845,6 +1845,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       checkAndCreatePreUpdateAutoBackup();
       updateCloudSyncBadges('synced', 'Sincronizado');
+      syncCompaniesBillingToNetcup(merged, false);
 
       // Si el usuario tiene una empresa abierta en pantalla, actualizarla en vivo
       if (currentCompany) {
@@ -2003,6 +2004,58 @@ document.addEventListener('DOMContentLoaded', () => {
       });
   }
 
+  let _netcupBillingSyncTimer = null;
+  let _lastNetcupBillingHash = '';
+
+  function syncCompaniesBillingToNetcup(companies, immediate = false) {
+    if (!Array.isArray(companies) || companies.length === 0) return;
+    try {
+      const apiBase = (typeof window !== 'undefined' && window.location && window.location.hostname === 'restodata.dcasesoriaslatam.com')
+        ? ''
+        : 'https://restodata.dcasesoriaslatam.com';
+      const deletedIds = typeof getDeletedCompanyIds === 'function' ? getDeletedCompanyIds() : [];
+      const payloadCompanies = companies
+        .filter(c => c && c.id && isLegitimateCompany(c) && (c.email || '').toLowerCase() !== MASTER_EMAIL.toLowerCase())
+        .map(c => ({
+          id: c.id,
+          companyName: c.companyName || 'Empresa',
+          nit: c.nit || '',
+          email: c.email || '',
+          phone: c.phone || '',
+          servicePlan: c.servicePlan || 'plan_estandar',
+          planAddons: c.planAddons || { procesos: false, monitorPos: false },
+          contractFee: Number(c.contractFee) || 0,
+          billingPeriod: c.billingPeriod || 'mensual',
+          billingDay: Number(c.billingDay) || 1,
+          contractExpiryDate: c.contractExpiryDate || null,
+          status: c.status || 'activa',
+          _updatedAt: Number(c._updatedAt) || Date.now()
+        }));
+
+      if (payloadCompanies.length === 0) return;
+      const sig = JSON.stringify({ payloadCompanies, deletedIds });
+      if (!immediate && sig === _lastNetcupBillingHash) return;
+
+      const sendNow = () => {
+        _lastNetcupBillingHash = sig;
+        fetch(`${apiBase}/api/billing/sync-companies`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ companies: payloadCompanies, deletedIds })
+        }).catch(err => console.warn('Aviso sincronización directorio de pagos Netcup:', err));
+      };
+
+      clearTimeout(_netcupBillingSyncTimer);
+      if (immediate) {
+        sendNow();
+      } else {
+        _netcupBillingSyncTimer = setTimeout(sendNow, 600);
+      }
+    } catch (e) {
+      console.warn('Error preparando sync de facturación Netcup:', e);
+    }
+  }
+
   function saveCompanies(companies) {
     const safeCompanies = (companies || []).filter(c => isLegitimateCompany(c));
     inMemoryCompanies = safeCompanies;
@@ -2019,6 +2072,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!isCloudIncoming) {
       syncCompaniesToCloud(safeCompanies);
+      syncCompaniesBillingToNetcup(safeCompanies, false);
     }
   }
 
@@ -5359,8 +5413,7 @@ document.addEventListener('DOMContentLoaded', () => {
       comp._localEditAt = nowTs;
 
       saveCompanies(companies);
-
-      // Escritura inmediata en Firestore (sin esperar debounce) para garantizar que el cambio de plan y módulos quede firme en la nube
+      syncCompaniesBillingToNetcup(companies, true);
       if (firestoreDb && comp.id && isLegitimateCompany(comp)) {
         try {
           const cleanImmediate = JSON.parse(JSON.stringify(comp));

@@ -3760,12 +3760,16 @@
       if (modalBody) modalBody.scrollTop = 0;
     }
 
-    // Consulta de NIT ingresado por el cliente
-    function handleConsultarNit(e) {
+    // Consulta de NIT ingresado por el cliente (conectado en vivo al servidor Netcup de DC RestoData)
+    const NETCUP_BILLING_LOOKUP_URL = 'https://restodata.dcasesoriaslatam.com/api/billing/lookup';
+
+    async function handleConsultarNit(e) {
       e.preventDefault();
       const inputNit = document.getElementById('inputNitLookup');
       const rawVal = inputNit ? inputNit.value.trim() : '';
       const feedback = document.getElementById('nitSearchFeedback');
+      const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
 
       // Limpiar caracteres especiales dejando solo números
       const nitLimpio = rawVal.replace(/[^0-9]/g, '');
@@ -3778,14 +3782,49 @@
         return;
       }
 
-      // Buscar coincidencia exacta o por prefijo (por si omitieron o agregaron el dígito de verificación)
-      let cliente = CLIENTES_REGISTRADOS[nitLimpio];
-      if (!cliente) {
-        const keys = Object.keys(CLIENTES_REGISTRADOS);
-        const matchKey = keys.find(k => nitLimpio.startsWith(k) || k.startsWith(nitLimpio));
-        if (matchKey) {
-          cliente = CLIENTES_REGISTRADOS[matchKey];
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Consultando...';
+      }
+      if (feedback) feedback.classList.remove('active');
+
+      let cliente = null;
+
+      // 1. Consultar en tiempo real en el servidor Netcup de DC RestoData
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${NETCUP_BILLING_LOOKUP_URL}?nit=${encodeURIComponent(nitLimpio)}&_t=${Date.now()}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.found && data.cliente) {
+            cliente = data.cliente;
+          }
         }
+      } catch (errNetcup) {
+        console.warn('Aviso consultando NIT en Netcup:', errNetcup);
+      }
+
+      // 2. Fallback a clientes de otras plataformas del ecosistema (DC Piscícola, Procesos, Enrutador, etc.)
+      if (!cliente) {
+        cliente = CLIENTES_REGISTRADOS[nitLimpio];
+        if (!cliente) {
+          const keys = Object.keys(CLIENTES_REGISTRADOS);
+          const matchKey = keys.find(k => nitLimpio.startsWith(k) || k.startsWith(nitLimpio));
+          if (matchKey) {
+            cliente = CLIENTES_REGISTRADOS[matchKey];
+          }
+        }
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
       }
 
       if (cliente) {
@@ -3799,7 +3838,7 @@
         document.getElementById('foundClientFrecuencia').textContent = cliente.frecuencia;
         document.getElementById('foundClientConcepto').textContent = cliente.concepto;
         
-        const valorFormateado = '$ ' + cliente.monto.toLocaleString('es-CO');
+        const valorFormateado = '$ ' + Number(cliente.monto || 0).toLocaleString('es-CO');
         document.getElementById('foundClientMonto').textContent = valorFormateado + ' COP';
         document.getElementById('foundClientEmail').value = cliente.email || '';
         document.getElementById('foundClientTel').value = cliente.telefono || '';
