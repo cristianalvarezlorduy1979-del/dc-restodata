@@ -5613,6 +5613,137 @@ body.theme-modern-slate .btn-view-mode.active {
     }
   }
 
+  /* ==========================================================================
+     OVERRIDE DEFINITIVO PARA VISTA "CREAR EMPRESA" (SOBRE LOGIN GASTRONÓMICO)
+     Garantiza ancho completo (860px), scroll natural, fondo claro y sin badges encima
+     ========================================================================== */
+  body.register-screen-active,
+  body:has(#register-view:not(.hidden)) {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+
+  body.register-screen-active .app-container,
+  body:has(#register-view:not(.hidden)) .app-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    padding: 28px 20px 48px !important;
+    display: block !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body.register-screen-active #auth-section.auth-card-gastronomic,
+  body:has(#register-view:not(.hidden)) #auth-section.auth-card-gastronomic,
+  #auth-section.auth-card-register {
+    position: relative !important;
+    max-width: 860px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 32px 36px 40px !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10) !important;
+    border: 1px solid #cbd5e1 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  body.register-screen-active .auth-floating-badges-left,
+  body:has(#register-view:not(.hidden)) .auth-floating-badges-left,
+  body.register-screen-active .auth-card-brand-header,
+  body:has(#register-view:not(.hidden)) .auth-card-brand-header {
+    display: none !important;
+  }
+
+  body.register-screen-active .auth-card-gastronomic .auth-forms-panel,
+  body:has(#register-view:not(.hidden)) .auth-card-gastronomic .auth-forms-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body.register-screen-active .auth-glass-card,
+  body:has(#register-view:not(.hidden)) .auth-glass-card {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    color: #0f172a !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    display: block !important;
+  }
+
+  body.register-screen-active #register-view .view-header,
+  body:has(#register-view:not(.hidden)) #register-view .view-header {
+    text-align: left !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    padding-bottom: 16px !important;
+    margin-bottom: 22px !important;
+  }
+
+  body.register-screen-active #register-view .view-title,
+  body:has(#register-view:not(.hidden)) #register-view .view-title {
+    color: #0b192c !important;
+    font-size: 1.45rem !important;
+    margin: 6px 0 4px 0 !important;
+  }
+
+  body.register-screen-active #register-view .view-subtitle,
+  body:has(#register-view:not(.hidden)) #register-view .view-subtitle {
+    color: #475569 !important;
+    font-size: 0.88rem !important;
+  }
+
+  body.register-screen-active #register-view .form-group label,
+  body:has(#register-view:not(.hidden)) #register-view .form-group label {
+    color: #334155 !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 5px !important;
+  }
+
+  body.register-screen-active #register-view .input-icon-wrapper input,
+  body:has(#register-view:not(.hidden)) #register-view .input-icon-wrapper input {
+    border: 1.5px solid #cbd5e1 !important;
+    height: 42px !important;
+    font-size: 0.9rem !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+
+  body.register-screen-active #register-view .input-icon-wrapper input:focus,
+  body:has(#register-view:not(.hidden)) #register-view .input-icon-wrapper input:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+  }
+
+  @media (max-width: 680px) {
+    body.register-screen-active #auth-section.auth-card-gastronomic,
+    body:has(#register-view:not(.hidden)) #auth-section.auth-card-gastronomic,
+    #auth-section.auth-card-register {
+      padding: 20px 16px 28px !important;
+      border-radius: 14px !important;
+    }
+  }
+
 
 /* ==========================================================================
    INSIGNIA DE SINCRONIZACIÓN EN LA NUBE (WEB / ANDROID / IOS)

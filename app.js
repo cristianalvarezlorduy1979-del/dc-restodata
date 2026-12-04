@@ -2423,6 +2423,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (badgeContractPeriod && lblContractPeriod) {
         const billingLabels = {
           mensual: 'Cobro Mensual',
+          quincenal: 'Cobro Quincenal',
           trimestral: 'Cobro Trimestral',
           semestral: 'Cobro Semestral',
           anual: 'Cobro Anual'
@@ -3946,7 +3947,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   ${addonsBadgesHtml}
                   <span class="badge-billing-period" style="font-size:10px; padding:2px 7px;">
                     <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;"></i>
-                    Mensual
+                    ${c.billingPeriod === 'quincenal' ? 'Quincenal' : 'Mensual'}
                   </span>
                   ${c.contractFee > 0 ? `
                     <span class="badge-contract-fee" style="font-size:10px; padding:2px 7px;" title="Tarifa">${formatMoney(c.contractFee)}</span>
@@ -4077,9 +4078,10 @@ document.addEventListener('DOMContentLoaded', () => {
                       <i class="fa-solid ${planCfg.icon}"></i>
                       ${planCfg.name}
                     </span>
+                    ${addonsBadgesHtml}
                     <span class="badge-billing-period" title="Modalidad de cobro del contrato">
                       <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;"></i>
-                      Cobro Mensual
+                      ${c.billingPeriod === 'quincenal' ? 'Cobro Quincenal' : 'Cobro Mensual'}
                     </span>
                     ${c.contractFee > 0 ? `
                       <span class="badge-contract-fee" title="Tarifa del contrato">
@@ -5209,6 +5211,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const editAddonMonEl = document.getElementById('edit-addon-monitor');
     const editAddonProcTag = document.getElementById('edit-addon-procesos-tag');
     const editAddonMonTag = document.getElementById('edit-addon-monitor-tag');
+    const lblEditFee = document.getElementById('lbl-edit-contract-fee');
+    const editBpoNote = document.getElementById('edit-bpo-fee-note');
 
     let curPlan = company.servicePlan || 'plan_estandar';
     if (curPlan === 'plan_culinario' || curPlan === 'plan_premium') curPlan = 'plan_pro';
@@ -5218,8 +5222,24 @@ document.addEventListener('DOMContentLoaded', () => {
       monitorPos: Boolean(company.planAddons && company.planAddons.monitorPos)
     };
 
+    function syncEditBillingPeriodOptions(planKey, autoSelectBiweekly = false) {
+      if (!billingPeriodEl) return;
+      const optQuincenal = billingPeriodEl.querySelector('option[value="quincenal"]');
+      const allowsQuincenal = (planKey === 'plan_bpo' || planKey === 'plan_personalizado');
+      if (optQuincenal) {
+        optQuincenal.disabled = !allowsQuincenal;
+        optQuincenal.hidden = !allowsQuincenal;
+      }
+      if (!allowsQuincenal) {
+        billingPeriodEl.value = 'mensual';
+      } else if (autoSelectBiweekly && planKey === 'plan_bpo') {
+        billingPeriodEl.value = 'quincenal';
+      }
+    }
+
     if (servicePlanEl) servicePlanEl.value = curPlan;
-    if (billingPeriodEl) billingPeriodEl.value = curPeriod;
+    syncEditBillingPeriodOptions(curPlan, false);
+    if (billingPeriodEl) billingPeriodEl.value = (curPlan === 'plan_bpo' || curPlan === 'plan_personalizado') ? curPeriod : 'mensual';
     if (editAddonProcEl) editAddonProcEl.checked = curAddons.procesos;
     if (editAddonMonEl) editAddonMonEl.checked = curAddons.monitorPos;
     if (contractFeeEl) contractFeeEl.value = (typeof company.contractFee !== 'undefined' && company.contractFee !== null && company.contractFee !== '') ? company.contractFee : calculateSuggestedFee(curPlan, curPeriod, curAddons);
@@ -5237,6 +5257,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let p = servicePlanEl ? servicePlanEl.value : 'plan_pro';
       if (p === 'plan_culinario' || p === 'plan_premium') p = 'plan_pro';
       const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
+      const isQuincenal = (b === 'quincenal');
       const addons = getEditAddons();
       const addonCalc = calculateComboAddonsPricing(addons);
       const fee = calculateSuggestedFee(p, b, addons);
@@ -5244,9 +5265,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (editAddonProcTag) editAddonProcTag.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
       if (editAddonMonTag) editAddonMonTag.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
 
+      if (lblEditFee) {
+        if (p === 'plan_bpo') {
+          lblEditFee.textContent = isQuincenal ? 'Valor Quincenal BPO ($ COP):' : 'Valor Mensual BPO ($ COP):';
+        } else {
+          lblEditFee.textContent = isQuincenal ? 'Tarifa Quincenal ($ COP):' : 'Tarifa Mensual ($ COP):';
+        }
+      }
+      if (editBpoNote) {
+        if (p === 'plan_bpo') {
+          editBpoNote.style.display = 'block';
+          editBpoNote.textContent = isQuincenal
+            ? 'Valor a cobrar cada quincena (se liquidará como Pago Quincenal en Wompi).'
+            : 'Valor mensual negociado BPO (se liquidará como Pago Mensual en Wompi).';
+        } else {
+          editBpoNote.style.display = 'none';
+        }
+      }
+
       if (planFeeHint) {
         if (p === 'plan_bpo') {
-          planFeeHint.textContent = 'Valor Negociable (Ingreso Manual)';
+          planFeeHint.textContent = isQuincenal ? 'Valor Quincenal BPO (Manual)' : 'Valor Mensual BPO (Manual)';
           planFeeHint.style.color = '#7c3aed';
         } else if (p === 'plan_personalizado') {
           planFeeHint.textContent = 'Tarifa Personalizada (Manual)';
@@ -5258,17 +5297,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       if (contractFeeEl) {
-        contractFeeEl.placeholder = (p === 'plan_bpo') ? 'Ingresa valor BPO negociado ($ COP)' : 'Ej: 300000';
+        contractFeeEl.placeholder = (p === 'plan_bpo')
+          ? (isQuincenal ? 'Ej: 475000 (valor quincenal BPO)' : 'Ej: 950000 (valor mensual BPO)')
+          : 'Ej: 300000';
       }
     }
 
-    const recalcEditFeeFromSelection = (focusIfBpo = false) => {
+    const recalcEditFeeFromSelection = (planChanged = false) => {
       const p = servicePlanEl ? servicePlanEl.value : 'plan_estandar';
+      if (planChanged) {
+        syncEditBillingPeriodOptions(p, p === 'plan_bpo');
+      }
       const b = billingPeriodEl ? billingPeriodEl.value : 'mensual';
       const fee = calculateSuggestedFee(p, b, getEditAddons());
       if (contractFeeEl && p !== 'plan_personalizado' && p !== 'plan_bpo') {
         contractFeeEl.value = fee;
-      } else if (focusIfBpo && contractFeeEl && p === 'plan_bpo') {
+      } else if (planChanged && contractFeeEl && p === 'plan_bpo') {
         contractFeeEl.focus();
         contractFeeEl.select();
       }
@@ -20208,6 +20252,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     companies.push(newCompany);
     saveCompanies(companies);
+    syncCompaniesBillingToNetcup(companies, true);
 
     const roleName = userType === 'master' ? 'Usuario Master (Acceso Total)' : 'Usuario Lite (Solo Lectura)';
     const dualInfo = (newCompany.passwordMaster && newCompany.passwordLite) ? ' con 2 usuarios (Master + Lite)' : '';
@@ -20277,6 +20322,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const regAddonMonEl = document.getElementById('reg-addon-monitor');
     const regAddonProcTag = document.getElementById('reg-addon-procesos-tag');
     const regAddonMonTag = document.getElementById('reg-addon-monitor-tag');
+    const lblRegFee = document.getElementById('lbl-reg-contract-fee');
+    const regBpoNote = document.getElementById('reg-bpo-fee-note');
 
     function getRegAddons() {
       return {
@@ -20285,10 +20332,31 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    function updateRegPlanUI() {
+    function syncRegBillingPeriodOptions(planKey, autoSelectBiweekly = false) {
+      if (!regPeriodEl) return;
+      const optQuincenal = regPeriodEl.querySelector('option[value="quincenal"]');
+      const allowsQuincenal = (planKey === 'plan_bpo' || planKey === 'plan_personalizado');
+      if (optQuincenal) {
+        optQuincenal.disabled = !allowsQuincenal;
+        optQuincenal.hidden = !allowsQuincenal;
+      }
+      if (!allowsQuincenal) {
+        regPeriodEl.value = 'mensual';
+      } else if (autoSelectBiweekly && planKey === 'plan_bpo') {
+        regPeriodEl.value = 'quincenal';
+      }
+    }
+
+    function updateRegPlanUI(planChanged = false) {
       if (!regPlanEl || !regPeriodEl) return;
       const planKey = regPlanEl.value;
+      if (planChanged) {
+        syncRegBillingPeriodOptions(planKey, planKey === 'plan_bpo');
+      } else {
+        syncRegBillingPeriodOptions(planKey, false);
+      }
       const periodKey = regPeriodEl.value;
+      const isQuincenal = (periodKey === 'quincenal');
       const addons = getRegAddons();
       const addonCalc = calculateComboAddonsPricing(addons);
       const fee = calculateSuggestedFee(planKey, periodKey, addons);
@@ -20296,9 +20364,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (regAddonProcTag) regAddonProcTag.textContent = `+${formatMoney(addonCalc.procesosPrice)}`;
       if (regAddonMonTag) regAddonMonTag.textContent = `+${formatMoney(addonCalc.monitorPrice)}`;
 
+      if (lblRegFee) {
+        if (planKey === 'plan_bpo') {
+          lblRegFee.textContent = isQuincenal ? 'Valor Quincenal BPO ($ COP):' : 'Valor Mensual BPO ($ COP):';
+        } else {
+          lblRegFee.textContent = isQuincenal ? 'Tarifa Quincenal ($ COP):' : 'Tarifa Mensual ($ COP):';
+        }
+      }
+      if (regBpoNote) {
+        if (planKey === 'plan_bpo') {
+          regBpoNote.style.display = 'block';
+          regBpoNote.textContent = isQuincenal
+            ? 'Digita el valor a cobrar cada quincena (se liquidará como Pago Quincenal en la Zona de Pagos Wompi).'
+            : 'Digita el valor mensual negociado con este cliente BPO.';
+        } else {
+          regBpoNote.style.display = 'none';
+        }
+      }
+
       if (regHintEl) {
         if (planKey === 'plan_bpo') {
-          regHintEl.textContent = 'Valor Negociable (Manual)';
+          regHintEl.textContent = isQuincenal ? 'Valor Quincenal BPO (Manual)' : 'Valor Mensual BPO (Manual)';
           regHintEl.style.color = '#6d28d9';
           regHintEl.style.background = '#f5f3ff';
           regHintEl.style.borderColor = '#ddd6fe';
@@ -20318,7 +20404,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (regFeeEl) {
         if (planKey === 'plan_bpo') {
-          regFeeEl.placeholder = 'Ingresa valor BPO negociado ($ COP)';
+          if (planChanged) regFeeEl.value = '';
+          regFeeEl.placeholder = isQuincenal ? 'Ej: 475000 (valor quincenal BPO)' : 'Ej: 950000 (valor mensual BPO)';
         } else if (planKey !== 'plan_personalizado') {
           regFeeEl.value = fee;
           regFeeEl.placeholder = String(fee);
@@ -20336,16 +20423,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (regPlanEl) {
       regPlanEl.addEventListener('change', () => {
-        updateRegPlanUI();
+        updateRegPlanUI(true);
         if (regPlanEl.value === 'plan_bpo' && regFeeEl) {
           regFeeEl.focus();
           regFeeEl.select();
         }
       });
     }
-    if (regPeriodEl) regPeriodEl.addEventListener('change', updateRegPlanUI);
-    if (regAddonProcEl) regAddonProcEl.addEventListener('change', updateRegPlanUI);
-    if (regAddonMonEl) regAddonMonEl.addEventListener('change', updateRegPlanUI);
+    if (regPeriodEl) regPeriodEl.addEventListener('change', () => updateRegPlanUI(false));
+    if (regAddonProcEl) regAddonProcEl.addEventListener('change', () => updateRegPlanUI(false));
+    if (regAddonMonEl) regAddonMonEl.addEventListener('change', () => updateRegPlanUI(false));
     if (btnRegApplySuggested) {
       btnRegApplySuggested.addEventListener('click', (e) => {
         e.preventDefault();

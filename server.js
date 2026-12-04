@@ -305,16 +305,18 @@ function formatBillingClientPayload(comp) {
   const addonsSuffix = addonNames.length > 0 ? ` (${addonNames.join(' ')})` : '';
   const monto = Number(comp.contractFee) > 0 ? Number(comp.contractFee) : (planMeta.defaultFee || 300000);
 
+  const isQuincenal = String(comp.billingPeriod || '').toLowerCase() === 'quincenal';
+
   return {
     id: comp.id,
     nit: String(comp.nit || '').trim(),
     nombre: String(comp.companyName || 'Cliente DC RestoData').trim(),
     plataforma: 'DC RestoData',
     plan: planMeta.name + addonsSuffix,
-    tipo: 'mensual',
+    tipo: isQuincenal ? 'quincenal' : 'mensual',
     monto: monto,
-    frecuencia: 'Pago Mensual Acordado',
-    concepto: `Suscripción Mensual DC RestoData — ${planMeta.name}${addonsSuffix}`,
+    frecuencia: isQuincenal ? 'Pago Quincenal Acordado' : 'Pago Mensual Acordado',
+    concepto: `${isQuincenal ? 'Cuota Quincenal' : 'Suscripción Mensual'} DC RestoData — ${planMeta.name}${addonsSuffix}`,
     email: String(comp.email || '').trim(),
     telefono: String(comp.phone || '').trim(),
     fechaCorte: comp.contractExpiryDate || null,
