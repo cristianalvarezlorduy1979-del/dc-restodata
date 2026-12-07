@@ -1279,6 +1279,7 @@
     .icon-procesos { background: #021810; border: 1px solid #00df82; }
     .icon-enrutador { background: #031414; border: 1px solid #14b8a6; }
     .icon-monitor { background: #0c162f; border: 1px solid #38bdf8; }
+    .icon-inventarios { background: #0a1b42; border: 1px solid #38bdf8; }
 
     .platform-info {
       flex: 1;
@@ -2471,7 +2472,7 @@
           <i class="fa-solid fa-fish"></i> Acuicultura & Peces
         </button>
         <button class="filter-btn" onclick="filterCategory('inventarios', this)">
-          <i class="fa-solid fa-industry"></i> Producción en Planta
+          <i class="fa-solid fa-boxes-stacked"></i> Inventarios & Planta
         </button>
         <button class="filter-btn" onclick="filterCategory('logistica', this)">
           <i class="fa-solid fa-truck-fast"></i> Logística & Enrutador
@@ -2557,16 +2558,11 @@
         </div>
         -->
 
-        <!-- 4. DC INVENTARIOS (OCULTO TEMPORALMENTE) -->
-        <!--
+        <!-- 4. DC INVENTARIOS -->
         <div class="platform-card teal-theme" data-category="inventarios gastronomia pos">
           <div class="platform-top">
-            <div class="platform-icon-wrap icon-teal">
-              <i class="fa-solid fa-boxes-stacked"></i>
-            </div>
-            <div class="platform-status" style="background: rgba(20, 184, 166, 0.12); border-color: rgba(20, 184, 166, 0.35); color: #14b8a6;">
-              <span class="status-dot" style="background: #14b8a6; box-shadow: 0 0 8px #14b8a6;"></span>
-              <span>Cloud Activo v1.0</span>
+            <div class="platform-icon-wrap icon-teal" style="background:#0a1b42; border-color:#38bdf8;">
+              <img src="assets/logo-inventarios.png" alt="DC Inventarios" class="platform-logo-img">
             </div>
           </div>
           <h3 class="platform-title">DC Inventarios</h3>
@@ -2581,7 +2577,6 @@
             <li><i class="fa-solid fa-check text-teal"></i> Descargo Automático de Insumos por Ventas POS</li>
           </ul>
         </div>
-        -->
 
         <!-- 5. DC PROCESOS -->
         <div class="platform-card indigo-theme" data-category="inventarios">
@@ -3014,7 +3009,7 @@
                 <option value="DC RestoData">🍽️ DC RestoData (Gastronomía & Costos)</option>
                 <option value="DC Piscícola">🐟 DC Piscícola (Acuicultura & FCR)</option>
                 <!-- <option value="DC RedAvicola">🐔 DC RedAvicola (Galpones & Trazabilidad)</option> -->
-                <!-- <option value="DC Inventarios">📦 DC Inventarios (Kardex Valorizado)</option> -->
+                <option value="DC Inventarios">📦 DC Inventarios (Kardex Valorizado)</option>
                 <option value="DC Procesos">🏭 DC Procesos (Producción en Planta & Mermas)</option>
                 <option value="DC Enrutador">🚚 DC Enrutador (Planificación de Rutas)</option>
                 <!-- <option value="DC Moto Taller">🏍️ DC Moto Taller (Gestión de Taller & Repuestos)</option> -->
@@ -3147,13 +3142,25 @@
             </button>
 
             <!-- 5. Monitor POS -->
-            <button type="button" class="platform-card-btn full-span" onclick="selectPlatform('monitor')">
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('monitor')">
               <div class="platform-icon-circle icon-monitor">
                 <img src="assets/logo-monitor.png?v=2" alt="Monitor POS" class="platform-logo-img">
               </div>
               <div class="platform-info">
                 <div class="platform-name">Monitor POS</div>
                 <div class="platform-sub">Agente POS & Conectividad en Tiempo Real</div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
+            </button>
+
+            <!-- 6. DC Inventarios -->
+            <button type="button" class="platform-card-btn" onclick="selectPlatform('inventarios')">
+              <div class="platform-icon-circle icon-inventarios">
+                <img src="assets/logo-inventarios.png" alt="DC Inventarios" class="platform-logo-img">
+              </div>
+              <div class="platform-info">
+                <div class="platform-name">DC Inventarios</div>
+                <div class="platform-sub">Kardex Valorizado, Costos y Bodegas</div>
               </div>
               <i class="fa-solid fa-arrow-up-right-from-square arrow-indicator"></i>
             </button>
@@ -3589,6 +3596,15 @@
         iconClass: 'fa-solid fa-tower-broadcast',
         themeClass: 'icon-monitor',
         btnClass: 'btn-theme-monitor'
+      },
+      inventarios: {
+        name: 'DC Inventarios',
+        sub: 'Kardex Valorizado, Costos y Bodegas',
+        domain: 'dc-inventarios-pro.web.app',
+        url: 'https://dc-inventarios-pro.web.app',
+        iconClass: 'fa-solid fa-boxes-stacked',
+        themeClass: 'icon-inventarios',
+        btnClass: 'btn-theme-inventarios'
       }
     };
 
