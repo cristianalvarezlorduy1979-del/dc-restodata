@@ -1883,12 +1883,11 @@ document.addEventListener('DOMContentLoaded', () => {
       // Si el panel de selección de empresas master está visible, refrescar
       if (masterCompaniesSection && !masterCompaniesSection.classList.contains('hidden')) {
         renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
-      }
-
-      // Si la Torre de Control está visible en pantalla, refrescar en vivo
-      const panelTower = document.getElementById('master-control-tower-panel');
-      if (panelTower && !panelTower.classList.contains('hidden')) {
-        renderControlTower();
+        const panelTerminated = document.getElementById('master-terminated-panel');
+        if (panelTerminated && !panelTerminated.classList.contains('hidden')) {
+          const searchTermEl = document.getElementById('input-search-terminated');
+          renderTerminatedCompaniesPanel(searchTermEl ? searchTermEl.value : '');
+        }
       }
 
     } catch (err) {
@@ -3720,25 +3719,185 @@ document.addEventListener('DOMContentLoaded', () => {
   let towerSearchQuery = '';
 
   function switchMasterSubView(subview) {
-    masterActiveSubView = subview;
+    const normalized = (subview === 'terminated' || subview === 'tower') ? 'terminated' : 'directory';
+    masterActiveSubView = normalized;
     const tabDir = document.getElementById('tab-master-directory');
-    const tabTower = document.getElementById('tab-master-control-tower');
+    const tabTerm = document.getElementById('tab-master-terminated');
     const panelDir = document.getElementById('master-directory-panel');
-    const panelTower = document.getElementById('master-control-tower-panel');
+    const panelTerm = document.getElementById('master-terminated-panel');
 
-    if (subview === 'tower') {
+    if (normalized === 'terminated') {
       if (tabDir) tabDir.classList.remove('active');
-      if (tabTower) tabTower.classList.add('active');
+      if (tabTerm) tabTerm.classList.add('active');
       if (panelDir) panelDir.classList.add('hidden');
-      if (panelTower) panelTower.classList.remove('hidden');
-      renderControlTower();
+      if (panelTerm) panelTerm.classList.remove('hidden');
+      const searchTermEl = document.getElementById('input-search-terminated');
+      renderTerminatedCompaniesPanel(searchTermEl ? searchTermEl.value : '');
     } else {
-      if (tabTower) tabTower.classList.remove('active');
+      if (tabTerm) tabTerm.classList.remove('active');
       if (tabDir) tabDir.classList.add('active');
-      if (panelTower) panelTower.classList.add('hidden');
+      if (panelTerm) panelTerm.classList.add('hidden');
       if (panelDir) panelDir.classList.remove('hidden');
       renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
     }
+  }
+
+  async function downloadTerminatedCompanyBackup(company) {
+    if (!company || !company.id) return;
+    showToast(`Preparando respaldo completo de "${company.companyName}"...`, 'info');
+    try {
+      const exportPayload = JSON.parse(JSON.stringify(company));
+      if (!exportPayload.periods) exportPayload.periods = {};
+      if (firestoreDb) {
+        try {
+          const snap = await firestoreDb.collection('companies').doc(company.id).collection('periods').get();
+          snap.forEach(doc => {
+            exportPayload.periods[doc.id] = doc.data();
+          });
+        } catch (errFs) {
+          console.warn('Aviso descargando períodos desde Firestore para respaldo:', errFs);
+        }
+      }
+      exportPayload._backupExportedAt = new Date().toISOString();
+      exportPayload._backupSource = 'DC RestoData — Archivo Histórico de Contratos Terminados';
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = String(company.companyName || company.id).replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Respaldo_BD_${safeName}_${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Respaldo de base de datos de "${company.companyName}" descargado con éxito.`, 'success');
+    } catch (err) {
+      console.error('Error descargando respaldo de empresa terminada:', err);
+      showToast('No se pudo generar el respaldo JSON de esta empresa.', 'error');
+    }
+  }
+
+  function renderTerminatedCompaniesPanel(filterText = '') {
+    const container = document.getElementById('master-terminated-grid');
+    if (!container) return;
+    const companies = getCompanies();
+    const terminatedAll = companies.filter(c => (c.status || 'activa') === 'terminada');
+    const query = (filterText || '').trim().toLowerCase();
+
+    const countBadgeTab = document.getElementById('count-terminated-companies');
+    if (countBadgeTab) countBadgeTab.textContent = terminatedAll.length;
+
+    const filtered = terminatedAll.filter(c => {
+      if (!query) return true;
+      const name = (c.companyName || '').toLowerCase();
+      const nit = (c.nit || '').toLowerCase();
+      const email = (c.email || '').toLowerCase();
+      return name.includes(query) || nit.includes(query) || email.includes(query);
+    });
+
+    const headerBadge = document.getElementById('terminated-companies-count-badge');
+    if (headerBadge) {
+      headerBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Archivada' : 'Archivadas'}`;
+    }
+
+    container.innerHTML = '';
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: #64748b; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 16px;">
+          <i class="fa-solid fa-box-archive" style="font-size: 2.6rem; color: #94a3b8; margin-bottom: 12px; display: block;"></i>
+          <strong style="font-size: 1.08rem; color: #1e293b;">${terminatedAll.length === 0 ? 'No hay empresas con contrato terminado' : 'Sin coincidencias para tu búsqueda'}</strong>
+          <p style="margin-top: 8px; font-size: 0.88rem; color: #64748b; max-width: 520px; margin-left: auto; margin-right: auto;">
+            ${terminatedAll.length === 0
+              ? 'Cuando finalices el contrato de un cliente (usando el botón <strong>Terminar</strong> en el Directorio o cambiando su estado a <strong>Contrato Terminado</strong>), aparecerá automáticamente aquí con toda su base de datos histórica protegida.'
+              : 'Intenta con otro nombre, NIT o correo electrónico.'}
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach(c => {
+      const planKey = ((c.servicePlan === 'plan_culinario' || c.servicePlan === 'plan_premium') ? 'plan_pro' : (c.servicePlan || 'plan_estandar'));
+      const planCfg = (typeof SERVICE_PLANS_CONFIG !== 'undefined' && SERVICE_PLANS_CONFIG[planKey])
+        ? SERVICE_PLANS_CONFIG[planKey]
+        : { name: 'Plan Estándar', icon: 'fa-layer-group', color: '#0284c7', bg: '#f0f9ff', border: '#bae6fd' };
+      const periodKeys = c.periods ? Object.keys(c.periods).sort() : [];
+      const periodsCount = periodKeys.length;
+      const lastPeriod = periodKeys.length > 0 ? periodKeys[periodKeys.length - 1] : (c.selectedPeriod || '—');
+      const termDate = c.terminatedAt || c.contractExpiryDate || '—';
+
+      const row = document.createElement('div');
+      row.className = 'company-row-master is-terminated';
+      row.style.cssText = 'border-left: 4px solid #64748b; background: #ffffff;';
+      row.innerHTML = `
+        <div class="company-row-main">
+          <div class="company-row-icon" style="background: #f1f5f9; color: #475569;">
+            <i class="fa-solid fa-box-archive"></i>
+          </div>
+          <div class="company-row-info">
+            <div class="company-row-name">
+              <span>${c.companyName}</span>
+              <span class="badge-status-contract terminated" style="font-size:10px; padding:2px 8px;">
+                <i class="fa-solid fa-database"></i> Contrato Terminado (Archivo)
+              </span>
+              <span class="badge-service-plan" style="font-size:10px; padding:2px 7px; border-radius:12px; background:${planCfg.bg}; color:${planCfg.color}; border:1px solid ${planCfg.border};">
+                <i class="fa-solid ${planCfg.icon}"></i> ${planCfg.name}
+              </span>
+              <span style="font-size:10px; padding:2px 7px; border-radius:12px; background:#f1f5f9; color:#334155; font-weight:700;">
+                <i class="fa-regular fa-calendar-xmark"></i> Fin: ${termDate}
+              </span>
+            </div>
+            <div class="company-row-meta-line">
+              <span class="company-row-meta-item"><i class="fa-solid fa-id-card text-muted"></i> NIT: <strong>${c.nit || '—'}</strong></span>
+              <span class="company-row-meta-item"><i class="fa-solid fa-envelope text-muted"></i> <strong>${c.email || '—'}</strong></span>
+              ${c.phone ? `<span class="company-row-meta-item"><i class="fa-solid fa-phone text-muted"></i> ${c.phone}</span>` : ''}
+              <span class="company-row-meta-item"><i class="fa-solid fa-layer-group text-muted"></i> Períodos BD: <strong>${periodsCount > 0 ? `${periodsCount} (${lastPeriod})` : lastPeriod}</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="company-row-actions" style="flex-wrap: wrap; gap: 6px;">
+          <button type="button" class="btn btn-xs btn-primary btn-open-terminated-db" title="Abrir y consultar toda la base de datos histórica de esta empresa">
+            <i class="fa-solid fa-folder-open"></i> <span>Consultar BD</span>
+          </button>
+          <button type="button" class="btn btn-xs btn-outline-primary btn-backup-terminated-db" title="Descargar respaldo completo de su base de datos en formato JSON">
+            <i class="fa-solid fa-download"></i> <span>Respaldo JSON</span>
+          </button>
+          <button type="button" class="btn btn-xs btn-outline-success btn-reactivate-terminated" title="Reactivar contrato y devolver al Directorio de Empresas">
+            <i class="fa-solid fa-rotate-left"></i> <span>Reactivar</span>
+          </button>
+          <button type="button" class="btn btn-xs btn-outline-secondary btn-edit-terminated" title="Editar información o notas de contrato">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button type="button" class="btn btn-xs btn-outline-danger btn-delete-terminated" title="Eliminar empresa definitivamente">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `;
+
+      row.querySelector('.btn-open-terminated-db').addEventListener('click', () => {
+        showDashboard(c, 'master');
+      });
+      row.querySelector('.btn-backup-terminated-db').addEventListener('click', () => {
+        downloadTerminatedCompanyBackup(c);
+      });
+      row.querySelector('.btn-reactivate-terminated').addEventListener('click', () => {
+        if (confirm(`¿Deseas reactivar el contrato de "${c.companyName}" y devolverla al Directorio de Empresas activas?`)) {
+          updateCompanyStatus(c.id, 'activa');
+        }
+      });
+      row.querySelector('.btn-edit-terminated').addEventListener('click', () => {
+        openEditCompanyModal(c);
+      });
+      row.querySelector('.btn-delete-terminated').addEventListener('click', () => {
+        if (confirm(`¿Estás seguro de eliminar DEFINITIVAMENTE a "${c.companyName}" y perder su archivo histórico? Te recomendamos descargar primero el Respaldo JSON.`)) {
+          deleteCompany(c.id, c.companyName);
+        }
+      });
+
+      container.appendChild(row);
+    });
   }
 
   function showMasterCompaniesView() {
@@ -3775,8 +3934,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const companies = getCompanies();
     const query = (filterText || '').trim().toLowerCase();
 
-    // Actualizar contadores de las píldoras de filtro
-    const totalAll = companies.length;
+    // Actualizar contadores de las píldoras de filtro (Directorio solo muestra empresas activas; Terminadas van a su pestaña dedicada)
     let totalActive = 0;
     let totalWarning = 0;
     let totalGrace = 0;
@@ -3795,13 +3953,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    const totalOperative = companies.length - totalTerminated;
     const countAllEl = document.getElementById('count-all-companies');
     const countActiveEl = document.getElementById('count-active-companies');
     const countWarningEl = document.getElementById('count-warning-companies');
     const countGraceEl = document.getElementById('count-grace-companies');
     const countBlockedEl = document.getElementById('count-blocked-companies');
     const countTerminatedEl = document.getElementById('count-terminated-companies');
-    if (countAllEl) countAllEl.textContent = totalAll;
+    if (countAllEl) countAllEl.textContent = totalOperative;
     if (countActiveEl) countActiveEl.textContent = totalActive;
     if (countWarningEl) countWarningEl.textContent = totalWarning;
     if (countGraceEl) countGraceEl.textContent = totalGrace;
@@ -3810,13 +3969,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const filtered = companies.filter(c => {
       const isTerm = ((c.status || 'activa') === 'terminada');
+      if (isTerm) return false; // Las terminadas se gestionan en la pestaña "Contratos Terminados"
       const sub = getCompanySubscriptionStatus(c);
       if (masterCompanyStatusFilter !== 'all') {
-        if (masterCompanyStatusFilter === 'terminada') {
-          if (!isTerm) return false;
-        } else if (isTerm) {
-          return false;
-        } else if (masterCompanyStatusFilter === 'activa') {
+        if (masterCompanyStatusFilter === 'activa') {
           if (sub.status !== 'activa') return false;
         } else if (masterCompanyStatusFilter === 'por_vencer') {
           if (sub.status !== 'por_vencer') return false;
@@ -3834,7 +3990,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (masterCompaniesCountBadge) {
-      masterCompaniesCountBadge.textContent = `${filtered.length} de ${companies.length} Empresas`;
+      masterCompaniesCountBadge.textContent = `${filtered.length} de ${totalOperative} Empresas Activas`;
     }
 
     masterCompaniesGrid.innerHTML = '';
@@ -5437,6 +5593,11 @@ document.addEventListener('DOMContentLoaded', () => {
       comp.planAddons = editPlanAddons;
       comp.billingPeriod = billingPeriod;
       comp.contractFee = contractFee;
+      if (status === 'terminada' && !comp.terminatedAt) {
+        comp.terminatedAt = new Date().toISOString().slice(0, 10);
+      } else if (status !== 'terminada') {
+        comp.terminatedAt = null;
+      }
       comp.billingDay = billingDay;
       if (contractExpiryDate) comp.contractExpiryDate = contractExpiryDate;
       comp.contractNotes = contractNotes;
@@ -5525,6 +5686,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       closeEditCompanyModal();
       renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
+      const searchTermElEdit = document.getElementById('input-search-terminated');
+      renderTerminatedCompaniesPanel(searchTermElEdit ? searchTermElEdit.value : '');
       showToast(`¡Empresa "${companyName}" actualizada exitosamente!`, 'success');
     });
   }
@@ -5599,14 +5762,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const companies = getCompanies();
     const comp = companies.find(c => c.id === companyId);
     if (!comp) return;
+    const nowTs = Date.now();
     comp.status = newStatus;
+    comp.terminatedAt = (newStatus === 'terminada') ? new Date().toISOString().slice(0, 10) : null;
+    comp._updatedAt = nowTs;
+    comp._localEditAt = nowTs;
     saveCompanies(companies);
+    syncCompaniesBillingToNetcup(companies, true);
+    if (firestoreDb && comp.id) {
+      firestoreDb.collection('companies').doc(comp.id).set({
+        status: newStatus,
+        terminatedAt: comp.terminatedAt,
+        _updatedAt: nowTs,
+        _syncedAt: nowTs
+      }, { merge: true }).catch(() => {});
+    }
     if (currentCompany && currentCompany.id === companyId) {
       currentCompany.status = newStatus;
+      currentCompany.terminatedAt = comp.terminatedAt;
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ company: currentCompany, role: currentUserRole }));
     }
     renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
-    showToast(`El estado de "${comp.companyName}" ahora es: ${newStatus === 'terminada' ? 'Contrato Terminado' : 'Activa'}.`, 'info');
+    const searchTermEl = document.getElementById('input-search-terminated');
+    renderTerminatedCompaniesPanel(searchTermEl ? searchTermEl.value : '');
+    showToast(
+      newStatus === 'terminada'
+        ? `"${comp.companyName}" fue trasladada a Contratos Terminados. Su base de datos queda resguardada en el archivo histórico.`
+        : `"${comp.companyName}" fue reactivada y devuelta al Directorio de Empresas.`,
+      newStatus === 'terminada' ? 'info' : 'success'
+    );
   }
 
   function deleteCompany(companyId, companyName) {
@@ -5650,6 +5834,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderMasterCompaniesGrid(inputSearchCompanies ? inputSearchCompanies.value : '');
+    const searchTermDel = document.getElementById('input-search-terminated');
+    renderTerminatedCompaniesPanel(searchTermDel ? searchTermDel.value : '');
     showToast(`Empresa "${companyName || companyId}" eliminada permanentemente del sistema.`, 'success');
   }
 
@@ -20581,7 +20767,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // EVENTOS DE LA TORRE DE CONTROL MULTI-EMPRESA
+  // EVENTOS DEL ARCHIVO HISTÓRICO DE CONTRATOS TERMINADOS (PANEL MASTER)
   // ==========================================================================
   const tabMasterDirectory = document.getElementById('tab-master-directory');
   if (tabMasterDirectory) {
@@ -20590,49 +20776,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const tabMasterControlTower = document.getElementById('tab-master-control-tower');
-  if (tabMasterControlTower) {
-    tabMasterControlTower.addEventListener('click', () => {
-      switchMasterSubView('tower');
+  const tabMasterTerminated = document.getElementById('tab-master-terminated');
+  if (tabMasterTerminated) {
+    tabMasterTerminated.addEventListener('click', () => {
+      switchMasterSubView('terminated');
     });
   }
 
-  const selectTowerPeriod = document.getElementById('select-tower-period');
-  if (selectTowerPeriod) {
-    selectTowerPeriod.addEventListener('change', (e) => {
-      towerSelectedPeriod = e.target.value;
-      renderControlTower();
+  const inputSearchTerminated = document.getElementById('input-search-terminated');
+  if (inputSearchTerminated) {
+    inputSearchTerminated.addEventListener('input', (e) => {
+      renderTerminatedCompaniesPanel(e.target.value);
     });
   }
 
-  const selectTowerStatus = document.getElementById('select-tower-status');
-  if (selectTowerStatus) {
-    selectTowerStatus.addEventListener('change', (e) => {
-      towerStatusFilter = e.target.value;
-      renderControlTower();
-    });
-  }
-
-  const inputSearchTower = document.getElementById('input-search-tower');
-  if (inputSearchTower) {
-    inputSearchTower.addEventListener('input', (e) => {
-      towerSearchQuery = e.target.value;
-      renderControlTower();
-    });
-  }
-
-  const btnExportTowerExcel = document.getElementById('btn-export-tower-excel');
-  if (btnExportTowerExcel) {
-    btnExportTowerExcel.addEventListener('click', () => {
-      exportControlTowerToExcel();
-    });
-  }
-
-  const btnRefreshTower = document.getElementById('btn-refresh-tower');
-  if (btnRefreshTower) {
-    btnRefreshTower.addEventListener('click', () => {
-      renderControlTower();
-      showToast('Torre de Control Multi-Empresa actualizada.', 'info');
+  const btnRefreshTerminated = document.getElementById('btn-refresh-terminated');
+  if (btnRefreshTerminated) {
+    btnRefreshTerminated.addEventListener('click', () => {
+      renderTerminatedCompaniesPanel(inputSearchTerminated ? inputSearchTerminated.value : '');
+      showToast('Archivo de contratos terminados actualizado.', 'info');
     });
   }
 

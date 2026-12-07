@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.7">
+  <link rel="stylesheet" href="styles.css?v=1.1.8">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -659,20 +659,22 @@
         </div>
       </header>
 
-      <!-- Selector de Sub-Vistas Master: Directorio vs Torre de Control -->
+      <!-- Selector de Sub-Vistas Master: Directorio Activo vs Archivo de Contratos Terminados -->
       <div class="master-subview-nav">
         <button type="button" id="tab-master-directory" class="master-nav-tab active">
           <i class="fa-solid fa-address-book"></i>
           <span>Directorio de Empresas</span>
         </button>
-        <button type="button" id="tab-master-control-tower" class="master-nav-tab">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Torre de Control Multi-Empresa</span>
-          <span class="nav-tag-live"><i class="fa-solid fa-bolt"></i> Consolidado</span>
+        <button type="button" id="tab-master-terminated" class="master-nav-tab">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>Contratos Terminados</span>
+          <span class="nav-tag-live" id="tab-terminated-count-badge" style="background: #334155; color: #f8fafc;">
+            <i class="fa-solid fa-database"></i> <span id="count-terminated-companies">0</span> Archivo
+          </span>
         </button>
       </div>
 
-      <!-- VISTA 1: DIRECTORIO DE EMPRESAS (Tarjetas individuales) -->
+      <!-- VISTA 1: DIRECTORIO DE EMPRESAS ACTIVAS (Tarjetas individuales) -->
       <div id="master-directory-panel" class="master-subview-panel">
         <div class="master-companies-toolbar">
           <div class="master-search-wrap">
@@ -681,7 +683,7 @@
           </div>
           <div class="company-status-filter-pills" id="company-status-filters">
             <button type="button" class="status-filter-pill active" data-filter="all">
-              <span>Todas</span> <span class="pill-count" id="count-all-companies">0</span>
+              <span>Todas Activas</span> <span class="pill-count" id="count-all-companies">0</span>
             </button>
             <button type="button" class="status-filter-pill" data-filter="activa" title="Empresas con mensualidad al día">
               <i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <span>Al Día</span> <span class="pill-count" id="count-active-companies">0</span>
@@ -694,9 +696,6 @@
             </button>
             <button type="button" class="status-filter-pill" data-filter="bloqueada" title="Superaron los 5 días de gracia sin pagar">
               <i class="fa-solid fa-lock" style="color:#dc2626;"></i> <span>Bloqueadas</span> <span class="pill-count" id="count-blocked-companies">0</span>
-            </button>
-            <button type="button" class="status-filter-pill" data-filter="terminada" title="Contratos finalizados o archivados">
-              <i class="fa-solid fa-box-archive" style="color:#64748b;"></i> <span>Terminadas</span> <span class="pill-count" id="count-terminated-companies">0</span>
             </button>
           </div>
           <div class="view-mode-toggle" id="companies-view-toggle">
@@ -714,160 +713,42 @@
         </div>
 
         <div id="master-companies-grid" class="master-companies-grid">
-          <!-- Renderizado dinámico de tarjetas de empresas -->
+          <!-- Renderizado dinámico de tarjetas de empresas activas -->
         </div>
       </div>
 
-      <!-- VISTA 2: TORRE DE CONTROL MULTI-EMPRESA (Tablero Centralizado) -->
-      <div id="master-control-tower-panel" class="master-subview-panel hidden">
-        <!-- Barra de Controles y Filtros -->
-        <div class="tower-toolbar">
-          <div class="tower-toolbar-left">
-            <div class="tower-control-group">
-              <label for="select-tower-period"><i class="fa-solid fa-calendar-check text-gold"></i> Período a Analizar:</label>
-              <select id="select-tower-period" class="tower-select">
-                <option value="latest">📌 Último Período con Datos de Cada Empresa</option>
-              </select>
+      <!-- VISTA 2: CONTRATOS TERMINADOS / ARCHIVO HISTÓRICO DE BASES DE DATOS -->
+      <div id="master-terminated-panel" class="master-subview-panel hidden">
+        <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: #1e293b; color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+              <i class="fa-solid fa-database"></i>
             </div>
-            <div class="tower-control-group">
-              <label for="select-tower-status"><i class="fa-solid fa-filter"></i> Estado:</label>
-              <select id="select-tower-status" class="tower-select">
-                <option value="all">Todas las Empresas</option>
-                <option value="activa">Solo Activas</option>
-                <option value="terminada">Contrato Terminado</option>
-              </select>
+            <div>
+              <h3 style="margin: 0 0 3px 0; font-size: 1.05rem; font-weight: 800; color: #0f172a;">
+                Archivo Histórico — Empresas con Contrato Terminado
+              </h3>
+              <p style="margin: 0; font-size: 0.84rem; color: #475569; line-height: 1.4;">
+                Aquí se conservan intactas las bases de datos de los clientes que finalizaron contrato. Puedes abrir sus reportes históricos, descargar un respaldo completo (.json) o reactivar su contrato en cualquier momento.
+              </p>
             </div>
           </div>
-
-          <div class="tower-toolbar-right">
-            <div class="tower-search-wrap">
-              <i class="fa-solid fa-magnifying-glass search-icon"></i>
-              <input type="text" id="input-search-tower" placeholder="Filtrar por empresa o NIT..." class="search-input">
-            </div>
-            <button type="button" id="btn-export-tower-excel" class="btn btn-sm btn-success tower-btn" title="Descargar reporte consolidado en Microsoft Excel (.xlsx)">
-              <i class="fa-solid fa-file-excel"></i>
-              <span>Exportar Excel</span>
-            </button>
-            <button type="button" id="btn-refresh-tower" class="btn btn-sm btn-outline-secondary tower-btn" title="Recalcular métricas de todas las empresas">
-              <i class="fa-solid fa-arrows-rotate"></i>
-              <span>Actualizar</span>
-            </button>
-          </div>
+          <span id="terminated-companies-count-badge" class="badge-count" style="background: #1e293b; color: #ffffff; padding: 6px 14px; border-radius: 20px; font-weight: 700;">0 Archivadas</span>
         </div>
 
-        <!-- KPIs Globales Consolidados -->
-        <div class="tower-kpis-grid">
-          <div class="tower-kpi-card">
-            <div class="tower-kpi-icon icon-teal">
-              <i class="fa-solid fa-building-circle-check"></i>
-            </div>
-            <div class="tower-kpi-content">
-              <span class="tower-kpi-label">Empresas en Portafolio</span>
-              <div class="tower-kpi-val" id="tower-kpi-companies">0</div>
-              <span class="tower-kpi-desc" id="tower-kpi-companies-sub">0 con datos en el período</span>
-            </div>
+        <div class="master-companies-toolbar" style="margin-bottom: 16px;">
+          <div class="master-search-wrap" style="flex: 1; max-width: 440px;">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="input-search-terminated" placeholder="Buscar empresa terminada por nombre, NIT o correo..." class="search-input">
           </div>
-
-          <div class="tower-kpi-card">
-            <div class="tower-kpi-icon icon-gold">
-              <i class="fa-solid fa-cash-register"></i>
-            </div>
-            <div class="tower-kpi-content">
-              <span class="tower-kpi-label">Facturación Total Portafolio</span>
-              <div class="tower-kpi-val" id="tower-kpi-sales">$0</div>
-              <span class="tower-kpi-desc" id="tower-kpi-sales-sub">Ingresos operacionales</span>
-            </div>
-          </div>
-
-          <div class="tower-kpi-card">
-            <div class="tower-kpi-icon icon-amber">
-              <i class="fa-solid fa-utensils"></i>
-            </div>
-            <div class="tower-kpi-content">
-              <span class="tower-kpi-label">Costo Alimentos (COGS Ponderado)</span>
-              <div class="tower-kpi-val" id="tower-kpi-cogs">0.0%</div>
-              <span class="tower-kpi-desc" id="tower-kpi-cogs-sub">$0 en compras / receta</span>
-            </div>
-          </div>
-
-          <div class="tower-kpi-card">
-            <div class="tower-kpi-icon icon-navy">
-              <i class="fa-solid fa-people-roof"></i>
-            </div>
-            <div class="tower-kpi-content">
-              <span class="tower-kpi-label">Nómina + Gastos Operativos</span>
-              <div class="tower-kpi-val" id="tower-kpi-opex">0.0%</div>
-              <span class="tower-kpi-desc" id="tower-kpi-opex-sub">$0 costo operativo</span>
-            </div>
-          </div>
-
-          <div class="tower-kpi-card highlight-card">
-            <div class="tower-kpi-icon icon-emerald">
-              <i class="fa-solid fa-chart-pie"></i>
-            </div>
-            <div class="tower-kpi-content">
-              <span class="tower-kpi-label">Utilidad Neta Consolidada</span>
-              <div class="tower-kpi-val" id="tower-kpi-net">$0</div>
-              <span class="tower-kpi-desc" id="tower-kpi-net-margin">Margen Neto: 0.0%</span>
-            </div>
-          </div>
+          <button type="button" id="btn-refresh-terminated" class="btn btn-sm btn-outline-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Actualizar Archivo</span>
+          </button>
         </div>
 
-        <!-- Semáforo de Salud Operativa y Financiera -->
-        <div class="tower-health-banner" id="tower-health-banner">
-          <div class="health-summary-title">
-            <i class="fa-solid fa-shield-heart text-gold"></i>
-            <strong>Semáforo de Salud del Portafolio:</strong>
-          </div>
-          <div class="health-summary-badges">
-            <span class="health-summary-chip chip-healthy" title="Restaurantes con margen neto saludable igual o superior al 15%"><i class="fa-solid fa-circle-check"></i> <strong id="chip-count-healthy">0</strong> Saludables (≥15%)</span>
-            <span class="health-summary-chip chip-caution" title="Restaurantes con margen positivo pero ajustado entre 0% y 15%"><i class="fa-solid fa-triangle-exclamation"></i> <strong id="chip-count-caution">0</strong> Margen Ajustado (0-15%)</span>
-            <span class="health-summary-chip chip-warning" title="Restaurantes donde el costo de insumos supera el 42% de la venta"><i class="fa-solid fa-fire-burner"></i> <strong id="chip-count-warning">0</strong> Costo Alto (>42%)</span>
-            <span class="health-summary-chip chip-critical" title="Restaurantes operando con resultado operativo en pérdida"><i class="fa-solid fa-circle-xmark"></i> <strong id="chip-count-critical">0</strong> En Pérdida (&lt;0%)</span>
-            <span class="health-summary-chip chip-empty" title="Empresas registradas que aún no han subido datos"><i class="fa-solid fa-clock"></i> <strong id="chip-count-empty">0</strong> Sin Datos</span>
-          </div>
-        </div>
-
-        <!-- Tabla Ejecutiva Multi-Empresa -->
-        <div class="tower-table-card">
-          <div class="tower-table-wrapper">
-            <table class="tower-table" id="tower-table">
-              <colgroup>
-                <col style="width: 15%;">
-                <col style="width: 6.5%;">
-                <col style="width: 9.5%;">
-                <col style="width: 9.5%;">
-                <col style="width: 8.5%;">
-                <col style="width: 8.5%;">
-                <col style="width: 9.5%;">
-                <col style="width: 5.5%;">
-                <col style="width: 8.5%;">
-                <col style="width: 11.5%;">
-                <col style="width: 7.5%;">
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Empresa / Restaurante</th>
-                  <th>Período</th>
-                  <th class="text-right">Ventas Totales</th>
-                  <th class="text-right">Costo Receta (COGS)</th>
-                  <th class="text-right">Nómina</th>
-                  <th class="text-right">Gastos Operativos</th>
-                  <th class="text-right">Utilidad Neta</th>
-                  <th class="text-center">Margen %</th>
-                  <th class="text-right">Punto Equilibrio</th>
-                  <th class="text-center">Salud Operativa</th>
-                  <th class="text-center">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="tower-table-body">
-                <!-- Se inyecta dinámicamente -->
-              </tbody>
-              <tfoot id="tower-table-footer">
-                <!-- Totales ponderados consolidados -->
-              </tfoot>
-            </table>
-          </div>
+        <div id="master-terminated-grid" class="master-companies-grid is-list-view">
+          <!-- Renderizado dinámico de empresas con contrato terminado -->
         </div>
       </div>
     </section>
@@ -6019,7 +5900,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.1.7"></script>
+  <script src="app.js?v=1.1.8"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6031,7 +5912,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.1.7').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.1.8').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
