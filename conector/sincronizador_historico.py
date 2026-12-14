@@ -12,6 +12,7 @@ import urllib.request
 import urllib.error
 import datetime
 from pathlib import Path
+import queries_sr11 as queries
 
 # Configurar codificaciÃ³n segura de consola en Windows
 if hasattr(sys.stdout, 'reconfigure'):
@@ -220,6 +221,95 @@ def subir_compras_a_netcup(netcup_url, empresa_id, period_key, suppliers_list, s
                 return True
     except Exception as e:
         print(f" [Netcup Aviso: {e}]", end="", flush=True)
+        return False
+
+
+def extraer_recetas_sql(conn):
+    rows = []
+    try:
+        rows = ejecutar_query(conn, queries.QUERY_RECETAS_POS)
+    except Exception:
+        try:
+            rows = ejecutar_query(conn, queries.QUERY_RECETAS_POS_SIMPLE)
+        except Exception as e2:
+            print(f"  [RECETAS AVISO] No se pudieron consultar recetas en SQL Server: {e2}")
+            return []
+
+    if not rows:
+        return []
+
+    recetas_map = {}
+    for r in rows:
+        prod_id = str(r.get("idproducto") or "").strip()
+        prod_name = str(r.get("producto") or "").strip()
+        if not prod_name:
+            continue
+        key = prod_id or prod_name.lower()
+        qty = float(r.get("cantidad") or 0)
+        unit_cost = float(r.get("costo_unitario") or 0)
+        if qty <= 0:
+            continue
+
+        if key not in recetas_map:
+            sale_price = round(float(r.get("precio_venta") or 0))
+            recetas_map[key] = {
+                "id": f"rec_pos_{prod_id or abs(hash(prod_name))}",
+                "posProductId": prod_id,
+                "name": prod_name,
+                "category": str(r.get("categoria") or "General").strip() or "General",
+                "portion": "1 porción",
+                "prepTime": "15 min",
+                "salePrice": sale_price,
+                "suggestedMargin": 68,
+                "notes": "Sincronizada automáticamente desde Soft Restaurant POS.",
+                "source": "pos_connector",
+                "ingredients": []
+            }
+
+        subtotal = round(qty * unit_cost, 2)
+        recetas_map[key]["ingredients"].append({
+            "name": str(r.get("insumo") or "Insumo").strip(),
+            "qty": round(qty, 4),
+            "unit": str(r.get("unidad") or "und").strip().lower(),
+            "unitCost": round(unit_cost, 2),
+            "subtotal": round(subtotal)
+        })
+
+    return [rec for rec in recetas_map.values() if rec["ingredients"]]
+
+
+def subir_recetas_a_netcup(netcup_url, empresa_id, recipes_list, token="dc_restodata_secure_token_2026"):
+    if not recipes_list:
+        return True
+    base_url = (netcup_url or "https://restodata.dcasesoriaslatam.com").rstrip("/")
+    endpoint = f"{base_url}/api/recetas"
+    payload = {
+        "empresa_id": empresa_id,
+        "recipes": recipes_list,
+        "source": "pos_connector",
+        "token": token
+    }
+    try:
+        raw_bytes = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            endpoint,
+            data=raw_bytes,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "DC-Restaurantes-Historical/2.1"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if data.get("success"):
+                print(f"  -> [NETCUP RECETARIO] {data.get('count', len(recipes_list))} fichas técnicas subidas automáticamente al Recetario.")
+                return True
+            else:
+                print(f"  -> [NETCUP RECETARIO AVISO] {data.get('message')}")
+                return False
+    except Exception as e:
+        print(f"  -> [NETCUP RECETARIO AVISO] No se pudieron subir recetas ({e}).")
         return False
 
 
@@ -663,6 +753,10 @@ def sincronizar_historial_completo():
 
         print(f"    -> {len(sales_list)} dias de ventas | {len(payment_methods_list)} cierres pago | {len(compact_mp)} productos | {len(suppliers_m)} compras | {len(staff_lunch_m)} almuerzos | {len(waste_m)} mermas | {len(tips_m)} meseros")
 
+    print("\n  -> Extrayendo catálogo completo de Recetas / Fichas Técnicas desde Soft Restaurant...")
+    recipes_list = extraer_recetas_sql(conn)
+    print(f"    -> {len(recipes_list)} recetas detectadas con ingredientes y costos.")
+
     conn.close()
 
     # [3/3] Subir los periodos procesados a Firestore
@@ -766,6 +860,11 @@ def sincronizar_historial_completo():
                 print(" [OK]")
     except Exception as e:
         print(f" [AVISO: {e}]")
+
+    # Subir catálogo completo de Recetas al Recetario en Netcup VPS
+    if recipes_list:
+        netcup_url = config.get("sincronizacion", {}).get("netcup_api_url", "https://restodata.dcasesoriaslatam.com")
+        subir_recetas_a_netcup(netcup_url, empresa_id, recipes_list)
 
     print("\n" + "="*70)
     print(" [EXITO TOTAL] HISTORIAL COMPLETO SINCRONIZADO CON LA NUBE!")

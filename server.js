@@ -434,6 +434,184 @@ app.get('/api/billing/companies', (req, res) => {
 });
 
 // -----------------------------------------------------------------------------
+// ENDPOINTS DE RECETARIO Y FICHAS TÉCNICAS (SINCRONIZACIÓN AUTOMÁTICA POS -> NETCUP)
+// -----------------------------------------------------------------------------
+function getRecipesFilePath(empresaId) {
+  const safeEmpresa = String(empresaId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  return path.join(DATA_DIR, `_recetas_${safeEmpresa}.json`);
+}
+
+function normalizeRecipeKey(name) {
+  return String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+// POST /api/recetas - Recibe recetas desde Conector_RestoData (POS) o desde la interfaz web
+app.post('/api/recetas', (req, res) => {
+  try {
+    const { empresa_id, recipes, source, token } = req.body || {};
+    if (!empresa_id || !Array.isArray(recipes)) {
+      return res.status(400).json({ success: false, message: 'Se requieren empresa_id y un arreglo recipes' });
+    }
+
+    if (token && token !== CONNECTOR_API_TOKEN) {
+      return res.status(401).json({ success: false, message: 'Token de sincronización no autorizado' });
+    }
+
+    const safeEmpresa = String(empresa_id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const filePath = getRecipesFilePath(safeEmpresa);
+    const syncSource = String(source || 'pos_connector');
+
+    let existingRecipes = [];
+    if (fs.existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        if (parsed && Array.isArray(parsed.recipes)) {
+          existingRecipes = parsed.recipes;
+        }
+      } catch (e) {
+        existingRecipes = [];
+      }
+    }
+
+    let finalRecipes = [];
+    if (syncSource === 'web_manual') {
+      // Guardado directo desde el editor web del Recetario: respeta la lista exacta
+      finalRecipes = recipes;
+    } else {
+      // Fusión inteligente desde Conector POS (Soft Restaurant):
+      // 1. Mantiene las recetas creadas manualmente en la web
+      // 2. Actualiza ingredientes, cantidades, precios y costos del POS preservando notas, tiempos y porciones editados en web
+      const existingByPosId = new Map();
+      const existingByName = new Map();
+      const manualOnly = [];
+
+      existingRecipes.forEach(r => {
+        if (!r) return;
+        if (r.posProductId) existingByPosId.set(String(r.posProductId).trim(), r);
+        existingByName.set(normalizeRecipeKey(r.name), r);
+        if (!r.posProductId && r.source !== 'pos_connector') {
+          manualOnly.push(r);
+        }
+      });
+
+      const mergedPos = [];
+      const seenNames = new Set();
+
+      recipes.forEach(inc => {
+        if (!inc || !inc.name) return;
+        const posId = inc.posProductId ? String(inc.posProductId).trim() : '';
+        const normName = normalizeRecipeKey(inc.name);
+        const prev = (posId && existingByPosId.get(posId)) || existingByName.get(normName) || null;
+
+        const cleanIngredients = Array.isArray(inc.ingredients)
+          ? inc.ingredients.map(ing => {
+              const qty = Number(ing.qty) || 0;
+              const unitCost = Number(ing.unitCost) || 0;
+              const subtotal = Number(ing.subtotal) || Math.round(qty * unitCost);
+              return {
+                name: String(ing.name || 'Insumo').trim(),
+                qty,
+                unit: String(ing.unit || 'und').trim(),
+                unitCost: Math.round(unitCost * 100) / 100,
+                subtotal: Math.round(subtotal)
+              };
+            }).filter(ing => ing.qty > 0)
+          : [];
+
+        const salePrice = Number(inc.salePrice) > 0
+          ? Math.round(Number(inc.salePrice))
+          : (prev && Number(prev.salePrice) > 0 ? Number(prev.salePrice) : 0);
+
+        const hasCustomNotes = prev && prev.notes && !String(prev.notes).startsWith('Sincronizada automáticamente desde Soft Restaurant');
+        const hasCustomPortion = prev && prev.portion && prev.portion !== '1 porción';
+        const hasCustomPrepTime = prev && prev.prepTime && prev.prepTime !== '15 min';
+
+        mergedPos.push({
+          id: (prev && prev.id) || inc.id || `rec_pos_${posId || Date.now()}_${mergedPos.length}`,
+          posProductId: posId || (prev ? prev.posProductId : ''),
+          name: String(inc.name).trim(),
+          category: String(inc.category || (prev && prev.category) || 'General').trim(),
+          portion: hasCustomPortion ? prev.portion : String(inc.portion || '1 porción').trim(),
+          prepTime: hasCustomPrepTime ? prev.prepTime : String(inc.prepTime || '15 min').trim(),
+          salePrice,
+          suggestedMargin: (prev && Number(prev.suggestedMargin) > 0) ? Number(prev.suggestedMargin) : (Number(inc.suggestedMargin) || 68),
+          notes: hasCustomNotes ? prev.notes : String(inc.notes || 'Sincronizada automáticamente desde Soft Restaurant POS.'),
+          source: 'pos_connector',
+          ingredients: cleanIngredients,
+          _posSyncedAt: new Date().toISOString()
+        });
+        seenNames.add(normName);
+      });
+
+      const keptManual = manualOnly.filter(m => !seenNames.has(normalizeRecipeKey(m.name)));
+      finalRecipes = [...mergedPos, ...keptManual];
+    }
+
+    const payloadToSave = {
+      empresa_id: safeEmpresa,
+      source: syncSource,
+      count: finalRecipes.length,
+      syncedAt: new Date().toISOString(),
+      recipes: finalRecipes
+    };
+
+    fs.writeFileSync(filePath, JSON.stringify(payloadToSave, null, 2), 'utf8');
+    console.log(`[API Netcup Recetas] ${finalRecipes.length} recetas guardadas para ${safeEmpresa} (fuente: ${syncSource})`);
+
+    return res.json({
+      success: true,
+      empresa_id: safeEmpresa,
+      count: finalRecipes.length,
+      syncedAt: payloadToSave.syncedAt,
+      message: `${finalRecipes.length} recetas sincronizadas en Netcup VPS`
+    });
+  } catch (error) {
+    console.error('[API Netcup Error /api/recetas POST]:', error);
+    return res.status(500).json({ success: false, message: 'Error guardando recetas en Netcup', error: error.message });
+  }
+});
+
+// GET /api/recetas?empresa_id=... - Consulta catálogo de recetas almacenado en Netcup VPS
+app.get('/api/recetas', (req, res) => {
+  try {
+    const empresa_id = req.query.empresa_id;
+    if (!empresa_id) {
+      return res.status(400).json({ success: false, message: 'Parámetro empresa_id requerido' });
+    }
+    const safeEmpresa = String(empresa_id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const filePath = getRecipesFilePath(safeEmpresa);
+
+    if (!fs.existsSync(filePath)) {
+      return res.json({
+        success: true,
+        empresa_id: safeEmpresa,
+        count: 0,
+        syncedAt: null,
+        recipes: []
+      });
+    }
+
+    const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return res.json({
+      success: true,
+      empresa_id: safeEmpresa,
+      count: Array.isArray(data.recipes) ? data.recipes.length : 0,
+      syncedAt: data.syncedAt || null,
+      source: data.source || 'pos_connector',
+      recipes: Array.isArray(data.recipes) ? data.recipes : []
+    });
+  } catch (error) {
+    console.error('[API Netcup Error /api/recetas GET]:', error);
+    return res.status(500).json({ success: false, message: 'Error consultando recetas en Netcup', error: error.message });
+  }
+});
+
+// -----------------------------------------------------------------------------
 // SERVIR ARCHIVOS ESTÁTICOS DEL FRONTEND
 // -----------------------------------------------------------------------------
 app.use(express.static(path.join(__dirname), {

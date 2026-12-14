@@ -704,3 +704,101 @@ def get_query_movimientos_almacen_mes(tabla_cab="movalmacen", tabla_det="movalma
     GROUP BY g.descripcion, i.descripcion, i.unidad
     ORDER BY costo_total DESC;
     """
+
+
+# =========================================================================
+# 3. CATÁLOGO DE RECETAS / FICHAS TÉCNICAS (Módulo Recetario - costos + insumos)
+# =========================================================================
+
+QUERY_RECETAS_POS = """
+SELECT
+    RTRIM(LTRIM(cst.idproducto)) AS idproducto,
+    RTRIM(ISNULL(p.descripcion, 'Producto')) AS producto,
+    ISNULL(NULLIF(RTRIM(g.descripcion), ''), ISNULL(NULLIF(RTRIM(sg.descripcion), ''), 'General')) AS categoria,
+    CAST(ISNULL(NULLIF(pd.precio_venta, 0), ISNULL(uv.ultimo_precio, 0)) AS FLOAT) AS precio_venta,
+    RTRIM(LTRIM(cst.idinsumo)) AS idinsumo,
+    RTRIM(ISNULL(i.descripcion, 'Insumo')) AS insumo,
+    RTRIM(ISNULL(NULLIF(RTRIM(i.unidad), ''), 'und')) AS unidad,
+    CAST(SUM(ISNULL(cst.cantidad, 0)) AS FLOAT) AS cantidad,
+    CAST(ISNULL(idc.costo_unit, 0) AS FLOAT) AS costo_unitario
+FROM costos cst WITH (NOLOCK)
+INNER JOIN productos p WITH (NOLOCK) ON RTRIM(LTRIM(cst.idproducto)) = RTRIM(LTRIM(p.idproducto))
+INNER JOIN insumos i WITH (NOLOCK) ON RTRIM(LTRIM(cst.idinsumo)) = RTRIM(LTRIM(i.idinsumo))
+LEFT JOIN (
+    SELECT
+        RTRIM(LTRIM(idinsumo)) AS idins,
+        MAX(ISNULL(NULLIF(costopromedio, 0), ISNULL(costo, 0))) AS costo_unit
+    FROM insumosdetalle WITH (NOLOCK)
+    GROUP BY RTRIM(LTRIM(idinsumo))
+) idc ON RTRIM(LTRIM(cst.idinsumo)) = idc.idins
+LEFT JOIN grupos g WITH (NOLOCK) ON RTRIM(LTRIM(p.idgrupo)) = RTRIM(LTRIM(g.idgrupo))
+LEFT JOIN (
+    SELECT RTRIM(LTRIM(idproducto)) AS idprod, MIN(idsubgrupo) AS idsubgrupo
+    FROM subgruposproductos WITH (NOLOCK)
+    GROUP BY RTRIM(LTRIM(idproducto))
+) sgp ON RTRIM(LTRIM(p.idproducto)) = sgp.idprod
+LEFT JOIN subgrupos sg WITH (NOLOCK) ON sgp.idsubgrupo = sg.idsubgrupo
+LEFT JOIN (
+    SELECT RTRIM(LTRIM(idproducto)) AS idprod, MAX(ISNULL(precio, 0)) AS precio_venta
+    FROM productosdetalle WITH (NOLOCK)
+    GROUP BY RTRIM(LTRIM(idproducto))
+) pd ON RTRIM(LTRIM(p.idproducto)) = pd.idprod
+LEFT JOIN (
+    SELECT RTRIM(LTRIM(idproducto)) AS idprod, MAX(ISNULL(precio, 0)) AS ultimo_precio
+    FROM cheqdet WITH (NOLOCK)
+    WHERE ISNULL(precio, 0) > 0
+    GROUP BY RTRIM(LTRIM(idproducto))
+) uv ON RTRIM(LTRIM(p.idproducto)) = uv.idprod
+WHERE ISNULL(cst.cantidad, 0) > 0
+GROUP BY
+    RTRIM(LTRIM(cst.idproducto)),
+    RTRIM(ISNULL(p.descripcion, 'Producto')),
+    ISNULL(NULLIF(RTRIM(g.descripcion), ''), ISNULL(NULLIF(RTRIM(sg.descripcion), ''), 'General')),
+    ISNULL(NULLIF(pd.precio_venta, 0), ISNULL(uv.ultimo_precio, 0)),
+    RTRIM(LTRIM(cst.idinsumo)),
+    RTRIM(ISNULL(i.descripcion, 'Insumo')),
+    RTRIM(ISNULL(NULLIF(RTRIM(i.unidad), ''), 'und')),
+    ISNULL(idc.costo_unit, 0)
+ORDER BY producto, insumo;
+"""
+
+QUERY_RECETAS_POS_SIMPLE = """
+SELECT
+    RTRIM(LTRIM(cst.idproducto)) AS idproducto,
+    RTRIM(ISNULL(p.descripcion, 'Producto')) AS producto,
+    ISNULL(NULLIF(RTRIM(g.descripcion), ''), 'General') AS categoria,
+    CAST(ISNULL(uv.ultimo_precio, 0) AS FLOAT) AS precio_venta,
+    RTRIM(LTRIM(cst.idinsumo)) AS idinsumo,
+    RTRIM(ISNULL(i.descripcion, 'Insumo')) AS insumo,
+    RTRIM(ISNULL(NULLIF(RTRIM(i.unidad), ''), 'und')) AS unidad,
+    CAST(SUM(ISNULL(cst.cantidad, 0)) AS FLOAT) AS cantidad,
+    CAST(ISNULL(idc.costo_unit, 0) AS FLOAT) AS costo_unitario
+FROM costos cst WITH (NOLOCK)
+INNER JOIN productos p WITH (NOLOCK) ON RTRIM(LTRIM(cst.idproducto)) = RTRIM(LTRIM(p.idproducto))
+INNER JOIN insumos i WITH (NOLOCK) ON RTRIM(LTRIM(cst.idinsumo)) = RTRIM(LTRIM(i.idinsumo))
+LEFT JOIN (
+    SELECT
+        RTRIM(LTRIM(idinsumo)) AS idins,
+        MAX(ISNULL(NULLIF(costopromedio, 0), ISNULL(costo, 0))) AS costo_unit
+    FROM insumosdetalle WITH (NOLOCK)
+    GROUP BY RTRIM(LTRIM(idinsumo))
+) idc ON RTRIM(LTRIM(cst.idinsumo)) = idc.idins
+LEFT JOIN grupos g WITH (NOLOCK) ON RTRIM(LTRIM(p.idgrupo)) = RTRIM(LTRIM(g.idgrupo))
+LEFT JOIN (
+    SELECT RTRIM(LTRIM(idproducto)) AS idprod, MAX(ISNULL(precio, 0)) AS ultimo_precio
+    FROM cheqdet WITH (NOLOCK)
+    WHERE ISNULL(precio, 0) > 0
+    GROUP BY RTRIM(LTRIM(idproducto))
+) uv ON RTRIM(LTRIM(p.idproducto)) = uv.idprod
+WHERE ISNULL(cst.cantidad, 0) > 0
+GROUP BY
+    RTRIM(LTRIM(cst.idproducto)),
+    RTRIM(ISNULL(p.descripcion, 'Producto')),
+    ISNULL(NULLIF(RTRIM(g.descripcion), ''), 'General'),
+    ISNULL(uv.ultimo_precio, 0),
+    RTRIM(LTRIM(cst.idinsumo)),
+    RTRIM(ISNULL(i.descripcion, 'Insumo')),
+    RTRIM(ISNULL(NULLIF(RTRIM(i.unidad), ''), 'und')),
+    ISNULL(idc.costo_unit, 0)
+ORDER BY producto, insumo;
+"""

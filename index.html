@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.9">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -3585,6 +3585,10 @@
               <p class="tab-subtitle">Costeo unitario de ingredientes, mermas, Food Cost teórico y márgenes de rentabilidad por plato</p>
             </div>
             <div class="flex-actions">
+              <button type="button" class="btn btn-sm btn-outline-primary" id="btn-sync-recipes-netcup" title="Consultar recetas sincronizadas automáticamente desde Soft Restaurant POS (Netcup)">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>Sincronizar POS</span>
+              </button>
               <button type="button" class="btn btn-sm btn-outline-gold" id="btn-export-recipes" title="Descargar catálogo de recetas en Excel">
                 <i class="fa-solid fa-file-excel"></i>
                 <span>Descargar Catálogo Excel</span>
@@ -5900,7 +5904,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.1.9"></script>
+  <script src="app.js?v=1.2.0"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -5912,7 +5916,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.1.9').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.2.0').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });

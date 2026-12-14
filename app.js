@@ -21716,15 +21716,79 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
+  const _netcupRecipesFetchedAt = {};
+
+  function getNetcupApiBase() {
+    return (typeof window !== 'undefined' && window.location && window.location.hostname === 'restodata.dcasesoriaslatam.com')
+      ? ''
+      : 'https://restodata.dcasesoriaslatam.com';
+  }
+
+  async function fetchRecipesFromNetcup(companyId, force = false, showNotify = false) {
+    if (!companyId) return null;
+    const now = Date.now();
+    if (!force && _netcupRecipesFetchedAt[companyId] && (now - _netcupRecipesFetchedAt[companyId] < 30000)) {
+      return null;
+    }
+    _netcupRecipesFetchedAt[companyId] = now;
+
+    try {
+      const apiBase = getNetcupApiBase();
+      const res = await fetch(`${apiBase}/api/recetas?empresa_id=${encodeURIComponent(companyId)}&_t=${now}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.success && Array.isArray(data.recipes)) {
+        if (data.recipes.length > 0 && currentCompany && currentCompany.id === companyId) {
+          const storageKey = `dc_recipes_${companyId}`;
+          localStorage.setItem(storageKey, JSON.stringify(data.recipes));
+          currentCompany.recipes = data.recipes;
+          renderRecipesModule(true);
+          if (showNotify) {
+            showToast(`✅ ${data.recipes.length} recetas sincronizadas desde Soft Restaurant POS (Netcup).`, 'success');
+          }
+        } else if (showNotify) {
+          showToast('Aún no hay recetas subidas por Conector_RestoData para esta empresa. Ejecuta una sincronización desde el POS.', 'info');
+        }
+        return data.recipes;
+      }
+    } catch (err) {
+      console.warn('Aviso consultando recetas en Netcup:', err);
+      if (showNotify) {
+        showToast('No se pudo conectar con Netcup para consultar recetas.', 'error');
+      }
+    }
+    return null;
+  }
+
+  function saveRecipesToNetcup(companyId, recipesList) {
+    if (!companyId || !Array.isArray(recipesList)) return;
+    try {
+      const apiBase = getNetcupApiBase();
+      fetch(`${apiBase}/api/recetas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          empresa_id: companyId,
+          recipes: recipesList,
+          source: 'web_manual',
+          token: 'dc_restodata_secure_token_2026'
+        })
+      }).catch(err => console.warn('Aviso guardando recetas en Netcup:', err));
+    } catch (e) {}
+  }
+
   function getActiveCompanyRecipes() {
     if (!currentCompany) return [];
     const storageKey = `dc_recipes_${currentCompany.id}`;
+    if (currentCompany.recipes && Array.isArray(currentCompany.recipes) && currentCompany.recipes.length > 0) {
+      return currentCompany.recipes;
+    }
     const local = localStorage.getItem(storageKey);
     if (local) {
-      try { return JSON.parse(local); } catch (e) {}
-    }
-    if (currentCompany.recipes && Array.isArray(currentCompany.recipes)) {
-      return currentCompany.recipes;
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
     }
     // Si es la empresa de pruebas, entregar las 5 recetas maestras por defecto
     if (currentCompany.id === 'comp_demo_pruebas_sandbox') {
@@ -21739,18 +21803,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const storageKey = `dc_recipes_${currentCompany.id}`;
     localStorage.setItem(storageKey, JSON.stringify(recipesList));
     currentCompany.recipes = recipesList;
+    saveRecipesToNetcup(currentCompany.id, recipesList);
     if (firestoreDb && currentCompany.id) {
-      firestoreDb.collection('companies').doc(currentCompany.id).update({
-        recipes: recipesList,
-        _syncedAt: Date.now()
-      }).catch(err => console.log('Firestore recipes sync note:', err));
+      try {
+        const serialized = JSON.stringify(recipesList);
+        if (serialized.length < 400000) {
+          firestoreDb.collection('companies').doc(currentCompany.id).update({
+            recipes: recipesList,
+            _syncedAt: Date.now()
+          }).catch(err => console.log('Firestore recipes sync note:', err));
+        }
+      } catch (e) {}
     }
   }
 
+  // Botón manual para refrescar recetas desde Netcup / POS
+  const btnSyncRecipesNetcup = document.getElementById('btn-sync-recipes-netcup');
+  if (btnSyncRecipesNetcup) {
+    btnSyncRecipesNetcup.addEventListener('click', () => {
+      if (!currentCompany || !currentCompany.id) return;
+      fetchRecipesFromNetcup(currentCompany.id, true, true);
+    });
+  }
+
   // RENDERIZADOR DEL RECETARIO
-  function renderRecipesModule() {
+  function renderRecipesModule(skipRemoteFetch = false) {
     const grid = document.getElementById('recipes-cards-grid');
     if (!grid) return;
+
+    if (!skipRemoteFetch && currentCompany && currentCompany.id) {
+      fetchRecipesFromNetcup(currentCompany.id, false, false);
+    }
 
     const recipes = getActiveCompanyRecipes();
     const selCat = document.getElementById('filter-recipe-cat');
@@ -21841,6 +21924,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="badge-tag" style="background:#f1f5f9; color:#475569; font-size:0.72rem;">
                 <i class="fa-solid fa-tag" style="margin-right:4px;"></i>${r.category || 'General'}
               </span>
+              ${r.source === 'pos_connector' ? '<span class="badge-tag" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:0.68rem; margin-left:4px;" title="Receta sincronizada automáticamente desde Soft Restaurant POS"><i class="fa-solid fa-plug-circle-check"></i> POS</span>' : ''}
             </div>
             <span class="badge-tag ${isOptimal ? 'status-active' : 'status-pending'}" style="font-size:0.75rem; font-weight:800;">
               ${isOptimal ? '<i class="fa-solid fa-circle-check"></i> ' : '<i class="fa-solid fa-triangle-exclamation"></i> '}${fc.toFixed(1)}% FC
