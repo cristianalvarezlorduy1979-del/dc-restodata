@@ -296,11 +296,16 @@ function writeBillingStore(store) {
 }
 
 function formatBillingClientPayload(comp) {
-  const planKey = comp.servicePlan || 'plan_estandar';
+  const isLegacyBpo = comp.servicePlan === 'plan_bpo';
+  const planKey = (comp.servicePlan === 'plan_culinario' || comp.servicePlan === 'plan_premium' || isLegacyBpo || comp.servicePlan === 'plan_personalizado')
+    ? 'plan_pro'
+    : (comp.servicePlan || 'plan_estandar');
   const planMeta = PLAN_LABELS_MAP[planKey] || PLAN_LABELS_MAP.plan_estandar;
   const addons = comp.planAddons || {};
   const addonNames = [];
+  if (addons.bpo || isLegacyBpo) addonNames.push('+ Gestión BPO');
   if (addons.procesos) addonNames.push('+ DC Procesos');
+  if (addons.inventarios) addonNames.push('+ DC Inventarios');
   if (addons.monitorPos) addonNames.push('+ Monitor POS');
   const addonsSuffix = addonNames.length > 0 ? ` (${addonNames.join(' ')})` : '';
   const monto = Number(comp.contractFee) > 0 ? Number(comp.contractFee) : (planMeta.defaultFee || 300000);
@@ -349,7 +354,7 @@ app.post('/api/billing/sync-companies', (req, res) => {
         email: String(c.email || prev.email || '').trim().toLowerCase(),
         phone: String(c.phone || prev.phone || '').trim(),
         servicePlan: String(c.servicePlan || prev.servicePlan || 'plan_estandar'),
-        planAddons: c.planAddons || prev.planAddons || { procesos: false, monitorPos: false },
+        planAddons: c.planAddons || prev.planAddons || { bpo: false, bpoFee: 0, procesos: false, procesosFee: 0, inventarios: false, inventariosFee: 0, monitorPos: false, monitorPosFee: 0 },
         contractFee: Number(c.contractFee !== undefined ? c.contractFee : (prev.contractFee || 0)) || 0,
         billingPeriod: String(c.billingPeriod || prev.billingPeriod || 'mensual'),
         billingDay: Number(c.billingDay || prev.billingDay || 1) || 1,
