@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.2.1">
+  <link rel="stylesheet" href="styles.css?v=1.2.2">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -4117,20 +4117,20 @@
             </div>
 
             <div class="table-responsive">
-              <table class="data-table" id="table-menu-engineering" style="width:100%; font-size:0.82rem; table-layout:fixed;">
+              <table class="data-table" id="table-menu-engineering" style="width:100%; font-size:0.82rem; table-layout:auto;">
                 <thead>
                   <tr style="background:#f8fafc;">
-                    <th style="width:14%;">Plato / Referencia</th>
-                    <th style="width:7%;">Categoría</th>
-                    <th style="width:4%;" class="text-right" title="Unidades vendidas">Vendidos</th>
-                    <th style="width:4%;" class="text-right" title="Mix de ventas %">Mix %</th>
-                    <th style="width:5.5%;" class="text-right">Costo</th>
-                    <th style="width:5.5%;" class="text-right">Precio</th>
-                    <th style="width:6%;" class="text-right">Margen $</th>
-                    <th style="width:4.5%;" class="text-center" title="Food Cost %">F. Cost</th>
-                    <th style="width:12%;" class="text-center">Cuadrante</th>
-                    <th style="width:38.5%;">Estrategia Táctica Recomendada</th>
-                    <th style="width:3%;" class="text-center" title="Simulador What-If"><i class="fa-solid fa-wand-magic-sparkles"></i></th>
+                    <th>Plato / Referencia</th>
+                    <th>Categoría</th>
+                    <th class="text-right" title="Unidades vendidas">Vendidos</th>
+                    <th class="text-right" title="Mix de ventas %">Mix %</th>
+                    <th class="text-right">Costo</th>
+                    <th class="text-right">Precio</th>
+                    <th class="text-right">Margen $</th>
+                    <th class="text-center" title="Food Cost %">F. Cost</th>
+                    <th class="text-center">Cuadrante</th>
+                    <th>Estrategia Táctica Recomendada</th>
+                    <th class="text-center" title="Simulador What-If"><i class="fa-solid fa-wand-magic-sparkles"></i></th>
                   </tr>
                 </thead>
                 <tbody id="tbody-menu-engineering">
@@ -5967,7 +5967,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.2.1"></script>
+  <script src="app.js?v=1.2.2"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -5979,7 +5979,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.2.1').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.2.2').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });

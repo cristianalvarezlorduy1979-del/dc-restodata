@@ -7985,20 +7985,34 @@ body.is-mobile-app {
   color: #0f172a;
 }
 
-/* Tabla de Diagnostico Estrategico (Kasavana & Smith) */
+/* Tabla de Diagnostico Estrategico (Kasavana & Smith) — Autoajuste inteligente */
 #table-menu-engineering {
-  table-layout: fixed !important;
+  table-layout: auto !important;
   width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
 }
 
 #table-menu-engineering th,
 #table-menu-engineering td {
   box-sizing: border-box !important;
+  padding: 6px 8px !important;
+  white-space: nowrap !important;
+  width: auto !important;
+}
+
+#table-menu-engineering td:nth-child(1),
+#table-menu-engineering td:nth-child(10) {
+  white-space: normal !important;
+  min-width: 180px !important;
+  max-width: 340px !important;
+  word-break: break-word !important;
 }
 
 #table-menu-engineering td.text-right,
 #table-menu-engineering td.text-center {
   width: auto !important;
+  white-space: nowrap !important;
 }
 
 #table-menu-engineering th:nth-child(9),
@@ -9750,7 +9764,7 @@ body.theme-modern-slate .btn-quadrant-filter.active {
     text-overflow: ellipsis !important;
   }
 
-  /* 2. TABLA DE VENTAS DIARIAS: 100% ancho sin scroll horizontal en monitores de escritorio */
+  /* 2. TABLA DE VENTAS DIARIAS: Autoajuste inteligente por contenido (tipo Excel) */
   body.theme-modern-slate:not(.is-mobile-app) .sales-table-wrapper {
     overflow-x: auto !important;
     width: 100% !important;
@@ -9760,8 +9774,8 @@ body.theme-modern-slate .btn-quadrant-filter.active {
   body.theme-modern-slate:not(.is-mobile-app) #table-sales {
     width: 100% !important;
     min-width: 100% !important;
-    max-width: 100% !important;
-    table-layout: fixed !important;
+    max-width: none !important;
+    table-layout: auto !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
   }
@@ -9775,20 +9789,30 @@ body.theme-modern-slate .btn-quadrant-filter.active {
     z-index: 1 !important;
   }
 
+  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
   body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-group-row th {
-    padding: 7px 3px !important;
+    padding: 7px 8px !important;
     font-size: 0.74rem !important;
     letter-spacing: 0.01em !important;
     height: 32px !important;
     vertical-align: middle !important;
+    white-space: nowrap !important;
     border-bottom: 1.5px solid #000000 !important;
   }
 
   body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th {
-    padding: 7px 3px !important;
+    padding: 7px 8px !important;
     font-size: 0.74rem !important;
     height: 32px !important;
     vertical-align: middle !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
     border-bottom: 2px solid #000000 !important;
   }
 
@@ -9798,129 +9822,42 @@ body.theme-modern-slate .btn-quadrant-filter.active {
 
   body.theme-modern-slate:not(.is-mobile-app) #table-sales th,
   body.theme-modern-slate:not(.is-mobile-app) #table-sales td {
-    padding: 6px 2.5px !important;
-    font-size: 0.73rem !important;
+    padding: 6px 8px !important;
+    font-size: 0.74rem !important;
     font-variant-numeric: tabular-nums !important;
-    letter-spacing: -0.015em !important;
+    letter-spacing: -0.01em !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
     overflow: visible !important;
     text-overflow: clip !important;
+    width: auto !important;
+    max-width: none !important;
     height: 30px !important;
     vertical-align: middle !important;
   }
 
   body.theme-modern-slate:not(.is-mobile-app) #table-sales tfoot td,
   #table-sales tfoot td {
-    padding: 6px 2px !important;
-    font-size: 0.71rem !important;
+    padding: 7px 8px !important;
+    font-size: 0.73rem !important;
     overflow: visible !important;
     text-overflow: clip !important;
     white-space: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
     box-sizing: border-box !important;
   }
 
   body.theme-modern-slate:not(.is-mobile-app) #table-sales tfoot td:first-child strong,
   #table-sales tfoot td:first-child strong {
-    font-size: 0.70rem !important;
-    letter-spacing: -0.02em !important;
+    font-size: 0.72rem !important;
+    letter-spacing: -0.01em !important;
     white-space: nowrap !important;
   }
 
   body.theme-modern-slate:not(.is-mobile-app) #table-sales .badge-day {
-    padding: 1px 4px !important;
-    font-size: 0.70rem !important;
-  }
-
-  /* Anchos porcentuales balanceados para las 15 columnas de la tabla de ventas en escritorio */
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(1),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(1),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(1) {
-    width: 5.2% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(2),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(2),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(2) {
-    width: 5.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(3),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(3),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(3) {
-    width: 9.5% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(4),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(4),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(4) {
-    width: 8.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(5),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(5),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(5) {
-    width: 9.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(6),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(6),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(6) {
-    width: 4.4% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(7),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(7),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(7) {
-    width: 6.4% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(8),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(8),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(8) {
-    width: 9.5% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(9),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(9),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(9) {
-    width: 5.2% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(10),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(10),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(10) {
-    width: 10.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(11),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(11),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(11) {
-    width: 6.4% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(12),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(12),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(12) {
-    width: 4.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(13),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(13),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(13) {
-    width: 4.0% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(14),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(14),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(14) {
-    width: 6.7% !important;
-  }
-
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales colgroup col:nth-child(15),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales .thead-detail-row th:nth-child(15),
-  body.theme-modern-slate:not(.is-mobile-app) #table-sales tbody td:nth-child(15) {
-    width: 6.7% !important;
+    padding: 1px 6px !important;
+    font-size: 0.71rem !important;
   }
 }
 
@@ -10122,166 +10059,264 @@ body.theme-modern-slate .data-table thead th.col-highlight {
 }
 
 /* ==========================================================================
-   REORGANIZACIÓN Y BALANCE DE ANCHO DE COLUMNAS EN TODOS LOS REPORTES
-   Evita que las columnas y filas queden infladas, desproporcionadas o con espacios vacíos
+   AUTOAJUSTE INTELIGENTE DE COLUMNAS EN TODOS LOS REPORTES (TIPO EXCEL)
+   Cada columna se ajusta automáticamente al ancho real de su encabezado,
+   sus datos y sus totales, sin que ningún título ni número se salga jamás
+   de las líneas divisorias.
    ========================================================================== */
 
-/* ==========================================================================
-   REORGANIZACIÓN Y BALANCE DE ANCHO DE COLUMNAS EN TODOS LOS REPORTES
-   100% ANCHO DE PANTALLA (SIN HUECOS EN BLANCO A LA DERECHA)
-   ========================================================================== */
+.table-responsive {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
 
-/* 1. PRODUCTOS DIARIOS VENDIDOS (#table-daily-products) */
-#table-daily-products {
+#table-sales,
+#table-payment-methods,
+#table-daily-products,
+#table-monthly-products,
+#table-suppliers,
+#table-insumos,
+#table-expenses,
+#table-payroll,
+#table-cogs,
+#table-staff-lunch,
+#table-waste,
+#table-purchase-costs,
+#table-tips,
+#table-propinas-colaboradores,
+#table-propinas-settlements,
+#table-propinas-diario,
+#table-monthly-comparison,
+#table-yearly-comparison,
+#table-monthly-pl,
+#table-annual-months,
+#table-annual-products,
+#table-annual-suppliers,
+#table-annual-supplies,
+#table-annual-expenses,
+#table-annual-payroll {
   width: 100% !important;
   min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
+  max-width: none !important;
+  table-layout: auto !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
 }
-#table-daily-products colgroup col:nth-child(1),
-#table-daily-products .thead-detail-row th:nth-child(1),
-#table-daily-products tbody td:nth-child(1) {
-  width: 8.0% !important;
-  text-align: center !important;
+
+#table-sales colgroup col,
+#table-payment-methods colgroup col,
+#table-daily-products colgroup col,
+#table-monthly-products colgroup col,
+#table-suppliers colgroup col,
+#table-insumos colgroup col,
+#table-expenses colgroup col,
+#table-payroll colgroup col,
+#table-cogs colgroup col,
+#table-staff-lunch colgroup col,
+#table-waste colgroup col,
+#table-purchase-costs colgroup col,
+#table-tips colgroup col,
+#table-propinas-colaboradores colgroup col,
+#table-propinas-settlements colgroup col,
+#table-propinas-diario colgroup col {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* Encabezados, celdas numéricas y totales: siempre en una sola línea, dentro de sus bordes */
+#table-sales thead th,
+#table-payment-methods thead th,
+#table-daily-products thead th,
+#table-monthly-products thead th,
+#table-suppliers thead th,
+#table-insumos thead th,
+#table-expenses thead th,
+#table-payroll thead th,
+#table-cogs thead th,
+#table-staff-lunch thead th,
+#table-waste thead th,
+#table-purchase-costs thead th,
+#table-tips thead th,
+#table-propinas-colaboradores thead th,
+#table-propinas-settlements thead th,
+#table-propinas-diario thead th,
+#table-monthly-comparison thead th,
+#table-yearly-comparison thead th,
+#table-monthly-pl thead th,
+#table-annual-months thead th,
+#table-annual-products thead th,
+#table-annual-suppliers thead th,
+#table-annual-supplies thead th,
+#table-annual-expenses thead th,
+#table-annual-payroll thead th {
   white-space: nowrap !important;
+  padding: 7px 9px !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  box-sizing: border-box !important;
 }
-#table-daily-products colgroup col:nth-child(2),
-#table-daily-products .thead-detail-row th:nth-child(2),
-#table-daily-products tbody td:nth-child(2) {
-  width: 6.5% !important;
-  text-align: center !important;
+
+#table-sales tbody td,
+#table-payment-methods tbody td,
+#table-daily-products tbody td,
+#table-monthly-products tbody td,
+#table-suppliers tbody td,
+#table-insumos tbody td,
+#table-expenses tbody td,
+#table-payroll tbody td,
+#table-cogs tbody td,
+#table-staff-lunch tbody td,
+#table-waste tbody td,
+#table-purchase-costs tbody td,
+#table-tips tbody td,
+#table-propinas-colaboradores tbody td,
+#table-propinas-settlements tbody td,
+#table-propinas-diario tbody td,
+#table-monthly-comparison tbody td,
+#table-yearly-comparison tbody td,
+#table-monthly-pl tbody td,
+#table-annual-months tbody td,
+#table-annual-products tbody td,
+#table-annual-suppliers tbody td,
+#table-annual-supplies tbody td,
+#table-annual-expenses tbody td,
+#table-annual-payroll tbody td,
+#table-sales tfoot td,
+#table-payment-methods tfoot td,
+#table-daily-products tfoot td,
+#table-monthly-products tfoot td,
+#table-suppliers tfoot td,
+#table-insumos tfoot td,
+#table-expenses tfoot td,
+#table-payroll tfoot td,
+#table-cogs tfoot td,
+#table-staff-lunch tfoot td,
+#table-waste tfoot td,
+#table-purchase-costs tfoot td,
+#table-tips tfoot td,
+#table-propinas-colaboradores tfoot td,
+#table-propinas-settlements tfoot td,
+#table-propinas-diario tfoot td,
+#table-monthly-comparison tfoot td,
+#table-yearly-comparison tfoot td,
+#table-monthly-pl tfoot td,
+#table-annual-months tfoot td,
+#table-annual-products tfoot td,
+#table-annual-suppliers tfoot td,
+#table-annual-supplies tfoot td,
+#table-annual-expenses tfoot td,
+#table-annual-payroll tfoot td {
   white-space: nowrap !important;
+  padding: 6px 9px !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-variant-numeric: tabular-nums !important;
+  box-sizing: border-box !important;
 }
-/* Columna Producto (32.0%): amplia para nombres completos */
-#table-daily-products colgroup col:nth-child(3),
-#table-daily-products .thead-detail-row th:nth-child(3),
-#table-daily-products tbody td:nth-child(3) {
-  width: 32.0% !important;
+
+/* Columnas descriptivas largas: ajuste fluido en líneas si un nombre es muy extenso */
+#table-daily-products tbody td:nth-child(3),
+#table-monthly-products tbody td:nth-child(1),
+#table-suppliers tbody td:nth-child(4),
+#table-insumos tbody td:nth-child(2),
+#table-insumos tbody td:nth-child(3),
+#table-expenses tbody td:nth-child(3),
+#table-payroll tbody td:nth-child(2),
+#table-payroll tbody td:nth-child(3),
+#table-cogs tbody td:nth-child(1),
+#table-staff-lunch tbody td:nth-child(2),
+#table-waste tbody td:nth-child(2),
+#table-annual-products tbody td:nth-child(1),
+#table-annual-suppliers tbody td:nth-child(1),
+#table-annual-supplies tbody td:nth-child(1),
+#table-annual-expenses tbody td:nth-child(1),
+#table-annual-payroll tbody td:nth-child(1) {
+  white-space: normal !important;
+  min-width: 160px !important;
+  max-width: 340px !important;
+  word-break: break-word !important;
   text-align: left !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
 }
-/* Columna Grupo (18.0%): balanceada para categorías y nombres largos sin desbordes */
-#table-daily-products colgroup col:nth-child(4),
-#table-daily-products .thead-detail-row th:nth-child(4),
+
+/* Alineación precisa por columna en cada reporte */
+#table-daily-products tbody td:nth-child(1),
+#table-daily-products tbody td:nth-child(2),
 #table-daily-products tbody td:nth-child(4),
-#table-daily-products tbody td.col-grupo {
-  width: 18.0% !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  padding: 4px 6px !important;
-  box-sizing: border-box !important;
-}
-#table-daily-products colgroup col:nth-child(5),
-#table-daily-products .thead-detail-row th:nth-child(5),
-#table-daily-products tbody td:nth-child(5) {
-  width: 11.0% !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-}
-/* Columna Cantidad (6.5%): angosta, solo números */
-#table-daily-products colgroup col:nth-child(6),
-#table-daily-products .thead-detail-row th:nth-child(6),
-#table-daily-products tbody td:nth-child(6),
-#table-daily-products th.th-col-cant {
-  width: 6.5% !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  padding: 5px 2px !important;
-  box-sizing: border-box !important;
-}
-#table-daily-products colgroup col:nth-child(7),
-#table-daily-products .thead-detail-row th:nth-child(7),
-#table-daily-products tbody td:nth-child(7) {
-  width: 18.0% !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-}
-#table-daily-products tfoot td {
-  width: auto !important;
-  min-width: unset !important;
-  max-width: none !important;
-}
+#table-daily-products tbody td:nth-child(6) { text-align: center !important; }
+#table-daily-products tbody td:nth-child(5),
+#table-daily-products tbody td:nth-child(7) { text-align: right !important; }
 
-/* 2. PRODUCTOS MENSUALES VENDIDOS (#table-monthly-products) */
-#table-monthly-products {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-/* Columna Producto (30.0%): amplia */
-#table-monthly-products colgroup col:nth-child(1),
-#table-monthly-products .thead-detail-row th:nth-child(1),
-#table-monthly-products tbody td:nth-child(1) {
-  width: 30.0% !important;
-  text-align: left !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-/* Columna Grupo (18.0%): balanceada para categorías y nombres largos */
-#table-monthly-products colgroup col:nth-child(2),
-#table-monthly-products .thead-detail-row th:nth-child(2),
 #table-monthly-products tbody td:nth-child(2),
-#table-monthly-products tbody td.col-grupo {
-  width: 18.0% !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  padding: 4px 6px !important;
-  box-sizing: border-box !important;
-}
-#table-monthly-products colgroup col:nth-child(3),
-#table-monthly-products .thead-detail-row th:nth-child(3),
-#table-monthly-products tbody td:nth-child(3) {
-  width: 11.0% !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-}
-/* Columna Cantidad (7.0%): angosta */
-#table-monthly-products colgroup col:nth-child(4),
-#table-monthly-products .thead-detail-row th:nth-child(4),
-#table-monthly-products tbody td:nth-child(4) {
-  width: 7.0% !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  padding: 5px 2px !important;
-  box-sizing: border-box !important;
-}
-#table-monthly-products colgroup col:nth-child(5),
-#table-monthly-products .thead-detail-row th:nth-child(5),
-#table-monthly-products tbody td:nth-child(5) {
-  width: 18.0% !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-}
-/* Columna % Participación (16.0%): barra completa y número alineado sin cortes */
-#table-monthly-products colgroup col:nth-child(6),
-#table-monthly-products .thead-detail-row th:nth-child(6),
-#table-monthly-products tbody td:nth-child(6) {
-  width: 16.0% !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  padding: 5px 8px !important;
-  box-sizing: border-box !important;
-}
-#table-monthly-products tfoot td {
-  width: auto !important;
-  min-width: unset !important;
-  max-width: none !important;
-}
+#table-monthly-products tbody td:nth-child(4),
+#table-monthly-products tbody td:nth-child(6) { text-align: center !important; }
+#table-monthly-products tbody td:nth-child(3),
+#table-monthly-products tbody td:nth-child(5) { text-align: right !important; }
 
-/* Pastillas de Grupo en tablas: contención estricta para evitar salidas de celda */
+#table-payment-methods tbody td:nth-child(1),
+#table-payment-methods tbody td:nth-child(2),
+#table-payment-methods tbody td:nth-child(4),
+#table-payment-methods tbody td:nth-child(5),
+#table-payment-methods tbody td:nth-child(6) { text-align: center !important; }
+#table-payment-methods tbody td:nth-child(3),
+#table-payment-methods tbody td:nth-child(7),
+#table-payment-methods tbody td:nth-child(8),
+#table-payment-methods tbody td:nth-child(9),
+#table-payment-methods tbody td:nth-child(10),
+#table-payment-methods tbody td:nth-child(11) { text-align: right !important; }
+
+#table-suppliers tbody td:nth-child(1),
+#table-suppliers tbody td:nth-child(2),
+#table-suppliers tbody td:nth-child(3) { text-align: center !important; }
+#table-suppliers tbody td:nth-child(5) { text-align: right !important; }
+
+#table-insumos tbody td:nth-child(1),
+#table-insumos tbody td:nth-child(4),
+#table-insumos tbody td:nth-child(6) { text-align: center !important; }
+#table-insumos tbody td:nth-child(5),
+#table-insumos tbody td:nth-child(7) { text-align: right !important; }
+
+#table-expenses tbody td:nth-child(1),
+#table-expenses tbody td:nth-child(2) { text-align: center !important; }
+#table-expenses tbody td:nth-child(4) { text-align: right !important; }
+
+#table-payroll tbody td:nth-child(1) { text-align: center !important; }
+#table-payroll tbody td:nth-child(4) { text-align: right !important; }
+
+#table-cogs tbody td:nth-child(2),
+#table-cogs tbody td:nth-child(4),
+#table-cogs tbody td:nth-child(8),
+#table-cogs tbody td:nth-child(9) { text-align: center !important; }
+#table-cogs tbody td:nth-child(3),
+#table-cogs tbody td:nth-child(5),
+#table-cogs tbody td:nth-child(6),
+#table-cogs tbody td:nth-child(7) { text-align: right !important; }
+
+#table-waste tbody td:nth-child(1),
+#table-waste tbody td:nth-child(3),
+#table-waste tbody td:nth-child(7),
+#table-staff-lunch tbody td:nth-child(1),
+#table-staff-lunch tbody td:nth-child(3),
+#table-staff-lunch tbody td:nth-child(7) { text-align: center !important; }
+#table-waste tbody td:nth-child(4),
+#table-waste tbody td:nth-child(5),
+#table-waste tbody td:nth-child(6),
+#table-staff-lunch tbody td:nth-child(4),
+#table-staff-lunch tbody td:nth-child(5),
+#table-staff-lunch tbody td:nth-child(6) { text-align: right !important; }
+
+/* Pastillas de Grupo en tablas: completas y limpias dentro de su columna autoajustada */
 #table-daily-products tbody td .status-pill,
 #table-monthly-products tbody td .status-pill,
 .table-sales-detail tbody td .status-pill,
 .data-table tbody td .status-pill {
-  max-width: 100% !important;
+  max-width: 240px !important;
   display: inline-block !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -10291,240 +10326,6 @@ body.theme-modern-slate .data-table thead th.col-highlight {
   font-size: 11px !important;
   line-height: 1.25 !important;
   vertical-align: middle !important;
-}
-
-/* 3. MEDIOS DE PAGO (#table-payment-methods) */
-#table-payment-methods {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-payment-methods colgroup col:nth-child(1),
-#table-payment-methods th:nth-child(1),
-#table-payment-methods td:nth-child(1) { width: 8.5% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(2),
-#table-payment-methods th:nth-child(2),
-#table-payment-methods td:nth-child(2) { width: 8.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(3),
-#table-payment-methods th:nth-child(3),
-#table-payment-methods td:nth-child(3) { width: 11.5% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(4),
-#table-payment-methods th:nth-child(4),
-#table-payment-methods td:nth-child(4) { width: 7.5% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(5),
-#table-payment-methods th:nth-child(5),
-#table-payment-methods td:nth-child(5) { width: 7.5% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(6),
-#table-payment-methods th:nth-child(6),
-#table-payment-methods td:nth-child(6) { width: 7.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(7),
-#table-payment-methods th:nth-child(7),
-#table-payment-methods td:nth-child(7) { width: 10.5% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(8),
-#table-payment-methods th:nth-child(8),
-#table-payment-methods td:nth-child(8) { width: 10.5% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(9),
-#table-payment-methods th:nth-child(9),
-#table-payment-methods td:nth-child(9) { width: 10.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(10),
-#table-payment-methods th:nth-child(10),
-#table-payment-methods td:nth-child(10) { width: 10.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payment-methods colgroup col:nth-child(11),
-#table-payment-methods th:nth-child(11),
-#table-payment-methods td:nth-child(11) { width: 9.0% !important; text-align: right !important; white-space: nowrap !important; }
-
-/* 4. COMPRAS X PROVEEDOR (#table-suppliers) */
-#table-suppliers {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-suppliers colgroup col:nth-child(1),
-#table-suppliers .thead-detail-row th:nth-child(1),
-#table-suppliers tbody td:nth-child(1) { width: 10.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-suppliers colgroup col:nth-child(2),
-#table-suppliers .thead-detail-row th:nth-child(2),
-#table-suppliers tbody td:nth-child(2) { width: 12.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-suppliers colgroup col:nth-child(3),
-#table-suppliers .thead-detail-row th:nth-child(3),
-#table-suppliers tbody td:nth-child(3) { width: 10.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-suppliers colgroup col:nth-child(4),
-#table-suppliers .thead-detail-row th:nth-child(4),
-#table-suppliers tbody td:nth-child(4) { width: 48.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-suppliers colgroup col:nth-child(5),
-#table-suppliers .thead-detail-row th:nth-child(5),
-#table-suppliers tbody td:nth-child(5) { width: 20.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-suppliers tfoot td { width: auto !important; min-width: unset !important; }
-
-/* 5. INSUMOS Y MATERIA PRIMA (#table-insumos) */
-#table-insumos {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-insumos colgroup col:nth-child(1),
-#table-insumos .thead-detail-row th:nth-child(1),
-#table-insumos tbody td:nth-child(1) { width: 8.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(2),
-#table-insumos .thead-detail-row th:nth-child(2),
-#table-insumos tbody td:nth-child(2) { width: 20.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(3),
-#table-insumos .thead-detail-row th:nth-child(3),
-#table-insumos tbody td:nth-child(3) { width: 30.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(4),
-#table-insumos .thead-detail-row th:nth-child(4),
-#table-insumos tbody td:nth-child(4) { width: 12.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(5),
-#table-insumos .thead-detail-row th:nth-child(5),
-#table-insumos tbody td:nth-child(5) { width: 11.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(6),
-#table-insumos .thead-detail-row th:nth-child(6),
-#table-insumos tbody td:nth-child(6) { width: 5.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-insumos colgroup col:nth-child(7),
-#table-insumos .thead-detail-row th:nth-child(7),
-#table-insumos tbody td:nth-child(7) { width: 14.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-insumos tfoot td { width: auto !important; min-width: unset !important; }
-
-/* 6. GASTOS OPERATIVOS (#table-expenses) */
-#table-expenses {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-expenses colgroup col:nth-child(1),
-#table-expenses .thead-detail-row th:nth-child(1),
-#table-expenses tbody td:nth-child(1) { width: 11.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-expenses colgroup col:nth-child(2),
-#table-expenses .thead-detail-row th:nth-child(2),
-#table-expenses tbody td:nth-child(2) { width: 11.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-expenses colgroup col:nth-child(3),
-#table-expenses .thead-detail-row th:nth-child(3),
-#table-expenses tbody td:nth-child(3) { width: 58.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-expenses colgroup col:nth-child(4),
-#table-expenses .thead-detail-row th:nth-child(4),
-#table-expenses tbody td:nth-child(4) { width: 20.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-expenses tfoot td { width: auto !important; min-width: unset !important; }
-
-/* 7. NÓMINA (#table-payroll) */
-#table-payroll {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-payroll colgroup col:nth-child(1),
-#table-payroll .thead-detail-row th:nth-child(1),
-#table-payroll tbody td:nth-child(1) { width: 11.0% !important; text-align: center !important; white-space: nowrap !important; }
-#table-payroll colgroup col:nth-child(2),
-#table-payroll .thead-detail-row th:nth-child(2),
-#table-payroll tbody td:nth-child(2) { width: 33.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-payroll colgroup col:nth-child(3),
-#table-payroll .thead-detail-row th:nth-child(3),
-#table-payroll tbody td:nth-child(3) { width: 36.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-payroll colgroup col:nth-child(4),
-#table-payroll .thead-detail-row th:nth-child(4),
-#table-payroll tbody td:nth-child(4) { width: 20.0% !important; text-align: right !important; white-space: nowrap !important; }
-#table-payroll tfoot td { width: auto !important; min-width: unset !important; }
-
-/* 8. COSTO RECETA / COGS (#table-cogs) */
-#table-cogs {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-cogs colgroup col:nth-child(1),
-#table-cogs th:nth-child(1),
-#table-cogs td:nth-child(1) { width: 20% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(2),
-#table-cogs th:nth-child(2),
-#table-cogs td:nth-child(2) { width: 13% !important; text-align: center !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(3),
-#table-cogs th:nth-child(3),
-#table-cogs td:nth-child(3) { width: 10% !important; text-align: right !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(4),
-#table-cogs th:nth-child(4),
-#table-cogs td:nth-child(4) { width: 7% !important; text-align: center !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(5),
-#table-cogs th:nth-child(5),
-#table-cogs td:nth-child(5) { width: 12% !important; text-align: right !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(6),
-#table-cogs th:nth-child(6),
-#table-cogs td:nth-child(6) { width: 12% !important; text-align: right !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(7),
-#table-cogs th:nth-child(7),
-#table-cogs td:nth-child(7) { width: 12% !important; text-align: right !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(8),
-#table-cogs th:nth-child(8),
-#table-cogs td:nth-child(8) { width: 7% !important; text-align: center !important; white-space: nowrap !important; }
-#table-cogs colgroup col:nth-child(9),
-#table-cogs th:nth-child(9),
-#table-cogs td:nth-child(9) { width: 7% !important; text-align: center !important; white-space: nowrap !important; }
-#table-cogs tfoot td { width: auto !important; min-width: unset !important; }
-
-/* 9. ALMUERZO PERSONAL Y MERMAS/BAJAS (#table-staff-lunch, #table-waste) */
-#table-staff-lunch, #table-waste {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-}
-#table-waste colgroup col:nth-child(1),
-#table-waste th:nth-child(1),
-#table-waste td:nth-child(1),
-#table-staff-lunch colgroup col:nth-child(1),
-#table-staff-lunch th:nth-child(1),
-#table-staff-lunch td:nth-child(1) { width: 13.0% !important; text-align: center !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(2),
-#table-waste th:nth-child(2),
-#table-waste td:nth-child(2),
-#table-staff-lunch colgroup col:nth-child(2),
-#table-staff-lunch th:nth-child(2),
-#table-staff-lunch td:nth-child(2) { width: 36.0% !important; text-align: left !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(3),
-#table-waste th:nth-child(3),
-#table-waste td:nth-child(3),
-#table-staff-lunch colgroup col:nth-child(3),
-#table-staff-lunch th:nth-child(3),
-#table-staff-lunch td:nth-child(3) { width: 6.0% !important; text-align: center !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(4),
-#table-waste th:nth-child(4),
-#table-waste td:nth-child(4),
-#table-staff-lunch colgroup col:nth-child(4),
-#table-staff-lunch th:nth-child(4),
-#table-staff-lunch td:nth-child(4) { width: 9.0% !important; text-align: right !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(5),
-#table-waste th:nth-child(5),
-#table-waste td:nth-child(5),
-#table-staff-lunch colgroup col:nth-child(5),
-#table-staff-lunch th:nth-child(5),
-#table-staff-lunch td:nth-child(5) { width: 12.0% !important; text-align: right !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(6),
-#table-waste th:nth-child(6),
-#table-waste td:nth-child(6),
-#table-staff-lunch colgroup col:nth-child(6),
-#table-staff-lunch th:nth-child(6),
-#table-staff-lunch td:nth-child(6) { width: 14.0% !important; text-align: right !important; white-space: nowrap !important; }
-
-#table-waste colgroup col:nth-child(7),
-#table-waste th:nth-child(7),
-#table-waste td:nth-child(7),
-#table-staff-lunch colgroup col:nth-child(7),
-#table-staff-lunch th:nth-child(7),
-#table-staff-lunch td:nth-child(7) { width: 10.0% !important; text-align: center !important; white-space: nowrap !important; }
-
-#table-tips, #table-propinas-colaboradores, #table-propinas-settlements, #table-propinas-diario {
-  width: 100% !important;
-  table-layout: auto !important;
 }
 
 /* En dispositivos móviles (pantallas <= 991px o .is-mobile-app): las tablas usan desplazamiento fluido */
