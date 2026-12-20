@@ -311,6 +311,8 @@ function formatBillingClientPayload(comp) {
   const monto = Number(comp.contractFee) > 0 ? Number(comp.contractFee) : (planMeta.defaultFee || 300000);
 
   const isQuincenal = String(comp.billingPeriod || '').toLowerCase() === 'quincenal';
+  const dia1 = Number(comp.billingDay) || (isQuincenal ? 15 : 1);
+  const dia2 = isQuincenal ? (Number(comp.billingDay2) || (dia1 <= 15 ? dia1 + 15 : 30)) : null;
 
   return {
     id: comp.id,
@@ -320,7 +322,8 @@ function formatBillingClientPayload(comp) {
     plan: planMeta.name + addonsSuffix,
     tipo: isQuincenal ? 'quincenal' : 'mensual',
     monto: monto,
-    frecuencia: isQuincenal ? 'Pago Quincenal Acordado' : 'Pago Mensual Acordado',
+    frecuencia: isQuincenal ? `Pago Quincenal (Días ${dia1} y ${dia2})` : `Pago Mensual (Día ${dia1})`,
+    diasCorte: isQuincenal ? [dia1, dia2] : [dia1],
     concepto: `${isQuincenal ? 'Cuota Quincenal' : 'Suscripción Mensual'} DC RestoData — ${planMeta.name}${addonsSuffix}`,
     email: String(comp.email || '').trim(),
     telefono: String(comp.phone || '').trim(),
@@ -358,6 +361,9 @@ app.post('/api/billing/sync-companies', (req, res) => {
         contractFee: Number(c.contractFee !== undefined ? c.contractFee : (prev.contractFee || 0)) || 0,
         billingPeriod: String(c.billingPeriod || prev.billingPeriod || 'mensual'),
         billingDay: Number(c.billingDay || prev.billingDay || 1) || 1,
+        billingDay2: (String(c.billingPeriod || prev.billingPeriod || 'mensual') === 'quincenal')
+          ? (Number(c.billingDay2 !== undefined ? c.billingDay2 : prev.billingDay2) || null)
+          : null,
         contractExpiryDate: c.contractExpiryDate || prev.contractExpiryDate || null,
         status: String(c.status || prev.status || 'activa'),
         _updatedAt: incomingTs || Date.now()

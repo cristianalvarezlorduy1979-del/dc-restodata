@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.2.4">
+  <link rel="stylesheet" href="styles.css?v=1.2.5">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -459,8 +459,15 @@
                 <small id="reg-bpo-fee-note" style="display: none; margin-top: 4px; font-size: 0.73rem; font-weight: 600; color: #6d28d9;"></small>
               </div>
               <div>
-                <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Día de Corte / Cobro:</label>
-                <input type="number" id="reg-billing-day" name="billingDay" class="form-control" min="1" max="31" placeholder="Ej: 1" value="1" style="width: 100%; padding: 7px 10px; font-size: 0.88rem; border: 1.5px solid #cbd5e1; border-radius: 8px;">
+                <label id="lbl-reg-billing-day" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Día de Corte Mensual:</label>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <input type="number" id="reg-billing-day" name="billingDay" class="form-control" min="1" max="31" placeholder="Ej: 1" value="1" style="width: 100%; padding: 7px 10px; font-size: 0.88rem; border: 1.5px solid #cbd5e1; border-radius: 8px;">
+                  <div id="reg-billing-day-2-wrap" style="display: none; align-items: center; gap: 5px; width: 100%;">
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #6d28d9;">y</span>
+                    <input type="number" id="reg-billing-day-2" name="billingDay2" class="form-control" min="1" max="31" placeholder="Ej: 16" style="width: 100%; padding: 7px 10px; font-size: 0.88rem; border: 1.5px solid #c4b5fd; border-radius: 8px; background: #faf5ff;">
+                  </div>
+                </div>
+                <small id="reg-billing-day-quincenal-hint" style="display: none; margin-top: 3px; font-size: 0.71rem; font-weight: 600; color: #6d28d9;">1er y 2do día de corte quincenal del mes (ej: 15 y 30, o 5 y 20).</small>
               </div>
             </div>
           </div>
@@ -5437,8 +5444,15 @@
                 <small id="edit-bpo-fee-note" style="display: none; margin-top: 3px; font-size: 0.71rem; font-weight: 600; color: #6d28d9;"></small>
               </div>
               <div>
-                <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Día de Corte Mensual:</label>
-                <input type="number" id="edit-company-billing-day" class="form-control" min="1" max="31" placeholder="Ej: 5" style="width: 100%; padding: 7px 10px; font-size: 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 6px;">
+                <label id="lbl-edit-billing-day" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Día de Corte Mensual:</label>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <input type="number" id="edit-company-billing-day" class="form-control" min="1" max="31" placeholder="Ej: 5" style="width: 100%; padding: 7px 10px; font-size: 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 6px;">
+                  <div id="edit-billing-day-2-wrap" style="display: none; align-items: center; gap: 5px; width: 100%;">
+                    <span style="font-size: 0.76rem; font-weight: 800; color: #6d28d9;">y</span>
+                    <input type="number" id="edit-company-billing-day-2" class="form-control" min="1" max="31" placeholder="Ej: 20" style="width: 100%; padding: 7px 10px; font-size: 0.85rem; border: 1.5px solid #c4b5fd; border-radius: 6px; background: #faf5ff;">
+                  </div>
+                </div>
+                <small id="edit-billing-day-quincenal-hint" style="display: none; margin-top: 3px; font-size: 0.70rem; font-weight: 600; color: #6d28d9;">1er y 2do día de corte quincenal del mes (ej: 15 y 30, o 5 y 20).</small>
               </div>
               <div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px;">
@@ -6027,7 +6041,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.2.4"></script>
+  <script src="app.js?v=1.2.5"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6039,7 +6053,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.2.4').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.2.5').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });

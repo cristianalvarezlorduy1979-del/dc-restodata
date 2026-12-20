@@ -1800,6 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
           c.billingPeriod = existing.billingPeriod;
           c.contractFee = existing.contractFee;
           c.billingDay = existing.billingDay;
+          c.billingDay2 = existing.billingDay2;
           c.contractExpiryDate = existing.contractExpiryDate;
           c.contractNotes = existing.contractNotes;
           c.status = existing.status;
@@ -2033,6 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
           contractFee: Number(c.contractFee) || 0,
           billingPeriod: c.billingPeriod || 'mensual',
           billingDay: Number(c.billingDay) || 1,
+          billingDay2: (c.billingPeriod === 'quincenal' && Number(c.billingDay2) > 0) ? Number(c.billingDay2) : null,
           contractExpiryDate: c.contractExpiryDate || null,
           status: c.status || 'activa',
           _updatedAt: Number(c._updatedAt) || Date.now()
@@ -3628,14 +3630,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const targetMonth = baseDate.getMonth() + extendMonths;
-    const targetYear = baseDate.getFullYear() + Math.floor(targetMonth / 12);
-    const normalizedMonth = ((targetMonth % 12) + 12) % 12;
-    const targetDay = Math.min(baseDate.getDate(), new Date(targetYear, normalizedMonth + 1, 0).getDate());
-
-    const newYear = targetYear;
-    const newMonth = String(normalizedMonth + 1).padStart(2, '0');
-    const newDay = String(targetDay).padStart(2, '0');
+    let newYear, newMonth, newDay;
+    if (comp.billingPeriod === 'quincenal') {
+      const nextDate = new Date(baseDate.getTime() + 15 * 86400000);
+      newYear = nextDate.getFullYear();
+      newMonth = String(nextDate.getMonth() + 1).padStart(2, '0');
+      newDay = String(nextDate.getDate()).padStart(2, '0');
+    } else {
+      const targetMonth = baseDate.getMonth() + extendMonths;
+      const targetYear = baseDate.getFullYear() + Math.floor(targetMonth / 12);
+      const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+      const targetDay = Math.min(baseDate.getDate(), new Date(targetYear, normalizedMonth + 1, 0).getDate());
+      newYear = targetYear;
+      newMonth = String(normalizedMonth + 1).padStart(2, '0');
+      newDay = String(targetDay).padStart(2, '0');
+    }
     const newExpiryDate = `${newYear}-${newMonth}-${newDay}`;
 
     comp.contractExpiryDate = newExpiryDate;
@@ -4113,9 +4122,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="fa-solid ${planCfg.icon}"></i> ${planCfg.name}
                   </span>
                   ${addonsBadgesHtml}
-                  <span class="badge-billing-period" style="font-size:10px; padding:2px 7px;">
+                  <span class="badge-billing-period" style="font-size:10px; padding:2px 7px;" title="${c.billingPeriod === 'quincenal' ? `Cobro quincenal: días ${c.billingDay || 15} y ${c.billingDay2 || 30} de cada mes` : `Cobro mensual: día ${c.billingDay || 1} de cada mes`}">
                     <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;"></i>
-                    ${c.billingPeriod === 'quincenal' ? 'Quincenal' : 'Mensual'}
+                    ${c.billingPeriod === 'quincenal' ? `Quincenal (${c.billingDay || 15} y ${c.billingDay2 || 30})` : 'Mensual'}
                   </span>
                   ${c.contractFee > 0 ? `
                     <span class="badge-contract-fee" style="font-size:10px; padding:2px 7px;" title="Tarifa">${formatMoney(c.contractFee)}</span>
@@ -4179,9 +4188,9 @@ document.addEventListener('DOMContentLoaded', () => {
               <span>Clave</span>
             </button>
             ${!isMasterCompany ? `
-              <button type="button" class="btn-row-action btn-row-reactivate-sub btn-reactivate-subscription" data-company-id="${c.id}" data-company-name="${c.companyName}" title="Reactivar / Renovar 1 Mes de Servicio">
+              <button type="button" class="btn-row-action btn-row-reactivate-sub btn-reactivate-subscription" data-company-id="${c.id}" data-company-name="${c.companyName}" title="${c.billingPeriod === 'quincenal' ? 'Reactivar / Renovar 1 Quincena (+15 Días)' : 'Reactivar / Renovar 1 Mes de Servicio'}">
                 <i class="fa-solid fa-calendar-plus" style="color:#10b981;"></i>
-                <span>+1 Mes</span>
+                <span>${c.billingPeriod === 'quincenal' ? '+15 Días' : '+1 Mes'}</span>
               </button>
             ` : ''}
             ${!isMasterCompany ? (isTerminated ? `
@@ -5258,7 +5267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
           <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 4px;">Tarifa y Cobro</div>
-          <strong style="font-size: 0.88rem; color: #0f172a;">${company.contractFee > 0 ? formatMoney(company.contractFee) : '$0'} · ${company.billingPeriod || 'mensual'} (Día ${company.billingDay || 1})</strong>
+          <strong style="font-size: 0.88rem; color: #0f172a;">${company.contractFee > 0 ? formatMoney(company.contractFee) : '$0'} · ${company.billingPeriod === 'quincenal' ? `quincenal (Días ${company.billingDay || 15} y ${company.billingDay2 || 30})` : `${company.billingPeriod || 'mensual'} (Día ${company.billingDay || 1})`}</strong>
         </div>
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
@@ -5382,6 +5391,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const billingPeriodEl = document.getElementById('edit-company-billing-period');
     const contractFeeEl = document.getElementById('edit-company-contract-fee');
     const billingDayEl = document.getElementById('edit-company-billing-day');
+    const billingDay2El = document.getElementById('edit-company-billing-day-2');
+    const billingDay2Wrap = document.getElementById('edit-billing-day-2-wrap');
+    const lblEditBillingDay = document.getElementById('lbl-edit-billing-day');
+    const editBillingDayHint = document.getElementById('edit-billing-day-quincenal-hint');
     const contractNotesEl = document.getElementById('edit-company-contract-notes');
     const planFeeHint = document.getElementById('plan-fee-hint');
     const editAddonBpoEl = document.getElementById('edit-addon-bpo');
@@ -5456,7 +5469,37 @@ document.addEventListener('DOMContentLoaded', () => {
     if (billingPeriodEl) billingPeriodEl.value = curAddons.bpo ? curPeriod : 'mensual';
     if (contractFeeEl) contractFeeEl.value = (typeof company.contractFee !== 'undefined' && company.contractFee !== null && company.contractFee !== '') ? company.contractFee : calculateSuggestedFee(curPlan, curPeriod, curAddons);
     if (billingDayEl) billingDayEl.value = company.billingDay || 1;
+    if (billingDay2El) {
+      const d1 = Number(company.billingDay) || 1;
+      const defaultD2 = d1 <= 15 ? (d1 + 15) : Math.min(30, Math.max(1, d1 - 15));
+      billingDay2El.value = (company.billingDay2 && Number(company.billingDay2) > 0) ? company.billingDay2 : (curPeriod === 'quincenal' ? defaultD2 : '');
+    }
     if (contractNotesEl) contractNotesEl.value = company.contractNotes || '';
+
+    function syncEditBillingDayUI(isQuincenal) {
+      if (lblEditBillingDay) {
+        lblEditBillingDay.textContent = isQuincenal ? 'Días de Corte Quincenal:' : 'Día de Corte Mensual:';
+      }
+      if (billingDay2Wrap) {
+        billingDay2Wrap.style.display = isQuincenal ? 'flex' : 'none';
+      }
+      if (editBillingDayHint) {
+        editBillingDayHint.style.display = isQuincenal ? 'block' : 'none';
+      }
+      if (isQuincenal && billingDay2El && (!billingDay2El.value || Number(billingDay2El.value) <= 0)) {
+        const d1 = Math.max(1, Math.min(31, Number(billingDayEl?.value) || 15));
+        billingDay2El.value = d1 <= 15 ? (d1 + 15) : Math.min(30, d1);
+      }
+      const btnQuickAdd = document.getElementById('btn-quick-add-month');
+      if (btnQuickAdd) {
+        btnQuickAdd.innerHTML = isQuincenal
+          ? '<i class="fa-solid fa-calendar-plus"></i> +15 Días'
+          : '<i class="fa-solid fa-calendar-plus"></i> +1 Mes';
+        btnQuickAdd.title = isQuincenal
+          ? 'Extender o renovar vencimiento por 1 quincena (+15 días)'
+          : 'Extender o renovar vencimiento por 1 mes adicional';
+      }
+    }
 
     function updatePlanHint() {
       let p = servicePlanEl ? servicePlanEl.value : 'plan_pro';
@@ -5471,6 +5514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (lblEditFee) {
         lblEditFee.textContent = isQuincenal ? 'Valor Quincenal Pactado ($ COP):' : 'Tarifa Mensual Pactada ($ COP):';
       }
+      syncEditBillingDayUI(isQuincenal);
       if (editBpoNote) {
         if (addons.bpo) {
           editBpoNote.style.display = 'block';
@@ -5545,13 +5589,22 @@ document.addEventListener('DOMContentLoaded', () => {
           const parts = curVal.split('-');
           base = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         }
-        const targetMonth = base.getMonth() + 1;
-        const targetYear = base.getFullYear() + Math.floor(targetMonth / 12);
-        const normalizedMonth = ((targetMonth % 12) + 12) % 12;
-        const targetDay = Math.min(base.getDate(), new Date(targetYear, normalizedMonth + 1, 0).getDate());
-        const newY = targetYear;
-        const newM = String(normalizedMonth + 1).padStart(2, '0');
-        const newD = String(targetDay).padStart(2, '0');
+        const isQuincenalNow = (billingPeriodEl && billingPeriodEl.value === 'quincenal');
+        let newY, newM, newD;
+        if (isQuincenalNow) {
+          const nextDt = new Date(base.getTime() + 15 * 86400000);
+          newY = nextDt.getFullYear();
+          newM = String(nextDt.getMonth() + 1).padStart(2, '0');
+          newD = String(nextDt.getDate()).padStart(2, '0');
+        } else {
+          const targetMonth = base.getMonth() + 1;
+          const targetYear = base.getFullYear() + Math.floor(targetMonth / 12);
+          const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+          const targetDay = Math.min(base.getDate(), new Date(targetYear, normalizedMonth + 1, 0).getDate());
+          newY = targetYear;
+          newM = String(normalizedMonth + 1).padStart(2, '0');
+          newD = String(targetDay).padStart(2, '0');
+        }
         if (expiryDateEl) expiryDateEl.value = `${newY}-${newM}-${newD}`;
       };
     }
@@ -5591,7 +5644,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const servicePlan = document.getElementById('edit-company-service-plan')?.value || 'plan_estandar';
       const billingPeriod = document.getElementById('edit-company-billing-period')?.value || 'mensual';
       const contractFee = Number(document.getElementById('edit-company-contract-fee')?.value) || 0;
-      const billingDay = Number(document.getElementById('edit-company-billing-day')?.value) || 1;
+      const billingDay = Math.max(1, Math.min(31, Number(document.getElementById('edit-company-billing-day')?.value) || 1));
+      const rawBillingDay2 = Number(document.getElementById('edit-company-billing-day-2')?.value) || 0;
+      const billingDay2 = (billingPeriod === 'quincenal')
+        ? Math.max(1, Math.min(31, rawBillingDay2 > 0 ? rawBillingDay2 : (billingDay <= 15 ? billingDay + 15 : Math.min(30, billingDay))))
+        : null;
       const contractExpiryDate = (document.getElementById('edit-company-expiry-date')?.value || '').trim();
       const contractNotes = (document.getElementById('edit-company-contract-notes')?.value || '').trim();
       const password = (document.getElementById('edit-company-password')?.value || '').trim();
@@ -5657,6 +5714,7 @@ document.addEventListener('DOMContentLoaded', () => {
         comp.terminatedAt = null;
       }
       comp.billingDay = billingDay;
+      comp.billingDay2 = editBpoChecked && billingPeriod === 'quincenal' ? billingDay2 : null;
       if (contractExpiryDate) comp.contractExpiryDate = contractExpiryDate;
       comp.contractNotes = contractNotes;
 
@@ -5704,6 +5762,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentCompany.billingPeriod = billingPeriod;
         currentCompany.contractFee = contractFee;
         currentCompany.billingDay = billingDay;
+        currentCompany.billingDay2 = comp.billingDay2;
         if (contractExpiryDate) currentCompany.contractExpiryDate = contractExpiryDate;
         currentCompany.contractNotes = contractNotes;
         if (Array.isArray(comp.enabledModules)) {
@@ -20509,7 +20568,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const regFee = (rawRegFee !== undefined && rawRegFee !== '' && !isNaN(Number(rawRegFee)))
       ? Number(rawRegFee)
       : calculateSuggestedFee(regPlan, regPeriod, regPlanAddons);
-    const regDay = Number(document.getElementById('reg-billing-day')?.value) || 1;
+    const regDay = Math.max(1, Math.min(31, Number(document.getElementById('reg-billing-day')?.value) || 1));
+    const rawRegDay2 = Number(document.getElementById('reg-billing-day-2')?.value) || 0;
+    const regDay2 = (regPeriod === 'quincenal')
+      ? Math.max(1, Math.min(31, rawRegDay2 > 0 ? rawRegDay2 : (regDay <= 15 ? regDay + 15 : Math.min(30, regDay))))
+      : null;
 
     // Respetar los módulos marcados (inician sincronizados con el plan oficial seleccionado)
     let finalModules = checkedModules;
@@ -20531,6 +20594,7 @@ document.addEventListener('DOMContentLoaded', () => {
       billingPeriod: regPeriod,
       contractFee: regFee,
       billingDay: regDay,
+      billingDay2: regDay2,
       status: 'activa',
       password,                                          // contraseña principal (acceso general)
       passwordMaster: passwordMaster || (userType === 'master' ? password : ''), // clave para acceso master
@@ -20626,6 +20690,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const regAddonMonFeeEl = document.getElementById('reg-addon-monitor-fee');
     const lblRegFee = document.getElementById('lbl-reg-contract-fee');
     const regBpoNote = document.getElementById('reg-bpo-fee-note');
+    const regBillingDayEl = document.getElementById('reg-billing-day');
+    const regBillingDay2El = document.getElementById('reg-billing-day-2');
+    const regBillingDay2Wrap = document.getElementById('reg-billing-day-2-wrap');
+    const lblRegBillingDay = document.getElementById('lbl-reg-billing-day');
+    const regBillingDayHint = document.getElementById('reg-billing-day-quincenal-hint');
 
     const regAddonPairs = [
       { cb: regAddonBpoEl, fee: regAddonBpoFeeEl },
@@ -20681,6 +20750,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (lblRegFee) {
         lblRegFee.textContent = isQuincenal ? 'Valor Quincenal Pactado ($ COP):' : 'Tarifa Mensual Pactada ($ COP):';
+      }
+      if (lblRegBillingDay) {
+        lblRegBillingDay.textContent = isQuincenal ? 'Días de Corte Quincenal:' : 'Día de Corte Mensual:';
+      }
+      if (regBillingDay2Wrap) {
+        regBillingDay2Wrap.style.display = isQuincenal ? 'flex' : 'none';
+      }
+      if (regBillingDayHint) {
+        regBillingDayHint.style.display = isQuincenal ? 'block' : 'none';
+      }
+      if (isQuincenal && regBillingDay2El && (!regBillingDay2El.value || Number(regBillingDay2El.value) <= 0)) {
+        const d1 = Math.max(1, Math.min(31, Number(regBillingDayEl?.value) || 1));
+        regBillingDay2El.value = d1 <= 15 ? (d1 + 15) : Math.min(30, d1);
       }
       if (regBpoNote) {
         if (addons.bpo) {
