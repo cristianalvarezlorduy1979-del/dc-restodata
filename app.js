@@ -6656,7 +6656,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let menuItems = [];
     if (typeof getActiveCompanyMenuEngData === 'function') {
       try {
-        menuItems = getActiveCompanyMenuEngData() || [];
+        menuItems = getActiveCompanyMenuEngData({ forceCurrentPeriod: true }) || [];
       } catch (e) {
         console.warn('Aviso obteniendo datos de ingeniería para dashboard:', e);
       }
@@ -22994,27 +22994,309 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
-  function getActiveCompanyMenuEngData() {
-    if (!currentCompany) return [];
+  const MENU_ENG_MONTH_NAMES_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const MENU_ENG_MONTH_NAMES_FULL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-    // 1. Obtener los productos vendidos reales del Reporte de Productos Vendidos (Tab 4 / Tab 3)
-    let effectiveProds = [];
-    if (typeof getEffectiveMonthlyProducts === 'function') {
-      try {
-        const res = getEffectiveMonthlyProducts();
-        effectiveProds = (res && Array.isArray(res.products)) ? res.products : [];
-      } catch (e) {
-        console.warn('Error al obtener productos mensuales efectivos:', e);
+  let menuEngPeriodFilter = {
+    companyId: null,
+    mode: 'months',      // 'months' | 'days'
+    preset: 'current',   // 'current' | '3m' | '6m' | 'year' | 'all' | 'custom'
+    dayPreset: 'month',  // '7' | '15' | 'month' | 'custom'
+    monthFrom: '',       // 'YYYY-MM'
+    monthTo: '',         // 'YYYY-MM'
+    dayFrom: '',         // 'YYYY-MM-DD'
+    dayTo: ''            // 'YYYY-MM-DD'
+  };
+
+  let menuEngLastRangeMeta = {
+    mode: 'months',
+    monthsCount: 1,
+    daysCount: 0,
+    periodKeys: [],
+    label: 'Mes Actual',
+    notice: '',
+    hasData: true
+  };
+
+  function formatMenuEngPeriodLabel(pk, shortFmt = false) {
+    if (!pk || !/^\d{4}-\d{2}$/.test(String(pk))) return String(pk || '—');
+    const [yr, mo] = String(pk).split('-');
+    const idx = Math.max(0, Math.min(11, parseInt(mo, 10) - 1));
+    const mName = shortFmt ? MENU_ENG_MONTH_NAMES_SHORT[idx] : MENU_ENG_MONTH_NAMES_FULL[idx];
+    return `${mName} ${yr}`;
+  }
+
+  function formatMenuEngDateShort(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function getAvailableMenuEngPeriods() {
+    if (!currentCompany) return [];
+    const keysSet = new Set();
+    const activePk = currentCompany.selectedPeriod || `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+
+    if (currentCompany.periods && typeof currentCompany.periods === 'object') {
+      Object.keys(currentCompany.periods).forEach(pk => {
+        if (!/^\d{4}-\d{2}$/.test(pk)) return;
+        const pObj = currentCompany.periods[pk];
+        if (!pObj) return;
+        const hasM = Array.isArray(pObj.monthlyProducts) && pObj.monthlyProducts.length > 0;
+        const hasD = Array.isArray(pObj.dailyProducts) && pObj.dailyProducts.length > 0;
+        if (hasM || hasD) keysSet.add(pk);
+      });
+    }
+
+    if (currentCompany.businessData) {
+      const hasM = Array.isArray(currentCompany.businessData.monthlyProducts) && currentCompany.businessData.monthlyProducts.length > 0;
+      const hasD = Array.isArray(currentCompany.businessData.dailyProducts) && currentCompany.businessData.dailyProducts.length > 0;
+      if (hasM || hasD) keysSet.add(activePk);
+    }
+
+    if (keysSet.size === 0 && activePk) keysSet.add(activePk);
+    return Array.from(keysSet).sort();
+  }
+
+  function getAllDailyProductsPoolForCompany() {
+    if (!currentCompany) return [];
+    const pool = [];
+    const seenPeriods = new Set();
+    const activePk = currentCompany.selectedPeriod || '';
+
+    if (currentCompany.businessData && Array.isArray(currentCompany.businessData.dailyProducts) && currentCompany.businessData.dailyProducts.length > 0) {
+      currentCompany.businessData.dailyProducts.forEach(item => pool.push(item));
+      if (activePk) seenPeriods.add(activePk);
+    }
+
+    if (currentCompany.periods && typeof currentCompany.periods === 'object') {
+      Object.keys(currentCompany.periods).sort().forEach(pk => {
+        if (seenPeriods.has(pk)) return;
+        const pObj = currentCompany.periods[pk];
+        if (pObj && Array.isArray(pObj.dailyProducts) && pObj.dailyProducts.length > 0) {
+          pObj.dailyProducts.forEach(item => pool.push(item));
+        }
+      });
+    }
+    return pool;
+  }
+
+  function getAvailableMenuEngDailyDateRange() {
+    const pool = getAllDailyProductsPoolForCompany();
+    const isos = [];
+    pool.forEach(item => {
+      const iso = typeof parseDateToISO === 'function' ? parseDateToISO(item.fecha) : null;
+      if (iso) isos.push(iso);
+    });
+    if (isos.length === 0) return { minDate: '', maxDate: '', count: 0 };
+    isos.sort();
+    return { minDate: isos[0], maxDate: isos[isos.length - 1], count: isos.length };
+  }
+
+  function extractPeriodProductsForMenuEng(pk) {
+    if (!currentCompany || !pk) return [];
+    const activePk = currentCompany.selectedPeriod || '';
+    if (pk === activePk) {
+      if (typeof getEffectiveMonthlyProducts === 'function') {
+        try {
+          const res = getEffectiveMonthlyProducts();
+          if (res && Array.isArray(res.products) && res.products.length > 0) {
+            return res.products;
+          }
+        } catch (e) {}
+      }
+      if (currentCompany.businessData) {
+        if (Array.isArray(currentCompany.businessData.monthlyProducts) && currentCompany.businessData.monthlyProducts.length > 0) {
+          return currentCompany.businessData.monthlyProducts;
+        }
+        if (Array.isArray(currentCompany.businessData.dailyProducts) && currentCompany.businessData.dailyProducts.length > 0) {
+          return currentCompany.businessData.dailyProducts;
+        }
+      }
+    }
+    const pObj = (currentCompany.periods && currentCompany.periods[pk]) ? currentCompany.periods[pk] : null;
+    if (!pObj) return [];
+    if (Array.isArray(pObj.monthlyProducts) && pObj.monthlyProducts.length > 0) {
+      return pObj.monthlyProducts;
+    }
+    if (Array.isArray(pObj.dailyProducts) && pObj.dailyProducts.length > 0) {
+      return pObj.dailyProducts;
+    }
+    return [];
+  }
+
+  function syncMenuEngPeriodFilterControls() {
+    if (!currentCompany) return;
+    const periods = getAvailableMenuEngPeriods();
+    const activePk = currentCompany.selectedPeriod || periods[periods.length - 1] || '';
+
+    // Reiniciar al cambiar de empresa
+    if (menuEngPeriodFilter.companyId !== currentCompany.id) {
+      menuEngPeriodFilter.companyId = currentCompany.id;
+      menuEngPeriodFilter.mode = 'months';
+      menuEngPeriodFilter.preset = 'current';
+      menuEngPeriodFilter.dayPreset = 'month';
+      menuEngPeriodFilter.monthFrom = activePk;
+      menuEngPeriodFilter.monthTo = activePk;
+      menuEngPeriodFilter.dayFrom = '';
+      menuEngPeriodFilter.dayTo = '';
+    }
+
+    // Si está en preset "Mes Actual", seguir automáticamente al Período de Gestión superior
+    if (menuEngPeriodFilter.preset === 'current' && activePk) {
+      menuEngPeriodFilter.monthFrom = activePk;
+      menuEngPeriodFilter.monthTo = activePk;
+    } else {
+      if (!menuEngPeriodFilter.monthFrom || !periods.includes(menuEngPeriodFilter.monthFrom)) {
+        menuEngPeriodFilter.monthFrom = periods[0] || activePk;
+      }
+      if (!menuEngPeriodFilter.monthTo || !periods.includes(menuEngPeriodFilter.monthTo)) {
+        menuEngPeriodFilter.monthTo = periods[periods.length - 1] || activePk;
       }
     }
 
-    // Si aún está vacío, intentar leer directamente de currentCompany.businessData
-    if (effectiveProds.length === 0 && currentCompany.businessData) {
-      if (Array.isArray(currentCompany.businessData.monthlyProducts) && currentCompany.businessData.monthlyProducts.length > 0) {
-        effectiveProds = currentCompany.businessData.monthlyProducts;
-      } else if (Array.isArray(currentCompany.businessData.dailyProducts) && currentCompany.businessData.dailyProducts.length > 0) {
-        effectiveProds = currentCompany.businessData.dailyProducts;
+    // Fechas por defecto para modo Días
+    if (!menuEngPeriodFilter.dayFrom || !menuEngPeriodFilter.dayTo) {
+      const dailyInfo = getAvailableMenuEngDailyDateRange();
+      if (dailyInfo.minDate && dailyInfo.maxDate) {
+        menuEngPeriodFilter.dayFrom = dailyInfo.minDate;
+        menuEngPeriodFilter.dayTo = dailyInfo.maxDate;
+      } else if (/^\d{4}-\d{2}$/.test(activePk)) {
+        const [y, m] = activePk.split('-').map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        menuEngPeriodFilter.dayFrom = `${activePk}-01`;
+        menuEngPeriodFilter.dayTo = `${activePk}-${String(lastDay).padStart(2, '0')}`;
       }
+    }
+
+    // Sincronizar DOM de controles
+    const selFrom = document.getElementById('menu-eng-month-from');
+    const selTo = document.getElementById('menu-eng-month-to');
+    if (selFrom && selTo) {
+      const optsHtml = periods.map(pk => `<option value="${pk}">${formatMenuEngPeriodLabel(pk, false)}</option>`).join('');
+      selFrom.innerHTML = optsHtml;
+      selTo.innerHTML = optsHtml;
+      selFrom.value = menuEngPeriodFilter.monthFrom;
+      selTo.value = menuEngPeriodFilter.monthTo;
+    }
+
+    const inDayFrom = document.getElementById('menu-eng-day-from');
+    const inDayTo = document.getElementById('menu-eng-day-to');
+    if (inDayFrom && menuEngPeriodFilter.dayFrom) inDayFrom.value = menuEngPeriodFilter.dayFrom;
+    if (inDayTo && menuEngPeriodFilter.dayTo) inDayTo.value = menuEngPeriodFilter.dayTo;
+
+    const monthsBox = document.getElementById('menu-eng-months-controls');
+    const daysBox = document.getElementById('menu-eng-days-controls');
+    if (monthsBox) monthsBox.classList.toggle('hidden', menuEngPeriodFilter.mode !== 'months');
+    if (daysBox) daysBox.classList.toggle('hidden', menuEngPeriodFilter.mode !== 'days');
+
+    document.querySelectorAll('#menu-eng-mode-switcher .btn-menu-eng-mode').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-mode') === menuEngPeriodFilter.mode);
+    });
+    document.querySelectorAll('#menu-eng-month-presets .btn-menu-eng-preset').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-preset') === menuEngPeriodFilter.preset);
+    });
+    document.querySelectorAll('#menu-eng-day-presets .btn-menu-eng-day-preset').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-days') === menuEngPeriodFilter.dayPreset);
+    });
+  }
+
+  function getActiveCompanyMenuEngData(options = {}) {
+    if (!currentCompany) return [];
+    const forceCurrent = Boolean(options && options.forceCurrentPeriod);
+
+    if (!forceCurrent) {
+      syncMenuEngPeriodFilterControls();
+    }
+
+    const periods = getAvailableMenuEngPeriods();
+    const activePk = currentCompany.selectedPeriod || periods[periods.length - 1] || '';
+
+    // 1. Obtener los productos vendidos reales según el rango seleccionado (meses o días)
+    let effectiveProds = [];
+    let isExplicitEmptyDayRange = false;
+
+    if (forceCurrent || menuEngPeriodFilter.mode === 'months') {
+      let fromPk = forceCurrent ? activePk : (menuEngPeriodFilter.monthFrom || activePk);
+      let toPk = forceCurrent ? activePk : (menuEngPeriodFilter.monthTo || activePk);
+      if (fromPk > toPk) {
+        const tmp = fromPk;
+        fromPk = toPk;
+        toPk = tmp;
+      }
+
+      const includedKeys = periods.filter(pk => pk >= fromPk && pk <= toPk);
+      if (includedKeys.length === 0 && activePk) includedKeys.push(activePk);
+
+      includedKeys.forEach(pk => {
+        const prods = extractPeriodProductsForMenuEng(pk);
+        if (prods && prods.length > 0) {
+          effectiveProds.push(...prods);
+        }
+      });
+
+      if (!forceCurrent) {
+        const monthsCount = includedKeys.length || 1;
+        const rangeLabel = (fromPk === toPk)
+          ? `${formatMenuEngPeriodLabel(fromPk, false)}${fromPk === activePk ? ' (Mes Actual)' : ''}`
+          : `${formatMenuEngPeriodLabel(fromPk, true)} – ${formatMenuEngPeriodLabel(toPk, true)} (${monthsCount} meses)`;
+        menuEngLastRangeMeta = {
+          mode: 'months',
+          monthsCount: monthsCount,
+          daysCount: 0,
+          periodKeys: includedKeys,
+          label: rangeLabel,
+          notice: '',
+          hasData: effectiveProds.length > 0
+        };
+      }
+    } else {
+      // Modo: Rango de Días (filtra sobre dailyProducts de todos los períodos cargados)
+      let dFrom = menuEngPeriodFilter.dayFrom || '';
+      let dTo = menuEngPeriodFilter.dayTo || '';
+      if (dFrom && dTo && dFrom > dTo) {
+        const tmp = dFrom;
+        dFrom = dTo;
+        dTo = tmp;
+      }
+
+      const dailyPool = getAllDailyProductsPoolForCompany();
+      effectiveProds = dailyPool.filter(item => {
+        const iso = typeof parseDateToISO === 'function' ? parseDateToISO(item.fecha) : null;
+        if (!iso) return false;
+        if (dFrom && iso < dFrom) return false;
+        if (dTo && iso > dTo) return false;
+        return true;
+      });
+
+      let daysDiff = 0;
+      if (dFrom && dTo) {
+        const ms = new Date(dTo + 'T12:00:00') - new Date(dFrom + 'T12:00:00');
+        daysDiff = Math.max(1, Math.round(ms / 86400000) + 1);
+      }
+
+      const dailyAvail = getAvailableMenuEngDailyDateRange();
+      const noticeMsg = effectiveProds.length === 0
+        ? (dailyAvail.count > 0
+            ? `No hay ventas diarias registradas entre ${formatMenuEngDateShort(dFrom)} y ${formatMenuEngDateShort(dTo)}. El detalle diario disponible cubre del ${formatMenuEngDateShort(dailyAvail.minDate)} al ${formatMenuEngDateShort(dailyAvail.maxDate)}. Para meses anteriores usa "Rango de Meses".`
+            : 'Esta empresa no tiene detalle de Productos Diarios cargado para filtrar por fechas exactas. Usa "Rango de Meses" para consolidar varios meses.')
+        : '';
+
+      if (effectiveProds.length === 0) isExplicitEmptyDayRange = true;
+
+      menuEngLastRangeMeta = {
+        mode: 'days',
+        monthsCount: Math.max(1, daysDiff / 30),
+        daysCount: daysDiff,
+        periodKeys: [],
+        label: `${formatMenuEngDateShort(dFrom)} – ${formatMenuEngDateShort(dTo)} (${daysDiff} día${daysDiff === 1 ? '' : 's'})`,
+        notice: noticeMsg,
+        hasData: effectiveProds.length > 0
+      };
+    }
+
+    if (isExplicitEmptyDayRange) {
+      return [];
     }
 
     // 2. Obtener recetas de la empresa para cruce exacto de costos
@@ -23030,7 +23312,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Si hay productos en el reporte de ventas:
     if (effectiveProds && effectiveProds.length > 0) {
-      // Agrupar por nombre si es necesario
+      // Agrupar por nombre sumando unidades, ventas y costo promedio ponderado a lo largo del rango
       const prodMap = new Map();
 
       effectiveProds.forEach(p => {
@@ -23043,6 +23325,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const units = Number(p.cantidad !== undefined ? p.cantidad : (p.cant !== undefined ? p.cant : (p.units || (p.quantity || 0)))) || 0;
         let price = Number(p.precio !== undefined ? p.precio : (p.price !== undefined ? p.price : (p.precio_unitario || 0))) || 0;
         let total = Number(p.venta_total !== undefined ? p.venta_total : (p.total !== undefined ? p.total : (p.total_venta || 0))) || 0;
+        const unitCost = Number(p.costo_unit || p.costo || p.cost || p.unit_cost || 0) || 0;
 
         if (total === 0 && price > 0 && units > 0) total = Math.round(price * units);
         if (price === 0 && total > 0 && units > 0) price = Math.round(total / units);
@@ -23054,13 +23337,25 @@ document.addEventListener('DOMContentLoaded', () => {
             units: units,
             price: price,
             total: total,
-            cost: Number(p.costo || p.cost || p.unit_cost || 0)
+            cost: unitCost,
+            costWeightedSum: unitCost > 0 ? (unitCost * (units > 0 ? units : 1)) : 0,
+            costUnits: unitCost > 0 ? (units > 0 ? units : 1) : 0
           });
         } else {
           const existing = prodMap.get(key);
           existing.units += units;
           existing.total += total;
-          if (price > 0 && !existing.price) existing.price = price;
+          if (unitCost > 0) {
+            const w = units > 0 ? units : 1;
+            existing.costWeightedSum += unitCost * w;
+            existing.costUnits += w;
+            existing.cost = Math.round(existing.costWeightedSum / existing.costUnits);
+          }
+          if (existing.units > 0 && existing.total > 0) {
+            existing.price = Math.round(existing.total / existing.units);
+          } else if (price > 0 && !existing.price) {
+            existing.price = price;
+          }
         }
       });
 
@@ -23167,7 +23462,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderMenuEngineeringModule() {
     const rawItems = getActiveCompanyMenuEngData();
-    if (!rawItems || rawItems.length === 0) return;
+
+    // Actualizar resumen del rango y aviso en la barra de filtros
+    const summaryTextEl = document.getElementById('menu-eng-range-summary-text');
+    const noticeEl = document.getElementById('menu-eng-filter-notice');
+    if (noticeEl) {
+      if (menuEngLastRangeMeta && menuEngLastRangeMeta.notice) {
+        noticeEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${menuEngLastRangeMeta.notice}</span>`;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.innerHTML = '';
+        noticeEl.classList.add('hidden');
+      }
+    }
+
+    if (!rawItems || rawItems.length === 0) {
+      if (summaryTextEl) {
+        summaryTextEl.textContent = `${menuEngLastRangeMeta.label || 'Sin datos'} • 0 platos`;
+      }
+      menuEngCalculatedItems = [];
+      ['kpi-menu-total-dishes', 'kpi-menu-stars', 'kpi-menu-horses', 'kpi-menu-puzzles', 'kpi-menu-dogs',
+       'filter-cnt-all', 'filter-cnt-star', 'filter-cnt-horse', 'filter-cnt-puzzle', 'filter-cnt-dog'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '0';
+      });
+      const elUnits = document.getElementById('kpi-menu-total-units');
+      const elAvg = document.getElementById('kpi-menu-avg-margin');
+      const elHurdle = document.getElementById('kpi-menu-hurdle-units');
+      if (elUnits) elUnits.textContent = '0 unidades vendidas';
+      if (elAvg) elAvg.textContent = '$ 0';
+      if (elHurdle) elHurdle.textContent = 'Hurdle Pop: 0 und (70%)';
+
+      const emptyMsg = `<div style="text-align:center; padding:34px 20px; color:#64748b; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+        <i class="fa-regular fa-calendar-xmark" style="font-size:2rem; color:#94a3b8; display:block; margin-bottom:10px;"></i>
+        <strong style="color:#334155;">Sin ventas de productos en el rango seleccionado</strong><br>
+        <span style="font-size:0.82rem;">Ajusta las fechas o cambia a <strong>Rango de Meses</strong> para consolidar varios meses históricos.</span>
+      </div>`;
+      const bView = document.getElementById('view-menu-eng-board');
+      const rView = document.getElementById('view-menu-eng-ranking');
+      const tbodyEmpty = document.getElementById('tbody-menu-engineering');
+      if (bView) bView.innerHTML = emptyMsg;
+      if (rView) rView.innerHTML = emptyMsg;
+      if (tbodyEmpty) tbodyEmpty.innerHTML = '<tr><td colspan="11" class="text-center" style="padding:26px; color:#94a3b8;">No hay ventas registradas en el rango seleccionado.</td></tr>';
+      return;
+    }
+
+    if (summaryTextEl) {
+      const totalUndAll = rawItems.reduce((acc, i) => acc + (Number(i.unitsSold) || 0), 0);
+      summaryTextEl.textContent = `${menuEngLastRangeMeta.label} • ${Math.round(totalUndAll).toLocaleString('es-CO')} und`;
+    }
 
     // 1. Poblar Selector de Categorías si es necesario
     const catSelect = document.getElementById('select-menu-eng-category');
@@ -23881,7 +24224,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const oldMargin = basePrice - baseCost;
       const deltaMargin = newMargin - oldMargin;
 
-      const monthlyGain = deltaMargin * units;
+      const periodGain = deltaMargin * units;
+      const monthsDivisor = (menuEngLastRangeMeta && menuEngLastRangeMeta.mode === 'months' && menuEngLastRangeMeta.monthsCount > 1)
+        ? menuEngLastRangeMeta.monthsCount
+        : (menuEngLastRangeMeta && menuEngLastRangeMeta.mode === 'days' && menuEngLastRangeMeta.daysCount > 0 ? Math.max(menuEngLastRangeMeta.daysCount / 30, 0.25) : 1);
+      const monthlyGain = Math.round(periodGain / monthsDivisor);
       const annualGain = monthlyGain * 12;
 
       // Actualizar Labels
@@ -23953,6 +24300,139 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Eventos globales del módulo de Ingeniería del Menú (dentro de DOMContentLoaded)
+    // 0. Controles de Filtro Multiperíodo (Rango de Meses y Rango de Días)
+    const modeSwitcher = document.getElementById('menu-eng-mode-switcher');
+    if (modeSwitcher) {
+      modeSwitcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-menu-eng-mode');
+        if (!btn) return;
+        const mode = btn.getAttribute('data-mode') || 'months';
+        menuEngPeriodFilter.mode = mode;
+        renderMenuEngineeringModule();
+      });
+    }
+
+    const selMonthFrom = document.getElementById('menu-eng-month-from');
+    const selMonthTo = document.getElementById('menu-eng-month-to');
+    if (selMonthFrom) {
+      selMonthFrom.addEventListener('change', () => {
+        menuEngPeriodFilter.mode = 'months';
+        menuEngPeriodFilter.preset = 'custom';
+        menuEngPeriodFilter.monthFrom = selMonthFrom.value;
+        if (selMonthTo && selMonthFrom.value > selMonthTo.value) {
+          selMonthTo.value = selMonthFrom.value;
+          menuEngPeriodFilter.monthTo = selMonthFrom.value;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+    if (selMonthTo) {
+      selMonthTo.addEventListener('change', () => {
+        menuEngPeriodFilter.mode = 'months';
+        menuEngPeriodFilter.preset = 'custom';
+        menuEngPeriodFilter.monthTo = selMonthTo.value;
+        if (selMonthFrom && selMonthTo.value < selMonthFrom.value) {
+          selMonthFrom.value = selMonthTo.value;
+          menuEngPeriodFilter.monthFrom = selMonthTo.value;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+
+    const monthPresetsBar = document.getElementById('menu-eng-month-presets');
+    if (monthPresetsBar) {
+      monthPresetsBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-menu-eng-preset');
+        if (!btn) return;
+        const preset = btn.getAttribute('data-preset') || 'current';
+        const periods = getAvailableMenuEngPeriods();
+        const activePk = (currentCompany && currentCompany.selectedPeriod) || periods[periods.length - 1] || '';
+        const anchorIdx = periods.indexOf(activePk) !== -1 ? periods.indexOf(activePk) : (periods.length - 1);
+
+        menuEngPeriodFilter.mode = 'months';
+        menuEngPeriodFilter.preset = preset;
+
+        if (preset === 'current') {
+          menuEngPeriodFilter.monthFrom = activePk;
+          menuEngPeriodFilter.monthTo = activePk;
+        } else if (preset === '3m') {
+          const fromIdx = Math.max(0, anchorIdx - 2);
+          menuEngPeriodFilter.monthFrom = periods[fromIdx] || activePk;
+          menuEngPeriodFilter.monthTo = periods[anchorIdx] || activePk;
+        } else if (preset === '6m') {
+          const fromIdx = Math.max(0, anchorIdx - 5);
+          menuEngPeriodFilter.monthFrom = periods[fromIdx] || activePk;
+          menuEngPeriodFilter.monthTo = periods[anchorIdx] || activePk;
+        } else if (preset === 'year') {
+          const yr = (activePk || '').slice(0, 4);
+          const sameYear = periods.filter(pk => pk.startsWith(yr + '-'));
+          menuEngPeriodFilter.monthFrom = sameYear[0] || periods[0] || activePk;
+          menuEngPeriodFilter.monthTo = sameYear[sameYear.length - 1] || periods[periods.length - 1] || activePk;
+        } else if (preset === 'all') {
+          menuEngPeriodFilter.monthFrom = periods[0] || activePk;
+          menuEngPeriodFilter.monthTo = periods[periods.length - 1] || activePk;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+
+    const inDayFrom = document.getElementById('menu-eng-day-from');
+    const inDayTo = document.getElementById('menu-eng-day-to');
+    if (inDayFrom) {
+      inDayFrom.addEventListener('change', () => {
+        menuEngPeriodFilter.mode = 'days';
+        menuEngPeriodFilter.dayPreset = 'custom';
+        menuEngPeriodFilter.dayFrom = inDayFrom.value;
+        if (inDayTo && inDayTo.value && inDayFrom.value > inDayTo.value) {
+          inDayTo.value = inDayFrom.value;
+          menuEngPeriodFilter.dayTo = inDayFrom.value;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+    if (inDayTo) {
+      inDayTo.addEventListener('change', () => {
+        menuEngPeriodFilter.mode = 'days';
+        menuEngPeriodFilter.dayPreset = 'custom';
+        menuEngPeriodFilter.dayTo = inDayTo.value;
+        if (inDayFrom && inDayFrom.value && inDayTo.value < inDayFrom.value) {
+          inDayFrom.value = inDayTo.value;
+          menuEngPeriodFilter.dayFrom = inDayTo.value;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+
+    const dayPresetsBar = document.getElementById('menu-eng-day-presets');
+    if (dayPresetsBar) {
+      dayPresetsBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-menu-eng-day-preset');
+        if (!btn) return;
+        const val = btn.getAttribute('data-days') || 'month';
+        const dailyInfo = getAvailableMenuEngDailyDateRange();
+        const maxIso = dailyInfo.maxDate || menuEngPeriodFilter.dayTo || new Date().toISOString().slice(0, 10);
+        const minIso = dailyInfo.minDate || (maxIso.slice(0, 7) + '-01');
+
+        menuEngPeriodFilter.mode = 'days';
+        menuEngPeriodFilter.dayPreset = val;
+
+        if (val === 'month') {
+          menuEngPeriodFilter.dayFrom = minIso;
+          menuEngPeriodFilter.dayTo = maxIso;
+        } else {
+          const daysNum = parseInt(val, 10) || 7;
+          const endDt = new Date(maxIso + 'T12:00:00');
+          const startDt = new Date(endDt.getTime() - (daysNum - 1) * 86400000);
+          const sy = startDt.getFullYear();
+          const sm = String(startDt.getMonth() + 1).padStart(2, '0');
+          const sd = String(startDt.getDate()).padStart(2, '0');
+          menuEngPeriodFilter.dayFrom = `${sy}-${sm}-${sd}`;
+          menuEngPeriodFilter.dayTo = maxIso;
+        }
+        renderMenuEngineeringModule();
+      });
+    }
+
     // 1. Selector de Categoría
     const catSelect = document.getElementById('select-menu-eng-category');
     if (catSelect) {

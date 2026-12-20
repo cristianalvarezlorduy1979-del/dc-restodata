@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.2.3">
+  <link rel="stylesheet" href="styles.css?v=1.2.4">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -3978,6 +3978,66 @@
             </div>
           </div>
 
+          <!-- BARRA DE FILTRO POR RANGO DE MESES O DÍAS (INGENIERÍA MULTIPERÍODO) -->
+          <div class="menu-eng-period-filter-bar" id="menu-eng-period-filter-bar">
+            <div class="menu-eng-filter-row">
+              <!-- Selector de Modo (Meses vs Días) -->
+              <div class="menu-eng-mode-switcher" id="menu-eng-mode-switcher">
+                <button type="button" class="btn-menu-eng-mode active" data-mode="months">
+                  <i class="fa-regular fa-calendar"></i> Rango de Meses
+                </button>
+                <button type="button" class="btn-menu-eng-mode" data-mode="days">
+                  <i class="fa-solid fa-calendar-day"></i> Rango de Días
+                </button>
+              </div>
+
+              <!-- Controles Modo Rango de Meses -->
+              <div class="menu-eng-filter-controls" id="menu-eng-months-controls">
+                <div class="menu-eng-date-pair">
+                  <label for="menu-eng-month-from">Desde:</label>
+                  <select id="menu-eng-month-from" class="form-control menu-eng-select-period"></select>
+                </div>
+                <span class="menu-eng-range-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                <div class="menu-eng-date-pair">
+                  <label for="menu-eng-month-to">Hasta:</label>
+                  <select id="menu-eng-month-to" class="form-control menu-eng-select-period"></select>
+                </div>
+                <div class="menu-eng-presets" id="menu-eng-month-presets">
+                  <button type="button" class="btn-menu-eng-preset active" data-preset="current">Mes Actual</button>
+                  <button type="button" class="btn-menu-eng-preset" data-preset="3m">Últ. 3 Meses</button>
+                  <button type="button" class="btn-menu-eng-preset" data-preset="6m">Últ. 6 Meses</button>
+                  <button type="button" class="btn-menu-eng-preset" data-preset="year">Todo el Año</button>
+                  <button type="button" class="btn-menu-eng-preset" data-preset="all">Todo Histórico</button>
+                </div>
+              </div>
+
+              <!-- Controles Modo Rango de Días -->
+              <div class="menu-eng-filter-controls hidden" id="menu-eng-days-controls">
+                <div class="menu-eng-date-pair">
+                  <label for="menu-eng-day-from">Desde:</label>
+                  <input type="date" id="menu-eng-day-from" class="form-control menu-eng-date-input">
+                </div>
+                <span class="menu-eng-range-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                <div class="menu-eng-date-pair">
+                  <label for="menu-eng-day-to">Hasta:</label>
+                  <input type="date" id="menu-eng-day-to" class="form-control menu-eng-date-input">
+                </div>
+                <div class="menu-eng-presets" id="menu-eng-day-presets">
+                  <button type="button" class="btn-menu-eng-day-preset" data-days="7">Últ. 7 días</button>
+                  <button type="button" class="btn-menu-eng-day-preset" data-days="15">Últ. 15 días</button>
+                  <button type="button" class="btn-menu-eng-day-preset" data-days="month">Todo el Mes</button>
+                </div>
+              </div>
+
+              <!-- Resumen del Rango Activo -->
+              <div class="menu-eng-range-badge" id="menu-eng-range-summary-badge">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span id="menu-eng-range-summary-text">Mes Actual</span>
+              </div>
+            </div>
+            <div class="menu-eng-filter-notice hidden" id="menu-eng-filter-notice"></div>
+          </div>
+
           <!-- KPI STAT CARDS ROW -->
           <div class="menu-eng-kpi-grid">
             <div class="menu-eng-kpi-card kpi-benchmark">
@@ -5967,7 +6027,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.2.3"></script>
+  <script src="app.js?v=1.2.4"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -5979,7 +6039,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.2.3').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.2.4').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
