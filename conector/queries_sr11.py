@@ -48,13 +48,15 @@ WHERE c.cancelado = 0 AND c.pagado = 1
 GROUP BY c.idturno;
 """
 
-# 1.3 FORMAS DE PAGO DEL TURNO (Módulo 2: Desglose por Efectivo, Tarjetas, Nequi, etc.)
+# 1.3 FORMAS DE PAGO DEL TURNO (Módulo 2: Desglose por Efectivo, Tarjetas, Nequi, Créditos, QR + Folios)
 QUERY_PAGOS_TURNO = """
 SELECT 
     CONVERT(VARCHAR(10), c.fecha, 120) AS fecha,
     DATENAME(WEEKDAY, c.fecha) AS dia,
     ISNULL(fp.descripcion, 'Efectivo') AS forma_pago,
-    COUNT(cp.folio) AS transacciones,
+    COUNT(DISTINCT c.folio) AS transacciones,
+    MIN(c.folio) AS folio_ini,
+    MAX(c.folio) AS folio_fin,
     SUM(ISNULL(cp.importe, 0)) AS monto,
     SUM(ISNULL(cp.propina, 0)) AS propina
 FROM chequespagos cp WITH (NOLOCK)
@@ -85,8 +87,8 @@ LEFT JOIN (
     SELECT 
         cp.folio,
         SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS efectivo,
-        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
-        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%débito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datafono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datáfono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%amex%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
+        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%débito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datafono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datáfono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%amex%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
     FROM chequespagos cp WITH (NOLOCK)
     LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
     GROUP BY cp.folio
@@ -250,7 +252,9 @@ def get_query_pagos_fecha_operativa(hora_corte=6):
         CONVERT(VARCHAR(10), DATEADD(hour, -{int(hora_corte)}, c.fecha), 120) AS fecha,
         DATENAME(WEEKDAY, MIN(c.fecha)) AS dia,
         ISNULL(fp.descripcion, 'Efectivo') AS forma_pago,
-        COUNT(cp.folio) AS transacciones,
+        COUNT(DISTINCT c.folio) AS transacciones,
+        MIN(c.folio) AS folio_ini,
+        MAX(c.folio) AS folio_fin,
         SUM(ISNULL(cp.importe, 0)) AS monto,
         SUM(ISNULL(cp.propina, 0)) AS propina
     FROM chequespagos cp WITH (NOLOCK)
@@ -394,13 +398,36 @@ GROUP BY CONVERT(VARCHAR(10), c.fecha, 120), DATENAME(WEEKDAY, c.fecha)
 ORDER BY fecha ASC;
 """
 
-# 2.3 FORMAS DE PAGO DEL MES (Módulo 2)
+# 2.3 FORMAS DE PAGO DEL MES (Módulo 2: incluye folio inicial/final por día y tipo de forma de pago)
+QUERY_PAGOS_MES_CON_TIPO = """
+SELECT 
+    CONVERT(VARCHAR(10), c.fecha, 120) AS fecha,
+    DATENAME(WEEKDAY, c.fecha) AS dia,
+    ISNULL(fp.descripcion, 'Efectivo') AS forma_pago,
+    ISNULL(fp.tipo, 0) AS tipo_fp,
+    COUNT(DISTINCT c.folio) AS transacciones,
+    MIN(c.folio) AS folio_ini,
+    MAX(c.folio) AS folio_fin,
+    SUM(ISNULL(cp.importe, 0)) AS monto,
+    SUM(ISNULL(cp.propina, 0)) AS propina
+FROM chequespagos cp WITH (NOLOCK)
+INNER JOIN cheques c WITH (NOLOCK) ON cp.folio = c.folio
+LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
+WHERE c.cancelado = 0 AND c.pagado = 1
+  AND FORMAT(c.fecha, 'yyyy-MM') = ?
+GROUP BY CONVERT(VARCHAR(10), c.fecha, 120), DATENAME(WEEKDAY, c.fecha), fp.descripcion, fp.tipo
+ORDER BY fecha ASC, monto DESC;
+"""
+
 QUERY_PAGOS_MES = """
 SELECT 
     CONVERT(VARCHAR(10), c.fecha, 120) AS fecha,
     DATENAME(WEEKDAY, c.fecha) AS dia,
     ISNULL(fp.descripcion, 'Efectivo') AS forma_pago,
-    COUNT(cp.folio) AS transacciones,
+    0 AS tipo_fp,
+    COUNT(DISTINCT c.folio) AS transacciones,
+    MIN(c.folio) AS folio_ini,
+    MAX(c.folio) AS folio_fin,
     SUM(ISNULL(cp.importe, 0)) AS monto,
     SUM(ISNULL(cp.propina, 0)) AS propina
 FROM chequespagos cp WITH (NOLOCK)
@@ -431,8 +458,8 @@ LEFT JOIN (
     SELECT 
         cp.folio,
         SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS efectivo,
-        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
-        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%credito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
+        SUM(CASE WHEN LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%débito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datafono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datáfono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%amex%' THEN ISNULL(cp.importe, 0) ELSE 0 END) AS tarjetas,
+        SUM(CASE WHEN NOT (LOWER(ISNULL(fp.descripcion, '')) LIKE '%efectivo%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%tarjeta%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%debito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%débito%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%visa%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%master%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datafono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%datáfono%' OR LOWER(ISNULL(fp.descripcion, '')) LIKE '%amex%') THEN ISNULL(cp.importe, 0) ELSE 0 END) AS otros
     FROM chequespagos cp WITH (NOLOCK)
     LEFT JOIN formasdepago fp WITH (NOLOCK) ON cp.idformadepago = fp.idformadepago
     GROUP BY cp.folio

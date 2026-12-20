@@ -8146,6 +8146,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // Renderizar con matriz diaria (7 cols en PDSA, 11 cols estándar)
     if (isNewFormat) {
       const activeMethods = getCompletePaymentMethodsWithZeroDays(methods);
+      // Mapa auxiliar de folios diarios desde Ventas Diarias (para mostrar Folio Ini / Fin incluso en datos ya sincronizados antes)
+      const salesFoliosByIso = new Map();
+      (currentCompany.businessData.sales || []).forEach(s => {
+        const iso = parseDateToISO(s.fecha);
+        if (!iso) return;
+        const fIni = parseInt(String(s.fact_ini || s.folio_ini || '').replace(/[^0-9]/g, ''), 10) || 0;
+        const fFin = parseInt(String(s.fact_fin || s.folio_fin || '').replace(/[^0-9]/g, ''), 10) || 0;
+        const nCtas = Number(s.no_ctas || s.no_folios) || 0;
+        if (fIni > 0 || fFin > 0 || nCtas > 0) {
+          const prev = salesFoliosByIso.get(iso);
+          if (!prev) {
+            salesFoliosByIso.set(iso, { folio_ini: fIni, folio_fin: fFin, no_folios: nCtas });
+          } else {
+            if (fIni > 0 && (prev.folio_ini === 0 || fIni < prev.folio_ini)) prev.folio_ini = fIni;
+            if (fFin > prev.folio_fin) prev.folio_fin = fFin;
+            if (nCtas > prev.no_folios) prev.no_folios = nCtas;
+          }
+        }
+      });
+
       const fmt$ = (v) => { const n = Number(v)||0; return n > 0 ? formatMoney(n) : '<span class="cell-zero">$ 0</span>'; };
       const fmt0 = (v) => { const n = Number(v)||0; return n > 0 ? String(n) : '<span class="cell-zero">0</span>'; };
       let totVenta = 0, totFolios = 0, totEfectivo = 0, totTarjetas = 0, totNequi = 0, totDaviplata = 0, totQR = 0;
@@ -8187,7 +8207,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const sumMethods = ef + tar + neq + dav + qr;
           const vd = Number(pm.venta_dia || pm.ventaTotal || pm.total || sumMethods) || 0;
-          const nf = Number(pm.no_folios) || 0;
+          const pmIso = parseDateToISO(pm.fecha);
+          const fallbackFolios = pmIso ? salesFoliosByIso.get(pmIso) : null;
+          const fIniVal = (parseInt(String(pm.folio_ini || pm.fact_ini || '').replace(/[^0-9]/g, ''), 10) || 0) || (fallbackFolios ? fallbackFolios.folio_ini : 0);
+          const fFinVal = (parseInt(String(pm.folio_fin || pm.fact_fin || '').replace(/[^0-9]/g, ''), 10) || 0) || (fallbackFolios ? fallbackFolios.folio_fin : 0);
+          const nf = (Number(pm.no_folios) || 0) || (fallbackFolios ? fallbackFolios.no_folios : 0);
           totVenta += vd; totFolios += nf; totEfectivo += ef; totTarjetas += tar;
           totNequi += neq; totDaviplata += dav; totQR += qr;
 
@@ -8196,8 +8220,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <td class="col-fecha text-center"><strong>${formatShortDate(pm.fecha)}</strong></td>
             <td class="text-center col-dia"><span class="badge-day ${isWk ? 'weekend' : ''}">${cleanDia}</span></td>
             <td class="text-right col-highlight"><strong>${fmt$(vd)}</strong></td>
-            <td class="text-right">${fmt0(pm.folio_ini)}</td>
-            <td class="text-right">${fmt0(pm.folio_fin)}</td>
+            <td class="text-right">${fmt0(fIniVal)}</td>
+            <td class="text-right">${fmt0(fFinVal)}</td>
             <td class="text-center">${fmt0(nf)}</td>
             <td class="text-right">${fmt$(ef)}</td>
             <td class="text-right">${fmt$(tar)}</td>
@@ -17036,6 +17060,15 @@ document.addEventListener('DOMContentLoaded', () => {
               labels.daviplata.toUpperCase(),
               labels.qr.toUpperCase()
             ];
+            const salesExpFolios = new Map();
+            (currentCompany.businessData.sales || []).forEach(s => {
+              const iso = parseDateToISO(s.fecha);
+              if (!iso) return;
+              const fi = parseInt(String(s.fact_ini || s.folio_ini || '').replace(/[^0-9]/g, ''), 10) || 0;
+              const ff = parseInt(String(s.fact_fin || s.folio_fin || '').replace(/[^0-9]/g, ''), 10) || 0;
+              const nc = Number(s.no_ctas || s.no_folios) || 0;
+              if (fi > 0 || ff > 0 || nc > 0) salesExpFolios.set(iso, { folio_ini: fi, folio_fin: ff, no_folios: nc });
+            });
             const rows = pmData.map(r => {
               const ef = Number(r.efectivo) || 0;
               const tar = Number(r.tarjetas) || 0;
@@ -17043,9 +17076,14 @@ document.addEventListener('DOMContentLoaded', () => {
               const dav = Number(r.creditos !== undefined ? r.creditos : r.daviplata) || 0;
               const qr = Number(r.qr) || 0;
               const vDia = Number(r.venta_dia || r.ventaTotal || (ef + tar + neq + dav + qr)) || 0;
+              const rIso = parseDateToISO(r.fecha);
+              const fb = rIso ? salesExpFolios.get(rIso) : null;
+              const fIni = (parseInt(String(r.folio_ini || r.fact_ini || '').replace(/[^0-9]/g, ''), 10) || 0) || (fb ? fb.folio_ini : 0);
+              const fFin = (parseInt(String(r.folio_fin || r.fact_fin || '').replace(/[^0-9]/g, ''), 10) || 0) || (fb ? fb.folio_fin : 0);
+              const nFol = (Number(r.no_folios) || 0) || (fb ? fb.no_folios : 0);
               return [
                 r.fecha, r.dia,
-                vDia, Number(r.folio_ini)||0, Number(r.folio_fin)||0, Number(r.no_folios)||0,
+                vDia, fIni, fFin, nFol,
                 ef, tar, neq, dav, qr
               ];
             });

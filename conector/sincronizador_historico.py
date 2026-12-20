@@ -8,6 +8,7 @@ Desarrollado para DC AsesorÃ­as Empresariales
 import os
 import sys
 import json
+import unicodedata
 import urllib.request
 import urllib.error
 import datetime
@@ -396,33 +397,116 @@ def sincronizar_historial_completo():
                 "prom_x_cuenta": round(tot_vta / no_ctas) if no_ctas > 0 else 0
             })
 
-        # 2. Formas de pago del mes
-        pagos_raw = ejecutar_query(conn, QUERY_PAGOS_MES, [periodo])
+        # Mapa rápido de folios exactos por día desde cheques (sales_list)
+        folios_por_fecha = {}
+        for s in sales_list:
+            f_key = s.get("fecha")
+            if not f_key:
+                continue
+            try:
+                fi = int(str(s.get("fact_ini", "0")).strip() or 0)
+            except Exception:
+                fi = 0
+            try:
+                ff = int(str(s.get("fact_fin", "0")).strip() or 0)
+            except Exception:
+                ff = 0
+            folios_por_fecha[f_key] = {
+                "folio_ini": fi,
+                "folio_fin": ff,
+                "no_folios": int(s.get("no_ctas", 0) or 0)
+            }
+
+        def _norm_fp(texto):
+            raw = unicodedata.normalize("NFKD", str(texto or ""))
+            raw = "".join(ch for ch in raw if not unicodedata.combining(ch))
+            return " ".join(raw.lower().strip().split())
+
+        def _clasificar_forma_pago(descripcion, tipo_fp=0):
+            fp = _norm_fp(descripcion)
+            if any(k in fp for k in ["efectivo", "cash", "contado", "caja"]):
+                return "efectivo"
+            es_tarjeta = any(k in fp for k in [
+                "tarjeta", "debito", "t.credito", "t credito", "t. credito",
+                "t.debito", "t debito", "tc ", "td ", "visa", "master",
+                "amex", "american", "diners", "datafono", "pos", "redeban",
+                "credibanco", "bold", "sumup", "maestro"
+            ]) or fp in ("tc", "td", "t/c", "t/d")
+            if es_tarjeta:
+                return "tarjetas"
+            try:
+                t_num = int(tipo_fp or 0)
+            except Exception:
+                t_num = 0
+            es_credito = (t_num == 4) or any(k in fp for k in [
+                "credito", "cxc", "c x c", "cuenta por cobrar", "cuentas por cobrar",
+                "por cobrar", "cartera", "fiado", "a cuenta", "convenio",
+                "pendiente", "vale empleado", "consumo interno", "consumo empleado"
+            ])
+            if es_credito:
+                return "creditos"
+            if any(k in fp for k in ["qr", "bre-b", "breb", "llave"]):
+                return "qr"
+            return "nequi"
+
+        # 2. Formas de pago del mes (con folio inicial/final y soporte de Créditos y QR)
+        try:
+            pagos_raw = ejecutar_query(conn, queries.QUERY_PAGOS_MES_CON_TIPO, [periodo])
+        except Exception:
+            pagos_raw = ejecutar_query(conn, QUERY_PAGOS_MES, [periodo])
+
         pagos_por_dia = {}
         for p in pagos_raw:
             f = p.get("fecha")
+            if not f:
+                continue
             if f not in pagos_por_dia:
-                pagos_por_dia[f] = {"efectivo": 0.0, "tarjetas": 0.0, "nequi": 0.0, "total": 0.0, "dia": p.get("dia", ""), "folios": 0}
-            fp = str(p.get("forma_pago", "")).lower()
+                pagos_por_dia[f] = {
+                    "efectivo": 0.0,
+                    "tarjetas": 0.0,
+                    "nequi": 0.0,
+                    "creditos": 0.0,
+                    "qr": 0.0,
+                    "total": 0.0,
+                    "dia": p.get("dia", ""),
+                    "folios": 0,
+                    "folio_ini": 0,
+                    "folio_fin": 0
+                }
+            categoria = _clasificar_forma_pago(p.get("forma_pago", ""), p.get("tipo_fp", 0))
             monto = float(p.get("monto", 0))
             pagos_por_dia[f]["total"] += monto
-            pagos_por_dia[f]["folios"] += int(p.get("transacciones", 1))
-            if "efectivo" in fp:
-                pagos_por_dia[f]["efectivo"] += monto
-            elif any(k in fp for k in ["tarjeta", "debito", "credito", "pos", "visa", "master"]):
-                pagos_por_dia[f]["tarjetas"] += monto
-            else:
-                pagos_por_dia[f]["nequi"] += monto
+            pagos_por_dia[f]["folios"] += int(p.get("transacciones", 1) or 0)
+            pagos_por_dia[f][categoria] += monto
+            try:
+                p_ini = int(p.get("folio_ini") or 0)
+                p_fin = int(p.get("folio_fin") or 0)
+                if p_ini > 0 and (pagos_por_dia[f]["folio_ini"] == 0 or p_ini < pagos_por_dia[f]["folio_ini"]):
+                    pagos_por_dia[f]["folio_ini"] = p_ini
+                if p_fin > pagos_por_dia[f]["folio_fin"]:
+                    pagos_por_dia[f]["folio_fin"] = p_fin
+            except Exception:
+                pass
 
         payment_methods_list = []
         for f, datos in sorted(pagos_por_dia.items()):
+            f_info = folios_por_fecha.get(f, {})
+            folio_ini = f_info.get("folio_ini") or datos.get("folio_ini", 0)
+            folio_fin = f_info.get("folio_fin") or datos.get("folio_fin", 0)
+            no_folios = f_info.get("no_folios") or datos.get("folios", 0)
             payment_methods_list.append({
                 "fecha": f,
                 "dia": formatear_dia_espanol(datos["dia"], f),
-                "no_folios": datos["folios"],
+                "folio_ini": int(folio_ini or 0),
+                "folio_fin": int(folio_fin or 0),
+                "no_folios": int(no_folios or 0),
                 "efectivo": datos["efectivo"],
                 "tarjetas": datos["tarjetas"],
                 "nequi": datos["nequi"],
+                "creditos": datos["creditos"],
+                "daviplata": datos["creditos"],
+                "cxc_pendientes": datos["creditos"],
+                "qr": datos["qr"],
                 "venta_dia": datos["total"]
             })
 
@@ -538,7 +622,7 @@ def sincronizar_historial_completo():
         if periodo not in periods:
             periods[periodo] = {}
         periods[periodo]["sales"] = sales_list
-        periods[periodo]["paymentMethods"] = [pm for pm in payment_methods_list if float(pm.get("monto", 0)) > 0] or payment_methods_list
+        periods[periodo]["paymentMethods"] = [pm for pm in payment_methods_list if float(pm.get("venta_dia", pm.get("monto", 0))) > 0] or payment_methods_list
         periods[periodo]["monthlyProducts"] = compact_mp
         periods[periodo]["dailyProducts"] = daily_products_list if is_current_active_period else []
 
