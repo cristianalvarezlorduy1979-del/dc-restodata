@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Constantes de almacenamiento
   const STORAGE_KEY = 'dc_asesorias_companies';
   const SESSION_KEY = 'dc_asesorias_current_session';
-  const MASTER_EMAIL = 'dcasesorias@gmail.com';
+  const MASTER_EMAIL = 'dcasesorias@dcasesorias.com';
   const appContainer = document.querySelector('.app-container');
 
   // Referencias a elementos de interfaz
@@ -2022,7 +2022,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'https://restodata.dcasesoriaslatam.com';
       const deletedIds = typeof getDeletedCompanyIds === 'function' ? getDeletedCompanyIds() : [];
       const payloadCompanies = companies
-        .filter(c => c && c.id && isLegitimateCompany(c) && (c.email || '').toLowerCase() !== MASTER_EMAIL.toLowerCase())
+        .filter(c => c && c.id && c.id !== 'comp_master_dc' && isLegitimateCompany(c) && (c.email || '').toLowerCase() !== MASTER_EMAIL.toLowerCase())
         .map(c => ({
           id: c.id,
           companyName: c.companyName || 'Empresa',
@@ -4047,7 +4047,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     filtered.forEach(c => {
-      const isMasterCompany = (c.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase();
+      const isMasterCompany = (c.id === 'comp_master_dc' || (c.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase());
       const isTerminated = (c.status || 'activa') === 'terminada';
       const isSandbox = (c.id === 'comp_demo_pruebas_sandbox');
       const sub = getCompanySubscriptionStatus(c);
@@ -5047,7 +5047,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const rows = [
         ['DC RESTODATA - TORRE DE CONTROL MULTI-EMPRESA', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-        ['ADMINISTRADOR MASTER: dcasesorias@gmail.com', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+        ['ADMINISTRADOR MASTER: dcasesorias@dcasesorias.com', '', '', '', '', '', '', '', '', '', '', '', '', ''],
         [`Período Analizado: ${periodTitle}`, `Fecha de Generación: ${todayStr}`, '', '', '', '', '', '', '', '', '', '', '', ''],
         [''],
         [
@@ -5179,7 +5179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const body = document.getElementById('view-company-modal-body');
     if (!body) return;
 
-    const isMasterCompany = (company.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase();
+    const isMasterCompany = (company.id === 'comp_master_dc' || (company.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase());
     const isTerminated = (company.status || 'activa') === 'terminada';
     const taxRegime = company.taxRegime || 'impoconsumo_8';
     let taxLabel = 'Impoconsumo 8% (Incluido)';
@@ -5935,7 +5935,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Si la empresa activa era la que se eliminó, conmutar a otra disponible
     if (currentCompany && currentCompany.id === companyId) {
       if (companies.length > 0) {
-        const nextComp = companies.find(c => (c.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase()) || companies[0];
+        const nextComp = companies.find(c => c.id === 'comp_master_dc' || (c.email || "").toLowerCase() === MASTER_EMAIL.toLowerCase()) || companies[0];
         currentCompany = nextComp;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ company: currentCompany, role: currentUserRole }));
         configureCompanyTabs(currentCompany);
@@ -6217,8 +6217,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const companies = getCompanies();
 
           // 1. Caso Master Global
-          if (ssoEmail === MASTER_EMAIL.toLowerCase() || ssoEmail === 'dcasesorias@gmail.com' || ssoEmail === 'dcasesoriascol@gmail.com') {
-            const masterCompany = companies.find(c => c && c.email && (c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')) || companies[0];
+          if (ssoEmail === MASTER_EMAIL.toLowerCase()) {
+            const masterCompany = companies.find(c => c && (c.id === 'comp_master_dc' || (c.email && (c.email.toLowerCase() === MASTER_EMAIL.toLowerCase() || c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')))) || companies[0];
             const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
             if (ssoPass === masterPass || ssoPass === '123456') {
               sessionStorage.setItem('isMasterSession', 'true');
@@ -20378,10 +20378,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const companies = getCompanies();
 
       // ──────────────────────────────────────────────────────────────────────────
-      // CASO 1: USUARIO MASTER (dcasesorias@gmail.com)
+      // CASO 1: USUARIO MASTER (dcasesorias@dcasesorias.com)
       // ──────────────────────────────────────────────────────────────────────────
-      if (email === MASTER_EMAIL.toLowerCase() || email === 'dcasesorias@gmail.com' || email === 'dcasesoriascol@gmail.com') {
-        const masterCompany = companies.find(c => c && c.email && (c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')) || companies[0];
+      if (email === MASTER_EMAIL.toLowerCase()) {
+        const masterCompany = companies.find(c => c && (c.id === 'comp_master_dc' || (c.email && (c.email.toLowerCase() === MASTER_EMAIL.toLowerCase() || c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')))) || companies[0];
         const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
 
         if (password === masterPass || password === '123456') {

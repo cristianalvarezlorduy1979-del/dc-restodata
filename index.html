@@ -36,7 +36,7 @@
   </script>
   <!-- Google reCAPTCHA v3 SDK -->
   <script src="https://www.google.com/recaptcha/api.js?render=6LcBDRQuAAAAANfXf6euPklvVkXs6nxYszlE9obm"></script>
-  <link rel="stylesheet" href="styles.css?v=1.2.5">
+  <link rel="stylesheet" href="styles.css?v=1.2.6">
   <script>
     (function() {
       var isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -127,7 +127,7 @@
                     type="email" 
                     id="login-email" 
                     name="email" 
-                    placeholder="dcasesorias@gmail.com o usuario" 
+                    placeholder="dcasesorias@dcasesorias.com o usuario" 
                     required 
                     autocomplete="email"
                   >
@@ -660,7 +660,7 @@
           </div>
           <div>
             <h2 class="master-panel-title"><i class="fa-solid fa-crown text-gold"></i> Panel Master - <span class="app-brand-name" data-app-name>DC RestoData</span> <span class="app-version-badge" data-app-version>v1.0</span></h2>
-            <p class="master-panel-subtitle">Administrador: <strong>dcasesorias@gmail.com</strong> — Selecciona una empresa para gestionar sus módulos, subir archivos y auditar reportes:</p>
+            <p class="master-panel-subtitle">Administrador: <strong>dcasesorias@dcasesorias.com</strong> — Selecciona una empresa para gestionar sus módulos, subir archivos y auditar reportes:</p>
           </div>
         </div>
         <div class="master-header-actions">
@@ -6041,7 +6041,7 @@
   <!-- Firebase SDK v10 Compat (Sincronización en la Nube Firestore en Tiempo Real) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=1.2.5"></script>
+  <script src="app.js?v=1.2.6"></script>
   <script>
     // 1. Registro de Service Worker PWA con auto-actualización inmediata y limpieza de caché antiguo
     if ('serviceWorker' in navigator) {
@@ -6053,7 +6053,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1.2.5').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=1.2.6').then((reg) => {
           reg.update();
         }).catch(err => console.log('SW reg note:', err));
       });
