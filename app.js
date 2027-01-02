@@ -1873,9 +1873,9 @@ document.addEventListener('DOMContentLoaded', () => {
             attachActivePeriodsListener(currentCompany.id);
           }
 
-          // Si el dashboard está visible, re-renderizar módulos y cabecera
+          // Si el dashboard está visible, re-renderizar módulos y cabecera preservando el módulo activo
           if (dashboardSection && !dashboardSection.classList.contains('hidden')) {
-            configureCompanyTabs(currentCompany);
+            configureCompanyTabs(currentCompany, false);
             renderAll14Modules();
             updateAuditPeriodBadge();
             if (dashCompanyName) dashCompanyName.textContent = currentCompany.companyName;
@@ -2388,10 +2388,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function configureCompanyTabs(company) {
+  function configureCompanyTabs(company, forceFirstTab = false) {
     const tabsNav = document.getElementById('dynamic-tabs-nav');
     const tabsContainer = document.querySelector('.business-tabs-container');
     if (!tabsNav) return;
+
+    // Capturar el módulo activo antes de reconstruir las pestañas para no regresar al Dashboard durante sincronizaciones o cargas de Excel
+    const prevActiveBtn = tabsNav.querySelector('.tab-btn.active');
+    const prevActiveContent = document.querySelector('.tab-content.active');
+    const prevActiveTabId = (prevActiveBtn && prevActiveBtn.getAttribute('data-tab'))
+      || (prevActiveContent && prevActiveContent.id)
+      || '';
 
     // Eliminar pestañas y contenidos personalizados previos si existen
     document.querySelectorAll('.custom-module-tab').forEach(el => el.remove());
@@ -2458,15 +2465,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Si la pestaña actualmente activa fue deshabilitada o no está visible, activar la primera visible
-    const currentActiveBtn = tabsNav.querySelector('.tab-btn.active');
-    if (!currentActiveBtn || currentActiveBtn.style.display === 'none') {
-      const firstVisibleBtn = Array.from(standardButtons).find(b => b.style.display !== 'none');
-      if (firstVisibleBtn) {
-        activateTab(firstVisibleBtn.getAttribute('data-tab'));
-      }
-    }
-
     // Inyectar módulos personalizados / futuros configurados para esta empresa
     if (company.customModules && Array.isArray(company.customModules) && company.customModules.length > 0) {
       company.customModules.forEach((modName, idx) => {
@@ -2532,10 +2530,17 @@ document.addEventListener('DOMContentLoaded', () => {
       countBadge.textContent = `${visibleCount} Módulos Activos`;
     }
 
-    // Activar automáticamente la primera pestaña visible
-    const visibleBtn = tabsNav.querySelector('.tab-btn:not([style*="display: none"])');
-    if (visibleBtn) {
-      activateTab(visibleBtn.getAttribute('data-tab'));
+    // Preservar la pestaña en la que está trabajando el usuario (solo abrir la primera al ingresar a una empresa nueva o si el módulo actual se ocultó)
+    const prevBtnStillVisible = !forceFirstTab && prevActiveTabId
+      ? tabsNav.querySelector(`.tab-btn[data-tab="${prevActiveTabId}"]`)
+      : null;
+    if (prevBtnStillVisible && prevBtnStillVisible.style.display !== 'none') {
+      activateTab(prevActiveTabId);
+    } else {
+      const visibleBtn = tabsNav.querySelector('.tab-btn:not([style*="display: none"])');
+      if (visibleBtn) {
+        activateTab(visibleBtn.getAttribute('data-tab'));
+      }
     }
 
     // Navegación por Barra Lateral de Opciones (Sidebar Ocultable)
@@ -3410,8 +3415,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('current-date-badge').innerHTML = `<i class="fa-regular fa-calendar-check"></i> ${dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1)}`;
 
 
-    // Configurar módulos y pestañas habilitadas para esta empresa
-    configureCompanyTabs(currentCompany);
+    // Configurar módulos y pestañas habilitadas para esta empresa (al ingresar inicia en la primera pestaña visible)
+    configureCompanyTabs(currentCompany, true);
 
     // Renderizar los 14 módulos operativos
     renderAll14Modules();
