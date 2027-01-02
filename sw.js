@@ -1,9 +1,9 @@
-const CACHE_NAME = 'dc-restaurantes-v1_2_7';
+const CACHE_NAME = 'dc-restaurantes-v1_2_8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=1.2.7',
-  '/app.js?v=1.2.7',
+  '/styles.css?v=1.2.8',
+  '/app.js?v=1.2.8',
   '/chart.umd.min.js',
   '/xlsx.full.min.js',
   '/manifest.json',

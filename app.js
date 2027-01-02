@@ -146,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const STORAGE_KEY = 'dc_asesorias_companies';
   const SESSION_KEY = 'dc_asesorias_current_session';
   const MASTER_EMAIL = 'dcasesorias@dcasesorias.com';
+  const MASTER_PASSWORD = 'Diana0406*';
   const appContainer = document.querySelector('.app-container');
 
   // Referencias a elementos de interfaz
@@ -6218,9 +6219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // 1. Caso Master Global
           if (ssoEmail === MASTER_EMAIL.toLowerCase()) {
-            const masterCompany = companies.find(c => c && (c.id === 'comp_master_dc' || (c.email && (c.email.toLowerCase() === MASTER_EMAIL.toLowerCase() || c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')))) || companies[0];
-            const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
-            if (ssoPass === masterPass || ssoPass === '123456') {
+            if (ssoPass === MASTER_PASSWORD) {
               sessionStorage.setItem('isMasterSession', 'true');
               showToast('¡Bienvenido Usuario Master! Acceso directo concedido.', 'success');
               showMasterCompaniesView();
@@ -20381,16 +20380,13 @@ document.addEventListener('DOMContentLoaded', () => {
       // CASO 1: USUARIO MASTER (dcasesorias@dcasesorias.com)
       // ──────────────────────────────────────────────────────────────────────────
       if (email === MASTER_EMAIL.toLowerCase()) {
-        const masterCompany = companies.find(c => c && (c.id === 'comp_master_dc' || (c.email && (c.email.toLowerCase() === MASTER_EMAIL.toLowerCase() || c.email.toLowerCase() === 'dcasesorias@gmail.com' || c.email.toLowerCase() === 'dcasesoriascol@gmail.com')))) || companies[0];
-        const masterPass = (masterCompany && masterCompany.password) ? masterCompany.password : '123456';
-
-        if (password === masterPass || password === '123456') {
+        if (password === MASTER_PASSWORD) {
           sessionStorage.setItem('isMasterSession', 'true');
           showToast('¡Bienvenido Usuario Master! Selecciona una empresa para gestionar.', 'success');
           showMasterCompaniesView();
           return;
         } else {
-          showToast('Contraseña incorrecta para el Usuario Master. La clave asignada es: 123456', 'error');
+          showToast('Usuario o contraseña incorrectos. Verifica tus credenciales e inténtalo de nuevo.', 'error');
           return;
         }
       }
