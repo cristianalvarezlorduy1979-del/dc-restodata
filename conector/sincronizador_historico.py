@@ -54,34 +54,67 @@ def obtener_conexion_sql(config):
         sys.exit(1)
 
     sql_cfg = config.get("sql_server", {})
-    servidor = sql_cfg.get("servidor", ".\\NATIONALSOFT")
-    base_datos = sql_cfg.get("base_datos", "softrestaurant11")
-    usuario = sql_cfg.get("usuario", "sa")
-    clave = sql_cfg.get("clave", "")
-    driver = sql_cfg.get("driver", "ODBC Driver 11 for SQL Server")
-    usar_win = sql_cfg.get("usar_autenticacion_windows", True)
+    servidor_raw = str(sql_cfg.get("servidor", ".\\NATIONALSOFT") or ".\\NATIONALSOFT").strip()
+    while "\\\\" in servidor_raw:
+        servidor_raw = servidor_raw.replace("\\\\", "\\")
+    servidor = servidor_raw
+    base_datos = str(sql_cfg.get("base_datos", "softrestaurant11") or "softrestaurant11").strip()
+    usuario = str(sql_cfg.get("usuario", "sa") or "sa").strip()
+    clave = str(sql_cfg.get("clave", "") or "")
+    driver = str(sql_cfg.get("driver", "ODBC Driver 11 for SQL Server") or "").strip()
+    usar_win = bool(sql_cfg.get("usar_autenticacion_windows", True))
 
-    drivers_a_probar = [driver, "ODBC Driver 11 for SQL Server", "ODBC Driver 17 for SQL Server", "SQL Server Native Client 11.0", "SQL Server"]
-    drivers_unicos = [d for d in drivers_a_probar if d]
+    drivers_instalados = []
+    try:
+        drivers_instalados = pyodbc.drivers()
+    except Exception:
+        drivers_instalados = []
 
-    instancia = servidor.split("\\")[1] if "\\" in servidor else ""
-    servidores_a_probar = [servidor]
-    if instancia:
-        servidores_a_probar.extend([f"localhost\\{instancia}", f".\\{instancia}"])
+    drivers_a_probar = [
+        driver,
+        "ODBC Driver 17 for SQL Server",
+        "ODBC Driver 18 for SQL Server",
+        "ODBC Driver 11 for SQL Server",
+        "SQL Server Native Client 11.0",
+        "SQL Server"
+    ]
+    drivers_unicos = []
+    for d in drivers_a_probar:
+        if d and d not in drivers_unicos:
+            if not drivers_instalados or d in drivers_instalados:
+                drivers_unicos.append(d)
+    if not drivers_unicos:
+        drivers_unicos = [d for d in drivers_a_probar if d]
 
-    for srv in servidores_a_probar:
-        for drv in drivers_unicos:
-            try:
-                if usar_win:
-                    conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};Trusted_Connection=yes;"
-                else:
-                    conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};UID={usuario};PWD={clave};"
-                conn = pyodbc.connect(conn_str, timeout=6)
-                return conn
-            except Exception:
-                continue
+    partes_srv = [p for p in servidor.split("\\") if p]
+    instancia = partes_srv[-1] if len(partes_srv) >= 2 else ""
+    servidores_a_probar = []
+    for cand in ([servidor] + ([f".\\{instancia}", f"localhost\\{instancia}", f"(local)\\{instancia}"] if instancia else [])):
+        if cand and cand not in servidores_a_probar:
+            servidores_a_probar.append(cand)
 
-    raise Exception(f"No fue posible conectar con SQL Server en [{servidor}]")
+    modos_auth = [True, False] if usar_win else [False, True]
+    ultimo_error = ""
+
+    for modo_win in modos_auth:
+        if not modo_win and not usuario:
+            continue
+        for srv in servidores_a_probar:
+            for drv in drivers_unicos:
+                try:
+                    extra_tls = "TrustServerCertificate=yes;" if ("17" in drv or "18" in drv) else ""
+                    if modo_win:
+                        conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};Trusted_Connection=yes;{extra_tls}"
+                    else:
+                        conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};UID={usuario};PWD={clave};{extra_tls}"
+                    conn = pyodbc.connect(conn_str, timeout=6)
+                    return conn
+                except Exception as e:
+                    ultimo_error = str(e)
+                    continue
+
+    detalle = f" | Detalle: {ultimo_error[:220]}" if ultimo_error else ""
+    raise Exception(f"No fue posible conectar con SQL Server en [{servidor}] base de datos [{base_datos}]{detalle}")
 
 
 def ejecutar_query(conn, query, params=None):
@@ -424,9 +457,15 @@ def sincronizar_historial_completo():
 
         def _clasificar_forma_pago(descripcion, tipo_fp=0):
             fp = _norm_fp(descripcion)
+            try:
+                t_num = int(tipo_fp or 0)
+            except Exception:
+                t_num = 0
+            # 1. Efectivo
             if any(k in fp for k in ["efectivo", "cash", "contado", "caja"]):
                 return "efectivo"
-            es_tarjeta = any(k in fp for k in [
+            # 2. Tarjetas (Crédito/Débito/Datáfono/POS/Visa/Master/Redeban/Credibanco/Bold)
+            es_tarjeta = (t_num == 2) or any(k in fp for k in [
                 "tarjeta", "debito", "t.credito", "t credito", "t. credito",
                 "t.debito", "t debito", "tc ", "td ", "visa", "master",
                 "amex", "american", "diners", "datafono", "pos", "redeban",
@@ -434,19 +473,24 @@ def sincronizar_historial_completo():
             ]) or fp in ("tc", "td", "t/c", "t/d")
             if es_tarjeta:
                 return "tarjetas"
-            try:
-                t_num = int(tipo_fp or 0)
-            except Exception:
-                t_num = 0
-            es_credito = (t_num == 4) or any(k in fp for k in [
+            # 3. Pagos QR / Bre-B
+            if any(k in fp for k in ["qr", "bre-b", "breb", "llave"]):
+                return "qr"
+            # 4. Transferencias digitales explícitas (Nequi, Transferencia, Bancolombia, Daviplata, PSE)
+            if any(k in fp for k in [
+                "transferencia", "transfer", "nequi", "bancolombia", "daviplata",
+                "pse", "consignacion", "ahorro", "corriente", "rappi", "domicilio"
+            ]):
+                return "nequi"
+            # 5. Ventas a Crédito / Cuentas por Cobrar (solo por nombre explícito; tipo=4 en SR11 es OTROS)
+            es_credito = any(k in fp for k in [
                 "credito", "cxc", "c x c", "cuenta por cobrar", "cuentas por cobrar",
                 "por cobrar", "cartera", "fiado", "a cuenta", "convenio",
                 "pendiente", "vale empleado", "consumo interno", "consumo empleado"
             ])
             if es_credito:
                 return "creditos"
-            if any(k in fp for k in ["qr", "bre-b", "breb", "llave"]):
-                return "qr"
+            # 6. Cualquier otro medio digital/otros -> Transferencias (nequi)
             return "nequi"
 
         # 2. Formas de pago del mes (con folio inicial/final y soporte de Créditos y QR)

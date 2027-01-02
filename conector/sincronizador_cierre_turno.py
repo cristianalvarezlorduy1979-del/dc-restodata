@@ -60,37 +60,67 @@ def obtener_conexion_sql(config):
         sys.exit(1)
 
     sql_cfg = config.get("sql_server", {})
-    servidor = sql_cfg.get("servidor", "localhost\\SQLEXPRESS")
-    base_datos = sql_cfg.get("base_datos", "SoftRestaurant11")
-    usuario = sql_cfg.get("usuario", "sa")
-    clave = sql_cfg.get("clave", "")
-    driver = sql_cfg.get("driver", "SQL Server")
-    usar_win = sql_cfg.get("usar_autenticacion_windows", False)
+    servidor_raw = str(sql_cfg.get("servidor", ".\\NATIONALSOFT") or ".\\NATIONALSOFT").strip()
+    while "\\\\" in servidor_raw:
+        servidor_raw = servidor_raw.replace("\\\\", "\\")
+    servidor = servidor_raw
+    base_datos = str(sql_cfg.get("base_datos", "softrestaurant11") or "softrestaurant11").strip()
+    usuario = str(sql_cfg.get("usuario", "sa") or "sa").strip()
+    clave = str(sql_cfg.get("clave", "") or "")
+    driver = str(sql_cfg.get("driver", "SQL Server") or "").strip()
+    usar_win = bool(sql_cfg.get("usar_autenticacion_windows", True))
 
-    drivers_a_probar = [driver, "SQL Server", "SQL Server Native Client 11.0", "ODBC Driver 11 for SQL Server", "ODBC Driver 17 for SQL Server"]
+    drivers_instalados = []
+    try:
+        drivers_instalados = pyodbc.drivers()
+    except Exception:
+        drivers_instalados = []
+
+    drivers_a_probar = [
+        driver,
+        "ODBC Driver 17 for SQL Server",
+        "ODBC Driver 18 for SQL Server",
+        "ODBC Driver 11 for SQL Server",
+        "SQL Server Native Client 11.0",
+        "SQL Server"
+    ]
     drivers_unicos = []
     for d in drivers_a_probar:
         if d and d not in drivers_unicos:
-            drivers_unicos.append(d)
+            if not drivers_instalados or d in drivers_instalados:
+                drivers_unicos.append(d)
+    if not drivers_unicos:
+        drivers_unicos = [d for d in drivers_a_probar if d]
 
-    instancia = servidor.split("\\")[1] if "\\" in servidor else ""
-    servidores_a_probar = [servidor]
-    if instancia:
-        servidores_a_probar.extend([f"localhost\\{instancia}", f".\\{instancia}"])
+    partes_srv = [p for p in servidor.split("\\") if p]
+    instancia = partes_srv[-1] if len(partes_srv) >= 2 else ""
+    servidores_a_probar = []
+    for cand in ([servidor] + ([f".\\{instancia}", f"localhost\\{instancia}", f"(local)\\{instancia}"] if instancia else [])):
+        if cand and cand not in servidores_a_probar:
+            servidores_a_probar.append(cand)
 
-    for srv in servidores_a_probar:
-        for drv in drivers_unicos:
-            try:
-                if usar_win:
-                    conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};Trusted_Connection=yes;"
-                else:
-                    conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};UID={usuario};PWD={clave};"
-                conn = pyodbc.connect(conn_str, timeout=5)
-                return conn
-            except Exception:
-                continue
+    modos_auth = [True, False] if usar_win else [False, True]
+    ultimo_error = ""
 
-    raise Exception(f"No fue posible conectar con SQL Server en [{servidor}] base de datos [{base_datos}]")
+    for modo_win in modos_auth:
+        if not modo_win and not usuario:
+            continue
+        for srv in servidores_a_probar:
+            for drv in drivers_unicos:
+                try:
+                    extra_tls = "TrustServerCertificate=yes;" if ("17" in drv or "18" in drv) else ""
+                    if modo_win:
+                        conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};Trusted_Connection=yes;{extra_tls}"
+                    else:
+                        conn_str = f"DRIVER={{{drv}}};SERVER={srv};DATABASE={base_datos};UID={usuario};PWD={clave};{extra_tls}"
+                    conn = pyodbc.connect(conn_str, timeout=5)
+                    return conn
+                except Exception as e:
+                    ultimo_error = str(e)
+                    continue
+
+    detalle = f" | Detalle: {ultimo_error[:220]}" if ultimo_error else ""
+    raise Exception(f"No fue posible conectar con SQL Server en [{servidor}] base de datos [{base_datos}]{detalle}")
 
 
 def ejecutar_query(conn, query, params=None):
@@ -298,9 +328,15 @@ def obtener_datos_mes_sql(conn, period_key, config=None):
 
     def _clasificar_forma_pago(descripcion, tipo_fp=0):
         fp = _norm_fp(descripcion)
+        try:
+            t_num = int(tipo_fp or 0)
+        except Exception:
+            t_num = 0
+        # 1. Efectivo
         if any(k in fp for k in ["efectivo", "cash", "contado", "caja"]):
             return "efectivo"
-        es_tarjeta = any(k in fp for k in [
+        # 2. Tarjetas (Crédito/Débito/Datáfono/POS/Visa/Master/Redeban/Credibanco/Bold)
+        es_tarjeta = (t_num == 2) or any(k in fp for k in [
             "tarjeta", "debito", "t.credito", "t credito", "t. credito",
             "t.debito", "t debito", "tc ", "td ", "visa", "master",
             "amex", "american", "diners", "datafono", "pos", "redeban",
@@ -308,19 +344,24 @@ def obtener_datos_mes_sql(conn, period_key, config=None):
         ]) or fp in ("tc", "td", "t/c", "t/d")
         if es_tarjeta:
             return "tarjetas"
-        try:
-            t_num = int(tipo_fp or 0)
-        except Exception:
-            t_num = 0
-        es_credito = (t_num == 4) or any(k in fp for k in [
+        # 3. Pagos QR / Bre-B
+        if any(k in fp for k in ["qr", "bre-b", "breb", "llave"]):
+            return "qr"
+        # 4. Transferencias digitales explícitas (Nequi, Transferencia, Bancolombia, Daviplata, PSE)
+        if any(k in fp for k in [
+            "transferencia", "transfer", "nequi", "bancolombia", "daviplata",
+            "pse", "consignacion", "ahorro", "corriente", "rappi", "domicilio"
+        ]):
+            return "nequi"
+        # 5. Ventas a Crédito / Cuentas por Cobrar (solo por nombre explícito; tipo=4 en SR11 es OTROS)
+        es_credito = any(k in fp for k in [
             "credito", "cxc", "c x c", "cuenta por cobrar", "cuentas por cobrar",
             "por cobrar", "cartera", "fiado", "a cuenta", "convenio",
             "pendiente", "vale empleado", "consumo interno", "consumo empleado"
         ])
         if es_credito:
             return "creditos"
-        if any(k in fp for k in ["qr", "bre-b", "breb", "llave"]):
-            return "qr"
+        # 6. Cualquier otro medio digital/otros -> Transferencias (nequi)
         return "nequi"
 
     # 2. Formas de pago de todo el mes (con folio inicial/final y soporte de Créditos y QR)
@@ -1294,12 +1335,136 @@ def configurar_empresa_interactivo():
         return False
 
 
+def diagnosticar_almacen_y_mermas():
+    print("=" * 70)
+    print("  DC RESTODATA - EXPLORADOR DE ALMACÉN, COMIDA Y MERMAS (SR11)")
+    print("=" * 70)
+    print()
+
+    try:
+        cfg = cargar_config()
+    except Exception as e:
+        print(f"[ERROR] No se pudo cargar config.json: {e}")
+        return False
+
+    try:
+        conn = obtener_conexion_sql(cfg)
+        print(" -> [OK] Conectado exitosamente con SQL Server de Soft Restaurant 11.")
+    except Exception as e:
+        print(f" -> [ERROR] Falló la conexión: {e}")
+        return False
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME")
+        todas_tablas = [r[0] for r in cursor.fetchall()]
+
+        palabras_clave = ['almacen', 'mov', 'salida', 'merma', 'concepto', 'insumo', 'desperdicio']
+        tablas_relevantes = [t for t in todas_tablas if any(k in t.lower() for k in palabras_clave)]
+
+        print(f"\n[1] Tablas de inventarios y almacén detectadas ({len(tablas_relevantes)} tablas):")
+        for t in tablas_relevantes:
+            print(f"    • {t}")
+
+        print("\n[2] Buscando catálogo de conceptos de salida / almacén...")
+        posibles_tablas_conceptos = [
+            'conceptosmovalmacen', 'conceptos_movimientos', 'conceptossalida',
+            'conceptosmov', 'conceptos', 'conceptosinventario', 'conceptos_salida'
+        ]
+        tabla_conceptos_encontrada = None
+        for tc in posibles_tablas_conceptos:
+            coincidencias = [t for t in todas_tablas if t.lower() == tc.lower()]
+            if coincidencias:
+                tabla_conceptos_encontrada = coincidencias[0]
+                break
+
+        conceptos_encontrados = []
+        if tabla_conceptos_encontrada:
+            print(f" -> Tabla de conceptos identificada: [{tabla_conceptos_encontrada}]")
+            try:
+                cursor.execute(f"SELECT * FROM {tabla_conceptos_encontrada} WITH (NOLOCK)")
+                cols = [c[0].lower() for c in cursor.description]
+                filas = cursor.fetchall()
+                print(f"    Columnas: {', '.join(cols)}")
+                print(f"    Total conceptos configurados: {len(filas)}")
+                print("-" * 70)
+                for f in filas:
+                    row_dict = dict(zip(cols, f))
+                    desc = row_dict.get('descripcion') or row_dict.get('nombre') or str(f)
+                    id_c = str(row_dict.get('idconcepto') or row_dict.get('idconceptomovimiento') or row_dict.get('id') or '')
+                    tipo = str(row_dict.get('tipo') or row_dict.get('naturaleza') or '')
+                    print(f"    ID: {id_c:<5} | Tipo: {tipo:<3} | Concepto: {desc}")
+                    conceptos_encontrados.append(row_dict)
+            except Exception as e:
+                print(f"    Error leyendo {tabla_conceptos_encontrada}: {e}")
+        else:
+            print(" -> No se encontró una tabla estándar directa de conceptos.")
+
+        print("\n[3] Buscando estructura de movimientos de almacén (Salidas)...")
+        candidatos_cabecera = [
+            'movalmacen', 'movimientosalmacen', 'movinventario', 'salidasalmacen',
+            'salidas', 'movimientos_inventario', 'encmovalmacen'
+        ]
+        candidatos_detalle = [
+            'movalmacendetalle', 'movimientosalmacendetalle', 'movinventariomovtos',
+            'movinventariodetalle', 'salidasmovtos', 'salidasalmacendetalle',
+            'detalle_movimientos', 'movalmacendet'
+        ]
+
+        tabla_cab = next((t for c in candidatos_cabecera for t in todas_tablas if t.lower() == c.lower()), None)
+        tabla_det = next((t for d in candidatos_detalle for t in todas_tablas if t.lower() == d.lower()), None)
+
+        print(f" -> Tabla Cabecera de Movimientos : {tabla_cab or '[No detectada automáticamente]'}")
+        print(f" -> Tabla Detalle de Insumos      : {tabla_det or '[No detectada automáticamente]'}")
+
+        if tabla_cab and tabla_det:
+            try:
+                cursor.execute(f"SELECT TOP 1 * FROM {tabla_cab} WITH (NOLOCK)")
+                cols_cab = [c[0].lower() for c in cursor.description]
+                print(f"\n    Columnas en cabecera ({tabla_cab}):")
+                print(f"    {', '.join(cols_cab)}")
+                cursor.execute(f"SELECT TOP 1 * FROM {tabla_det} WITH (NOLOCK)")
+                cols_det = [c[0].lower() for c in cursor.description]
+                print(f"\n    Columnas en detalle ({tabla_det}):")
+                print(f"    {', '.join(cols_det)}")
+            except Exception as e:
+                print(f"    Error inspeccionando columnas: {e}")
+
+        log_path = CURRENT_DIR / "diagnostico_almacen_sr11.txt"
+        with open(log_path, "w", encoding="utf-8") as out:
+            out.write("REPORTE DE ESTRUCTURA DE ALMACÉN SOFT RESTAURANT 11\n")
+            out.write("===================================================\n\n")
+            out.write(f"Tablas relevantes: {', '.join(tablas_relevantes)}\n\n")
+            out.write(f"Tabla Conceptos: {tabla_conceptos_encontrada}\n")
+            for c in conceptos_encontrados:
+                out.write(f"  {json.dumps(c, ensure_ascii=False, default=str)}\n")
+            out.write(f"\nTabla Cabecera: {tabla_cab}\n")
+            out.write(f"Tabla Detalle: {tabla_det}\n")
+
+        print("\n" + "=" * 70)
+        print("  ¡DIAGNÓSTICO FINALIZADO! Reporte guardado en:")
+        print(f"  {log_path}")
+        print("=" * 70)
+        conn.close()
+        return True
+    except Exception as e:
+        print(f" -> [ERROR] Error durante el diagnóstico: {e}")
+        try:
+            conn.close()
+        except Exception:
+            pass
+        return False
+
+
 if __name__ == "__main__":
     if "--config" in sys.argv:
         exito = configurar_empresa_interactivo()
         sys.exit(0 if exito else 1)
     if "--test" in sys.argv:
         exito = probar_conexion_db()
+        sys.exit(0 if exito else 1)
+    if "--almacen" in sys.argv:
+        exito = diagnosticar_almacen_y_mermas()
         sys.exit(0 if exito else 1)
 
     fecha_arg = None

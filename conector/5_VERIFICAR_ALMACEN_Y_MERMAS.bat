@@ -8,11 +8,16 @@ echo   DC RESTAURANTES - EXPLORADOR DE ALMACEN, COMIDA Y MERMAS (SR11)
 echo ======================================================================
 echo.
 
+if exist "sincronizador_cierre_turno.exe" goto :RUN_EXE
 if exist "probar_tablas_almacen.py" goto :RUN_PY
 
-echo [ERROR] No se encontro probar_tablas_almacen.py en esta carpeta.
+echo [ERROR] No se encontro sincronizador_cierre_turno.exe en esta carpeta.
 pause
 exit /b 1
+
+:RUN_EXE
+sincronizador_cierre_turno.exe --almacen
+goto :FIN
 
 :RUN_PY
 python probar_tablas_almacen.py
